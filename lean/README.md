@@ -3,18 +3,34 @@
 Install [Elan](https://github.com/leanprover/elan). In this directory, run the commands below. Lake reads the Lean version from [lean-toolchain](lean-toolchain) and the dependency revisions from [lake-manifest.json](lake-manifest.json).
 
 ```sh
+ulimit -s 64000
 lake exe cache get
 lake build AWC
 lake env lean --trust=0 Audit.lean
+lake env lean --trust=0 Counting.lean
 ```
 
-[Audit.lean](Audit.lean) checks the type of the main theorem against an explicit statement. It prints the axiom dependencies of thirteen declarations. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
+[Audit.lean](Audit.lean) checks the type of the main theorem against an explicit statement. It prints the axiom dependencies of thirteen declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
 
 To replay the imported environment in a fresh Lean kernel, run the following command. This includes the imported parts of Mathlib and TauCeti.
 
 ```sh
 lake env leanchecker --fresh -v AWC
 ```
+
+The replay checks the entire imported environment and can take hours. Use a shell that permits a sufficiently large stack. The stack limit above is in KiB in Bash.
+
+## Independent proof checker
+
+With Python 3.9 or newer and the pinned Lean toolchain, run
+
+```sh
+python3 -B check.py
+```
+
+[check.py](check.py) builds the library, runs the reader audit, then uses `leanexport` to export the thirteen named results with their dependencies. It checks the list of theorem bodies and axioms and calls the Nanoda checker distributed with Lean. The first run must reject the same export with permission for `propext` removed. The second must accept it with the three axioms above. The two additional declarations from Counting.lean are checked separately in Lean.
+
+Allow several gigabytes of free space. To keep the export, pass `--keep /path/to/new-directory` with a new directory outside the checkout. The checker reads the exported terms. Checking that their statements express the intended mathematics still requires reading the definitions.
 
 ## Where to start
 

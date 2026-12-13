@@ -22,7 +22,7 @@ variable [DecidableEq K] [DecidableEq S]
 
 variable {r}
 
-variable {L T : Type*} [Field L] [Field T] [DecidableEq L] [DecidableEq T] 
+variable {L T : Type*} [Field L] [Field T] [DecidableEq L] [DecidableEq T]
     [Algebra K L] [Algebra K T] {P : A.toAffine.Point}
 
 abbrev base (L : Type*) [Field L] [DecidableEq L] [Algebra K L] {A : WeierstrassCurve K} :

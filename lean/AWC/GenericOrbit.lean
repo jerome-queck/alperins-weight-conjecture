@@ -10,7 +10,7 @@ noncomputable section
 namespace AWC.Ell
 open WeierstrassCurve AWC.Valued AWC.Curve TauCeti
 open scoped WeierstrassCurve
-variable {κ T : Type} [Field κ] [Field T] [Algebra κ T] 
+variable {κ T : Type} [Field κ] [Field T] [Algebra κ T]
     [DecidableEq κ] [DecidableEq T] {W : WeierstrassCurve κ} [W.IsElliptic]
     {n : ℕ} {δ : Gal(T/κ)} {P : W.toAffine.Point}
 

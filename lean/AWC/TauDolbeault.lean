@@ -78,10 +78,8 @@ theorem smooth_eball_gluing {c : ℂ} {R : ℝ≥0∞}
     ∃ f : ℂ → W, ContDiffOn ℝ (⊤ : ℕ∞) f (eball c R) ∧
       ∀ k, DifferentiableOn ℂ (f - g k) ((eball c R) ∩ Ω k) := by
   classical
-  -- The real differentiability of `g k` at points of `Ω k`.
   have hgd (k : ι) {z : ℂ} (hz : z ∈ Ω k) : DifferentiableAt ℝ (g k) z :=
     ((hg k).contDiffAt ((hΩ k).mem_nhds hz)).differentiableAt (by simp)
-  -- `\bar∂ (g k)` and `\bar∂ (g l)` agree on `Ω k ∩ Ω l`.
   have hagree (k l : ι) {z : ℂ} (hk : z ∈ Ω k) (hl : z ∈ Ω l) :
       conjWirtingerDeriv (g k) z 1 = conjWirtingerDeriv (g l) z 1 := by
     have hkl : DifferentiableAt ℂ (g k - g l) z :=
@@ -89,7 +87,6 @@ theorem smooth_eball_gluing {c : ℂ} {R : ℝ≥0∞}
     have := congrArg (· 1) hkl.conjWirtingerDeriv_eq_zero
     simp only [conjWirtingerDeriv_sub (hgd k hk) (hgd l hl)] at this
     simpa [sub_eq_zero] using this
-  -- The glued datum: `\bar∂` of any `g k` defined at the point.
   let θ : ℂ → W := fun z ↦
     if h : ∃ k, z ∈ Ω k then conjWirtingerDeriv (g h.choose) z 1 else 0
   have hθ (k : ι) {z : ℂ} (hz : z ∈ Ω k) : θ z = conjWirtingerDeriv (g k) z 1 := by
@@ -127,10 +124,8 @@ theorem exists_contMDiffOn_mdifferentiableOn_sub_of_chart_eball {ι : Type*} {V 
     (hR : eball c R ⊆ e.target) (hcov : e.source ∩ e ⁻¹' eball c R ⊆ ⋃ k, V k) :
     ∃ f : X → W, ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, W) ∞ f (e.source ∩ e ⁻¹' eball c R) ∧
       ∀ k, MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ, W) (f - g k) (e.source ∩ e ⁻¹' eball c R ∩ V k) := by
-  -- The chart is also a chart of the underlying real smooth surface.
   have heR : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, ℂ) ∞ X :=
     IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero ∞ one_ne_zero he
-  -- The data read in the chart.
   set Ω : ι → Set ℂ := fun k ↦ e.target ∩ e.symm ⁻¹' V k
   have hΩ (k : ι) : IsOpen (Ω k) := e.isOpen_inter_preimage_symm (hV k)
   have hg' (k : ι) : ContDiffOn ℝ ∞ (g k ∘ e.symm) (Ω k) :=
@@ -186,12 +181,9 @@ theorem exists_mdifferentiableOn_cocycle_eq_add_smul_sub_of_chart_eball [IsManif
         closure (V i) ⊆ U i → ∃ C', ∀ y ∈ V i, ‖η i y‖ ≤ C' := by
   have : IsManifold 𝓘(ℝ, ℂ) ∞ X := IsManifold.restrictScalars_of_ne_zero ∞ one_ne_zero ‹_›
   have hUo (l : ι) : IsOpen (U l) := hU l ▸ (e l).isOpen_inter_preimage isOpen_eball
-  -- A smooth splitting `ξ i j = ψ i j • g j - g i` of the cocycle.
   obtain ⟨g, hg, hξg, hgC⟩ := exists_contMDiffOn_eq_smul_sub_of_cocycle (n := ⊤) hV hVcov
     (fun i j ↦ by simpa only [modelWithCornersSelf_restrictScalars] using
       ((hξ i j).contMDiffOn ((hV i).inter (hV j)) (n := ∞)).restrictScalars ℝ) hcocycle
-  -- On each disc `U i`, one smooth `f i` with every `f i - ψ i k • g k` holomorphic, as the
-  -- differences `ψ i k • g k - ψ i l • g l = -ψ i k • ξ k l` are holomorphic.
   have hgψ (i k : ι) : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, W) ∞ (fun y ↦ ψ i k y • g k y) (U i ∩ V k) := by
     have hψs : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) (ψ i k) (U i ∩ V k) := by
       simpa only [modelWithCornersSelf_restrictScalars] using
@@ -216,8 +208,7 @@ theorem exists_mdifferentiableOn_cocycle_eq_add_smul_sub_of_chart_eball [IsManif
   refine ⟨fun i j y ↦ ψ i j y • f j y - f i y, fun i ↦ f i - g i, fun i j y hy ↦ ?_,
     fun i j k y hy ↦ ?_, fun i ↦ ((hfg i i).mono fun y hy ↦ ⟨hVU i hy, hVU i hy, hy⟩).congr
       fun y hy ↦ by simp [hψ_one i y hy], fun i j y hy ↦ ?_, fun i C hC hVc hVU' ↦ ?_⟩
-  · -- Near `y ∈ V k`, `ψ i j • f j - f i = ψ i j • (f j - ψ j k • g k) - (f i - ψ i k • g k)`.
-    obtain ⟨k, hk⟩ := mem_iUnion.1 (hVcov.ge (mem_univ y))
+  · obtain ⟨k, hk⟩ := mem_iUnion.1 (hVcov.ge (mem_univ y))
     have hd := (MDifferentiableOn.smul ((hψ i j).mono fun z (hz : z ∈ U i ∩ U j ∩ V k) ↦ hz.1)
       ((hfg j k).mono fun z (hz : z ∈ U i ∩ U j ∩ V k) ↦ ⟨hz.1.2, hz.1.2, hz.2⟩)).sub
       ((hfg i k).mono fun z (hz : z ∈ U i ∩ U j ∩ V k) ↦ ⟨hz.1.1, hz.1.1, hz.2⟩)
@@ -230,8 +221,7 @@ theorem exists_mdifferentiableOn_cocycle_eq_add_smul_sub_of_chart_eball [IsManif
     abel
   · simp only [Pi.sub_apply, hξg i j y hy, smul_sub]
     abel
-  · -- `η i = f i - g i`, with `f i` continuous on `U i ⊇ closure (V i)` and `‖g i‖ ≤ C`.
-    obtain ⟨C', hC'⟩ := hVc.exists_bound_of_continuousOn ((hfs i).continuousOn.mono hVU')
+  · obtain ⟨C', hC'⟩ := hVc.exists_bound_of_continuousOn ((hfs i).continuousOn.mono hVU')
     exact ⟨C' + C, fun y hy ↦ (norm_sub_le (f i y) (g i y)).trans
       (add_le_add (hC' y (subset_closure hy)) (hgC i C hC y hy))⟩
 

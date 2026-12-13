@@ -12,8 +12,8 @@ characteristic p, the number of irreducible representations up to
 isomorphism equals the number of conjugacy classes of weights.
 
 A weight class is represented by a p-subgroup Q up to conjugacy
-together with an isomorphism class of projective irreducible
-representations of its normalizer quotient. No choice of block is made.
+together with an isomorphism class of simple projective modules
+over the group algebra of its normalizer quotient. No block is specified.
 -/
 
 @[expose] public section

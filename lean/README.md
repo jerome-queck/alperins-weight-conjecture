@@ -8,7 +8,7 @@ lake build AWC
 lake env lean --trust=0 Audit.lean
 ```
 
-[Audit.lean](Audit.lean) checks the type of the main theorem against an explicit statement. It prints the axiom dependencies of seven declarations. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
+[Audit.lean](Audit.lean) checks the type of the main theorem against an explicit statement. It prints the axiom dependencies of thirteen declarations. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
 
 To replay the imported environment in a fresh Lean kernel, run the following command. This includes the imported parts of Mathlib and TauCeti.
 
@@ -24,6 +24,10 @@ lake env leanchecker --fresh -v AWC
 4. [Rigid families](AWC/RigidFamily.lean) and [arithmetic counting](AWC/RigidCount.lean) give divisibility for covers of marked elliptic curves.
 5. [Sphere comparison](AWC/SphereComparison.lean), [inertia generators](AWC/SphereGenerators.lean) and [filling punctures](AWC/FillingTheorem.lean) identify the count with the required tuple count.
 6. [Theorem](AWC/Theorem.lean) and [Pair theorem](AWC/PairTheorem.lean) close the argument.
+
+## Ordinary characters
+
+[DefectCount](AWC/DefectCount.lean) proves that the number of projective simple classes in characteristic $p$ equals the number of ordinary irreducible classes whose index $|G|/\chi(1)$ is prime to $p$. The proof factors the characteristic polynomial of the commutator sum on the cocenter over the integers. [OrdinaryCharacters](AWC/OrdinaryCharacters.lean) realizes those classes as character functions. [OrdinaryTheorem](AWC/OrdinaryTheorem.lean) proves the result for complex characters and for arbitrary algebraically closed fields of characteristic zero.
 
 ## Dependencies
 

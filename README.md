@@ -15,6 +15,10 @@ import AWC.PairTheorem
 #print axioms AWC.alperin_weight_pairs
 ```
 
-[The proof](lean/AWC/Theorem.lean) also gives the sum over subgroup representatives. [The equivalent count](lean/AWC/PairTheorem.lean) uses conjugacy classes of $p$-regular elements. These are numerical statements. They do not assert a blockwise correspondence.
+[The proof](lean/AWC/Theorem.lean) also gives the sum over subgroup representatives. [The equivalent count](lean/AWC/PairTheorem.lean) uses conjugacy classes of $p$-regular elements. The [ordinary character formulation](lean/AWC/OrdinaryTheorem.lean) counts pairs in which the second entry is an irreducible complex character of the quotient whose degree has the full $p$-part of its order. These are numerical statements. They do not assert a blockwise correspondence.
 
 This independent project uses OpenAI models in Codex. The geometric strategy draws on OpenAI's earlier preprint [The Blockwise Alperin Weight Conjecture](https://github.com/openai/math/tree/main/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026). The [Lean sources](lean/) prove the required counting theorem. The project makes no priority claim for the underlying mathematical result.
+
+## License
+
+[Apache 2.0](LICENSE). The [Lean guide](lean/README.md) identifies the excerpts adapted from TauCeti.

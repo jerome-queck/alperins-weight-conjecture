@@ -21,8 +21,9 @@ satisfy the twisted cocycle relation `ξ i j + ψ i j • ξ j k = ξ i k` on `U
 arbitrary overlap scalars `ψ i j` (the untwisted case is `ψ = 1`). Then there are functions
 `g i`, `C^n` on `U i`, with `ξ i j = ψ i j • g j - g i` on `U i ∩ U j`
 (`TauCeti.exists_contMDiffOn_eq_smul_sub_of_cocycle`): for a smooth partition of unity `ρ`
-subordinate to `U`, take `g i = -∑ᶠ k, ρ k • ξ i k`. Being a convex combination, this splitting
-is bounded by any common bound of the `ξ i k`, with no bound on `ψ`.
+subordinate to `U`, take `g i = -∑ᶠ k, ρ k • ξ i k`. The unsigned sum is a convex combination
+and negation preserves its norm. Any common norm bound on the `ξ i k` therefore bounds
+the splitting, with no bound on `ψ`.
 
 This is the explicit form of the vanishing of degree one Čech cohomology of sheaves of smooth
 sections, used to split a holomorphic cocycle on a Riemann surface, in the frames of a line

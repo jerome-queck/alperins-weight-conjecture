@@ -1,4 +1,4 @@
-import AWC.PairTheorem
+import AWC.OrdinaryTheorem
 
 open AWC
 
@@ -20,3 +20,16 @@ example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClos
 #print axioms AWC.alperin_weight_pairs
 #print axioms AWC.alperin_weight_pair_bijection
 #print axioms AWC.alperin_weight_regular
+
+example (p : ℕ) [Fact p.Prime] (G : Type) [Group G] [Finite G] :
+    Nat.card (Regular p G) = Nat.card (Ordinary.Classes p ℂ G) :=
+  alperin_weight_complex p G
+
+#check AWC.alperin_weight_characters
+#check AWC.alperin_weight_complex
+#print axioms AWC.Ordinary.count
+#print axioms AWC.alperin_weight_character_sum
+#print axioms AWC.alperin_weight_characters
+#print axioms AWC.alperin_weight_character_bijection
+#print axioms AWC.alperin_weight_ordinary
+#print axioms AWC.alperin_weight_complex

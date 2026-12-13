@@ -1,3 +1,3 @@
 module
 
-public import AWC.PairTheorem
+public import AWC.OrdinaryTheorem

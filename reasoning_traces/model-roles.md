@@ -8,7 +8,7 @@ The primary Codex session was configured for `gpt-6.3-astra` with persistent eff
 
 ## Review assignments
 
-This edition records **one primary session and 20 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
+Through 17:30 UTC on 13 December, the project used **one primary session and 22 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
 
 The table uses UTC on 13 December 2026. Times are approximate dispatch and return times. A dash means that the work was still in progress when the record was compiled. The task names identify assignments in this record. The following briefs preserve the substance of the prompts and omit machine paths and operational boilerplate. The research request above is verbatim.
 
@@ -34,6 +34,8 @@ The table uses UTC on 13 December 2026. Times are approximate dispatch and retur
 | `ordinary_reader` | medium | 16:13:25 | 16:15:23 | Ordinary blocks and example |
 | `weighted_reader` | medium | 16:34:01 | 16:36:02 | Weighted elliptic covers |
 | `geometry_reader` | medium | 16:34:09 | 16:36:31 | Specialization and genus |
+| `edition_reader` | low | 16:49:04 | 16:49:56 | Reader edition comparison |
+| `restriction_verifier` | medium | 17:11:26 | 17:14:23 | Compatibility of Bergman restriction |
 
 ## Review prompts and findings
 
@@ -157,10 +159,29 @@ Passed. Clarified that the formal invariant is needed on the fibers of the weigh
 
 Passed with exposition notes. The 70 cited modules for Sections 6–9 match the public sources. Added the nodal recurrence and the exact-constant version of the genus formula.
 
+### Reader edition comparison
+
+> Check the list of publication files, local import discovery, comparison with Git and the verification instructions for mistaken inclusions or missed differences.
+
+The reviewer identified a possible import inside a comment. The driver now uses Lean's own parser to read module headers. A nested-comment test and ten negative controls passed.
+
+### Compatibility of Bergman restriction
+
+> Independently build the revised analytic proof, test a missing proof, check the axiom reports and try importing the upstream cochain module alongside the adapted one.
+
+The first version collided with upstream declaration names. Separate namespaces fixed both import orders. Lean also verifies that the restriction map and its induced action on cochains agree with the original construction.
+
 ## Follow-up prompts
 
 - **13:49:28–13:50** · `covers_reader` · Recheck the half-plane construction, expanded analytic correction and deck-action conventions in §3. Passed at the revised companion PDF.
 - **13:49:38–13:50** · `genus_reader` · Recheck §§6.4 and 8.4 and confirm the links to the proof revision in §10. Passed at the revised companion PDF.
 - **15:49:35–15:50:39** · `block_statement` · Verify the ordinary character correspondence, reduction ring, inflation and block assignment against the central-character formulation of Brauer induction. Passed. Reductions may permute the labels of ordinary characters, so each statement fixes a reduction.
+- **17:25:30–17:28:17** · `restriction_verifier` · Check the two import orders, the equalities of the two maps, the support for the global theorem and recovery after removing a proof. Passed. For other results of the original module, import that module directly.
+- **17:28:03–17:28:41** · `build_reader` · Check the build instructions and identify which modules are built for comparison. The guide now distinguishes the upstream comparison from the public library.
+- **17:28:17–17:28:53** · `claims_reader` · Compare the declaration audit and the two map comparisons with the documented checks. The guide now lists each audit separately.
+- **17:28:24–17:29:00** · `controls_reader` · Review the checks that intentionally omit a proof and the expected diagnostic. The list includes the new restriction check.
+- **17:28:47–17:29:24** · `release_reader` · Check the order of verification steps, including source checks and replay, against the release instructions.
+- **17:29:00–17:29:47** · `edition_reader` · Recheck the import parser and the comparison of editions. An earlier 477-file snapshot was still used as the reference for a 479-file edition. The comparison now specifies matching revisions.
+- **17:29:12–17:29:34** · `receipt_reader` · Check whether the instructions detect a changed log and an incomplete run. The documented test distinguishes both failures from a successful run.
 
 The reviewers used the same model family. Their conclusions are checks by other model sessions. Human mathematical review remains welcome.

@@ -48,9 +48,9 @@
 \date{}
 \newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
 \newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
-\newcommand{\src}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/AWC/#1.lean}{\texttt{#1}}}
-\newcommand{\bsrc}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/Block/#1.lean}{\texttt{#1}}}
-\newcommand{\leanref}[2]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/#1.lean}{\texttt{\detokenize{#2}}}}
+\newcommand{\src}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\bsrc}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Block/#1.lean}{\texttt{#1}}}
+\newcommand{\leanref}[2]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/#1.lean}{\texttt{\detokenize{#2}}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\Op}{O_p}
 \newcommand{\Z}{\mathbb Z}
@@ -996,8 +996,9 @@ The theorem \leanref{Block/InductionTheorem}{blockwise_alperin_weight_induction}
 side and counts classes $c$ for which every representative satisfies
 \leanref{Block/BrauerInduction}{Induces}. Its characteristic-zero
 field can be any algebraically closed field in the same universe.
-The specialization to $\C$ in \bsrc{OrdinaryTheorem} supplies a
-single reduction for all finite groups at the chosen $p$ and $k$.
+For $k$ in Lean's base universe, the specialization to $\C$ in
+\bsrc{OrdinaryTheorem} gives one reduction at the chosen prime for all
+finite groups in that universe.
 
 From the \code{lean/} directory of the \href{\repo}{source distribution}
 with the pinned Lean toolchain and Bash, run
@@ -1013,14 +1014,14 @@ python3 -B check.py
 \end{verbatim}
 \end{minipage}
 \end{center}
-The \href{\repo/blob/main/lean/Audit.lean}{\texttt{reader audit}} tests statement types and reports
+The \href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Audit.lean}{\texttt{reader audit}} tests statement types and reports
 axioms. The checker exports 31 named theorems and their dependencies.
 The two additional results in \code{Counting.lean} are checked
 separately by Lean. The reported axioms are
 \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 The checker first requires Nanoda to reject the export with
 \code{propext} disallowed, then checks the same terms with these
-three axioms allowed. The \href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/README.md}{verification guide}
+three axioms allowed. The \href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/README.md}{verification guide}
 gives additional kernel replay commands. The formal checks apply to the declarations, and the identification
 of those declarations with the mathematical statements requires separate review.
 

@@ -46,6 +46,8 @@ Times are UTC. Source times record when a file was written in the original devel
 | 13 Dec 15:59 | Public ordinary blockwise theorem | [d667c42](https://github.com/jerome-queck/alperins-weight-conjecture/tree/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34) |
 | 13 Dec 16:17 | Expanded the ordinary statement on the whole center | [Reader audit](../lean/Audit.lean) |
 | 13 Dec 16:38 | Revised the geometric calculation and weighted comparison after review | [Papers and proof modules](../CONTENTS.md) |
+| 13 Dec 17:25 | Isolated the restriction maps from upstream definitions and checked their equality | [Restriction](../lean/AWC/TauRestriction.lean) and [cochains](../lean/AWC/TauCochains.lean) |
+| 13 Dec 17:30 | Rechecked the 31 exported declarations after changing the analytic dependency | [Proof sources](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a/lean) |
 
 ## Checks that affected the exposition
 
@@ -58,6 +60,12 @@ During the extension, a build that reused compiled files concealed a missing Lak
 The first global comparison gave equal numbers of defect-zero characters and projective simples. An arbitrary bijection between those sets gives no information about blocks. The [separation argument](../lean/Block/Separation.lean) first constructs lifts with matching central characters. [Transfer and the commutator sum](../lean/Block/Defect.lean) show that the resulting map on projective simples is injective and lands in the defect-zero set. Equality of the total counts then gives surjectivity.
 
 The proof of the [weighted criterion](../lean/Block/Divisibility.lean) uses one power of $p$ for all subgroups simultaneously. It suffices to obtain arbitrarily high exponents. The stronger assertion for all sufficiently high exponents in the earlier preprint gives a separate proof in the main paper.
+
+Replaying a proof of restriction on spaces of square-integrable holomorphic functions proved expensive. If $V$ is contained in $U$, the restriction of volume to $V$ is dominated by that to $U$. This gives the [restriction map](../lean/AWC/TauRestriction.lean) directly. A first adaptation reused some names from TauCeti. Testing both import orders exposed the collision. The revised maps have their own namespaces.
+
+## Verification of the public statements
+
+For the Lean sources at [4d7b8aa](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a/lean), Nanoda accepted the 31-theorem export with SHA-256 `437b29df9488621b3cb159ab32190a6651fe88571b47294e6b3158389875eed3`. Disallowing `propext` caused the checker to reject the same export. The digest identifies this run. The important comparison across revisions is the statement of each theorem.
 
 The 31-theorem export from the sources at [d667c42](https://github.com/jerome-queck/alperins-weight-conjecture/tree/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34) had SHA-256 `81cc412c1b8ad25e14ed4f381f88cf8cf30f09b1f0e2c4f54986129929e74c01`. It contains the named global and blockwise results and their dependencies. Two additional statements in [Counting.lean](../lean/Counting.lean) were checked by Lean. Rebuild instructions and the scope of each check are in the [proof guide](../lean/README.md).
 

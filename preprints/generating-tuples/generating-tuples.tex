@@ -48,9 +48,9 @@
 \date{}
 \newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
 \newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
-\newcommand{\src}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/AWC/#1.lean}{\texttt{#1}}}
-\newcommand{\bsrc}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/Block/#1.lean}{\texttt{#1}}}
-\newcommand{\leanref}[2]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/#1.lean}{\texttt{\detokenize{#2}}}}
+\newcommand{\src}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\bsrc}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Block/#1.lean}{\texttt{#1}}}
+\newcommand{\leanref}[2]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/#1.lean}{\texttt{\detokenize{#2}}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\Op}{O_p}
 \newcommand{\Z}{\mathbb Z}
@@ -1319,7 +1319,7 @@ This proves \eqref{eq:index} and completes the proof.
 The project formulates the counting assertion with a single bound
 $b$, requiring $e\ge b$ and divisibility by $p^b$.
 Taking $\max(b,s)$ recovers Theorem~\ref{thm:count} with the two
-bounds independent. The \href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/Counting.lean}{standalone check}
+bounds independent. The \href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Counting.lean}{standalone check}
 proves the two-bound assertion directly as
 \code{AWC.generating_tuple_divisibility}. It also checks the following
 term discharging the hypotheses on covers.
@@ -1342,7 +1342,7 @@ the two entries of a weight is \code{alperin_weight_pairs} in
 \src{PairTheorem}. No general classification of branched covers or
 assertion about blocks is a hypothesis of that theorem.
 
-The \href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/README.md}{build guide} gives the
+The \href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/README.md}{build guide} gives the
 toolchain, verification commands and attribution for the analytic
 results adapted from TauCeti. The source modules provide the detailed
 proofs of the background lemmas used here. This exposition occasionally
@@ -1365,7 +1365,8 @@ assemble it into \code{Sphere.systems}. \src{UniversalDeck}, \src{GlueBundle} an
 construct the cover. \src{LocalDiscs}, \src{DiscExhaustion},
 \src{FillingSpace}, \src{FillingCompact}, \src{FillingManifold} and
 \src{CompletedMap} give the filling in \src{FillingTheorem}.
-For the analytic correction see \src{TauDolbeault}, \src{TauBergmanLift},
+For the analytic correction see \src{TauRestriction}, \src{TauCochains},
+\src{TauDolbeault}, \src{TauBergmanLift},
 \src{CocycleObstruction}, \src{PrincipalDifference}, \src{PrescribedPole}
 and \src{SurfaceSeparation}. The algebraic conclusion uses \src{DeckDegree},
 \src{DeckExtend} and \src{DeckAlgebraic}.\par\smallskip

@@ -2,9 +2,9 @@
 
 ## 14 December 2026
 
-- [Bergman restriction](lean/AWC/TauRestriction.lean) now uses domination of measures directly. The [cochain construction](lean/AWC/TauCochains.lean) uses this map on chart overlaps. The 31 exported statements are unchanged. The proof terms have changed.
-
-- Replaced the global manuscript with the [blockwise paper](alperins-weight-conjecture.pdf), revised the [geometric companion](preprints/generating-tuples/generating-tuples.pdf) and added [weighted covers](preprints/weighted-covers/weighted-covers.pdf). The [original manuscripts](https://github.com/jerome-queck/alperins-weight-conjecture/tree/f97b1c33bced66e9bd62c3dc742b6563cf400842) remain available.
+- The three manuscripts now link to the [revised proof sources](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a/lean). The main paper specifies the universe used in the specialization to complex characters.
+- [4d7b8aa](https://github.com/jerome-queck/alperins-weight-conjecture/commit/4d7b8aa13f034973253d42368c015ec117dd351a) revised the construction of [Bergman restriction](lean/AWC/TauRestriction.lean) using domination of measures directly. The [cochain construction](lean/AWC/TauCochains.lean) uses this map on chart overlaps. The 31 exported statements are unchanged. The proof terms have changed.
+- [49aa39b](https://github.com/jerome-queck/alperins-weight-conjecture/commit/49aa39b71f59cedd3e44210c8f767d6ed14a4840) replaced the global manuscript with the [blockwise paper](alperins-weight-conjecture.pdf), revised the [geometric companion](preprints/generating-tuples/generating-tuples.pdf) and added [weighted covers](preprints/weighted-covers/weighted-covers.pdf). The [original manuscripts](https://github.com/jerome-queck/alperins-weight-conjecture/tree/f97b1c33bced66e9bd62c3dc742b6563cf400842) remain available.
 - [The reader audit](lean/Audit.lean) now checks the ordinary count with the equality on the full center written out. The 31 exported declarations are unchanged.
 
 ## 13 December 2026

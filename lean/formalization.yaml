@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The numerical Alperin weight conjecture"
+  description: "Lean proofs for finite groups, with a companion theorem on generating tuples."
+  authors: ["OpenAI models (independent project by jerome-queck)"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "The numerical Alperin weight conjecture in Lean"
+    authors: ["OpenAI models"]
+    id: ../alperins-weight-conjecture.pdf
+    type: article
+  - title: "Generating tuples and marked elliptic curves in Lean"
+    authors: ["OpenAI models"]
+    id: ../preprints/generating-tuples/generating-tuples.pdf
+    type: article
+
+status:
+  scope: "Numerical conjecture for every finite group and prime. Blockwise work is ongoing."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: AWC.alperin_weight_pairs
+      file: AWC/PairTheorem.lean
+    - declaration: AWC.alperin_weight_sum
+      file: AWC/Theorem.lean
+    - declaration: AWC.alperin_weight_complex
+      file: AWC/OrdinaryTheorem.lean
+    - declaration: AWC.generating_tuple_divisibility
+      file: Counting.lean
+
+automation:
+  methods:
+    - method: agent
+
+review:
+  status: agent-reviewed
+  notes: "Model-based statement and manuscript reviews. No claim of human peer review."
+
+acknowledgements: >-
+  We thank the contributors to Lean, Mathlib, TauCeti, Lake, lean4export and Nanoda.

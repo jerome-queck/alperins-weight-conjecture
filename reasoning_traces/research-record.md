@@ -1,0 +1,44 @@
+# From weights to generating tuples
+
+## What the proof establishes
+
+For every finite group and every prime the [pair theorem](../lean/AWC/PairTheorem.lean) counts weights up to simultaneous conjugation. The [ordinary theorem](../lean/AWC/OrdinaryTheorem.lean) gives the version with complex characters. The proof is numerical. The problem of tracking the block of each weight remains an active part of this project's work.
+
+## Mathematical choices
+
+**Counting pairs.** Fixing a representative for the subgroup turns the orbit count into a sum, because its stabilizer acts on the quotient by inner automorphisms. The formalization defines both sides and proves an [equivalence](../lean/AWC/WeightOrbits.lean). Finiteness matters because Lean's `Nat.card` is zero on infinite types.
+
+**Detecting projectivity.** Work on the cocenter, the group algebra modulo the span of additive commutators. Conjugacy classes form its basis. A [projection](../lean/AWC/Cocenter.lean) constructed from the sum of all nonidentity $p$-elements has rank equal to the number of conjugacy classes minus the number of projective simple classes. Passing to the integral matrix gives congruences modulo arbitrarily high powers of $p$.
+
+**Imposing generation.** A diagonal entry counts words up to a centralizer factor. Counting the two handle elements supplies that factor. Möbius inversion on actual subgroups removes tuples generating a proper subgroup. For a group with trivial normal $p$-core, [this calculation](../lean/AWC/Divisibility.lean) relates a fixed integer obstruction to the number of generating tuples.
+
+**Proving divisibility.** A double cover of the sphere permits a calculation on two sheets. A finite Galois extension realizes the tuple count, and symmetries of a marked elliptic curve control its orbits. An orbit of too small a size would imply incompatible ramification on the characteristic-zero and characteristic-$p$ fibers. The [companion](../preprints/generating-tuples/generating-tuples.pdf) gives the construction, the genus bound and the contradiction. The [standalone theorem](../lean/Counting.lean) exposes the result without a weight hypothesis.
+
+**Ordinary characters.** An [integral commutator matrix](../lean/AWC/DefectCount.lean) has a characteristic polynomial that can be studied both over the complex numbers and in characteristic $p$. The nonzero roots after reduction count the characters of defect zero and the projective simple classes with multiplicity.
+
+## Milestones
+
+Times are UTC. Source times record when a file was written in the original development, rounded to minutes. They are approximate milestones. Git revisions record the corresponding public releases.
+
+| Date and time | Milestone | Public artifact |
+| --- | --- | --- |
+| 12 Dec 2026 08:53 | Initial proof request | [Prompt](model-roles.md) |
+| 12 Dec 09:17 | Modules, projectivity and weights | [Definitions](../lean/AWC/Definitions.lean) |
+| 12 Dec 09:48 | Reduction to generating tuples | [Divisibility](../lean/AWC/Divisibility.lean) |
+| 12 Dec 15:25 | Inseparable genus estimate | [InseparableGenus](../lean/AWC/InseparableGenus.lean) |
+| 12 Dec 17:58 | Rigid family of marked curves | [RigidFamily](../lean/AWC/RigidFamily.lean) |
+| 13 Dec 10:54 | Comparison with sphere covers | [SphereComparison](../lean/AWC/SphereComparison.lean) |
+| 13 Dec 11:32 | Inertia generators | [SphereGenerators](../lean/AWC/SphereGenerators.lean) |
+| 13 Dec 12:09 | Completed the cover construction and numerical theorem | [FillingTheorem](../lean/AWC/FillingTheorem.lean), [Theorem](../lean/AWC/Theorem.lean) |
+| 13 Dec 12:14 | Simultaneous conjugacy of pairs | [PairTheorem](../lean/AWC/PairTheorem.lean) |
+| 13 Dec 12:38 | First public numerical proof | [577f6c3](https://github.com/jerome-queck/alperins-weight-conjecture/tree/577f6c3d329b6340d13f926085720b71bf0adce5) |
+| 13 Dec 12:46 | Ordinary character formulation | [b9a82a5](https://github.com/jerome-queck/alperins-weight-conjecture/tree/b9a82a5495940a11c0b23fd5e7fef0f7a814da00) |
+| 13 Dec 13:44 | Standalone count and Nanoda replay script | [03a10fb](https://github.com/jerome-queck/alperins-weight-conjecture/tree/03a10fb399590588c4b25221ffd9769128defbb9) |
+
+## Checks that affected the exposition
+
+In the $S_3$ example at $p=2$, direct enumeration gave 108, 972 and 8748 solutions for lengths 2, 4 and 6, respectively. Of these, 96, 960 and 8736 generated the group. For lengths 1, 3 and 5 there were no solutions. This checks the sign, the centralizer multiplicity and subtraction of three subgroups of order two in §5.1 of the main paper.
+
+Two points in the companion required corrections during review. In §3 the intersection of the two slit domains must lie in a horizontal band so that only the outer strips reach infinity. In §8.4 the separability of the exact constants follows by showing that the minimal polynomial of a constant stays irreducible over the lower function field. The corresponding Lean arguments are [SlitDomain](../lean/AWC/SlitDomain.lean), [OuterStrips](../lean/AWC/OuterStrips.lean) and [ScaleHurwitz](../lean/AWC/ScaleHurwitz.lean).
+
+The argument adapts the method of [The Blockwise Alperin Weight Conjecture](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf). [Robinson, p. 1064](https://msp.org/ant/2011/5-8/ant-v5-n8-p04-s.pdf#page=3) describes the numerical formulations. The named Lean declarations use no conjectural mathematical premise.

@@ -1,0 +1,1407 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=5.92in,textheight=8.83in,centering,headheight=14pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage[final]{microtype}
+\usepackage{enumitem,booktabs,xcolor,fancyhdr}
+\usepackage[unicode]{hyperref}
+\definecolor{ink}{HTML}{184D71}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdfauthor={OpenAI models (independent project by jerome-queck)}}
+\urlstyle{same}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape \shorttitle}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlength{\parindent}{1.2em}
+\setlist{nosep,leftmargin=1.8em,topsep=.35em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.2ex \@plus -0.3ex \@minus -.3ex}{1ex \@plus .2ex}{\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2ex \@plus -.2ex \@minus -.2ex}{.8ex \@plus .2ex}{\normalsize\bfseries}}
+\renewcommand{\@maketitle}{\vspace*{-1.2em}\begin{center}
+   {\LARGE\bfseries\@title\par}\vskip 1.05em
+   {\large\@author\par}\vskip .35em
+   {\small\@date\par}\end{center}\vskip .55em}
+\makeatother
+\setlength{\emergencystretch}{1em}
+\widowpenalty=9000
+\clubpenalty=9000
+\displaywidowpenalty=9000
+\raggedbottom
+\newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
+\newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
+\newcommand{\src}[1]{\href{\repo/blob/03a10fb399590588c4b25221ffd9769128defbb9/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Op}{O_p}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\ord}{ord}
+\author{OpenAI models\thanks{Model attribution for an independent project maintained by
+\href{\repo}{\texttt{jerome-queck}}. The use of OpenAI models does not imply institutional authorship or endorsement.}}
+\date{13 December 2026}
+
+\newcommand{\shorttitle}{Generating tuples and marked elliptic curves in Lean}
+\title{Generating tuples and marked elliptic curves in Lean}
+\hypersetup{pdftitle={Generating tuples and marked elliptic curves in Lean}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Br}{\mathcal B}
+\newcommand{\Pres}{\mathcal P}
+\newcommand{\res}{\mathrm{res}}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\maps}[2]{\operatorname{Hom}(#1,#2)}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\Kbar}{\overline K}
+\newcommand{\vnu}{\nu}
+\newcommand{\codepath}[1]{\par\smallskip\noindent{\small\raggedright\textit{Lean.} #1\par}\smallskip}
+\begin{document}
+\maketitle
+\begin{abstract}
+A numerical form of Alperin's weight conjecture reduces to divisibility
+of a count of generating tuples for a punctured torus. We describe the
+formal proof of this divisibility. We compute the count using the
+two-sheeted map to a sphere, construct a finite arithmetic Galois group
+that realizes it and use a translation on an elliptic curve to constrain
+the stabilizers. A comparison of section spaces in two characteristics
+gives the obstruction to small orbits. We give the calculation of the
+inseparable error term, including the effect of enlarging the field of
+constants. Each stage is linked to its Lean proof.
+\end{abstract}
+
+\section{The precise count}\label{sec:statement}
+
+Fix a finite group $G$ of order $d$ and a prime $p$. Let $\Br(G)$ be
+the set of \emph{nonidentity} elements of $p$-power order. Put
+\[
+ \T_G(n)=\{(x,y,u_1,\ldots,u_n)\in G^2\times\Br(G)^n
+                  \mid xyx^{-1}y^{-1}u_1\cdots u_n=1\}.
+\]
+Write $A_G(n)=|\T_G(n)|$ and $N_G(n)$ for the number of tuples in
+$\T_G(n)$ whose entries generate $G$. Two tuples with conjugate entries
+are counted separately whenever they are distinct.
+The subgroup $\Op(G)$ is the largest normal $p$-subgroup.
+
+\begin{theorem}\label{thm:count}
+Suppose $\Op(G)=1$. For all integers $b,s\ge1$ there is an $e\ge s$
+such that
+\[
+                            p^b\mid N_G(p^e).
+\]
+\end{theorem}
+
+If $p\nmid d$, then $\Br(G)$ is empty. We can therefore assume
+$p\mid d$. Corollary 4.2 of the main paper \cite{main} explains why
+this theorem suffices for the numerical weight formula.
+The geometric strategy comes from \cite[Sections 4--7]{O}. For broader
+context on divisibility of Nielsen classes for elliptic covers see
+\cite[Section 1.1]{Chen}. Our count imposes no prescribed multiset of
+local conjugacy classes. In particular it cannot distinguish blocks.
+A blockwise proof and its formalization remain work in progress here.
+
+The proof has two independent parts. First, a single finite Galois
+extension can count the solutions, with a prescribed symmetry available
+on that extension. Second, we can choose the marked elliptic curve so
+that the symmetry forces divisibility. We formulate these assertions
+before proving them. In the proofs we use classical results on finite
+extensions, curves and surfaces in the forms proved by the linked Lean
+modules and their pinned dependencies. Links after each part of the
+argument are entry points into the proofs, including the analytic and
+valued-field constructions.
+
+\subsection{Finite presentations}
+
+Let $K$ have characteristic zero, let $E/K$ be an elliptic curve, put
+$B=K(E)$ and let $D$ consist of $n>0$ distinct affine $K$-points.
+We identify a point with its place. Given a finite Galois extension
+$U/B$, write
+\[
+        J=\Gal(U/B),\qquad C=\{z\in U\mid z\text{ algebraic over }K\},
+        \qquad L=\Gal(U/BC).
+\]
+A \emph{presentation} is an epimorphism $\varphi\colon L\to G$ subject
+to the following conditions on each inertia group $I_w$ of $U/B$.
+Here $w$ ranges over the places trivial on $K$.
+\begin{itemize}
+\item If $w$ is over $D$, then $|\varphi(I_w)|$ is a positive power
+of $p$, with exponent at least one.
+\item At every other place $\varphi(I_w)=1$.
+\end{itemize}
+Indeed $I_w\le L$, since reduction at $w$ embeds the field of constants.
+Write $\Pres(U,D,G)$ for this set. We keep the map to $G$, so changing
+the map by a nontrivial inner automorphism gives a different presentation.
+
+\begin{proposition}[Comparison]\label{prop:compare}
+Suppose $|K|=|\C|$. For any finite-order field automorphism $\theta$
+of $B$ there exists a finite Galois extension $U/B$ admitting a lift of
+$\theta$ and satisfying
+\[
+                         |\Pres(U,D,G)|=N_G(n).
+\]
+\end{proposition}
+
+For the orbit argument we use a $\theta$ preserving $K$ and $D$.
+A lift may have order larger than the order of $\theta$.
+Sections~\ref{sec:sphere}--\ref{sec:capture} prove the proposition.
+
+\subsection{A constraint on the lifted symmetry}
+
+Write $F=\overline{\Q}$. We will take $E$ to be defined over $F$,
+$K$ an extension of $F$, $\beta\in\Aut(K/F)$ with $\beta^n=1$, and
+$P\in E(F)$ of order $n$. The symmetry $\theta$ on $K(E)$ acts on
+constants by $\beta$ and sends the generic point to its translate by
+$-P$. On places the corresponding action sends a rational point $Z$
+to $\beta Z+P$. In particular $\theta^n=1$.
+For a suitable $X\in E(K)$ put
+\begin{equation}\label{eq:marks}
+              X_i=\beta^i X+iP\quad (0\le i<n),\qquad D=\{X_i\}.
+\end{equation}
+
+\begin{proposition}[Rigidity]\label{prop:rigid}
+Given $p,b,d,s$ as above, there is a choice of $e\ge s$, $n=p^e$,
+$E,K,P,\beta,X$ with $|K|=|\C|$ and $X_i$ distinct and affine, having
+the following property. Take any finite extension $R/K$ and any
+$\sigma\in\Aut(R/F)$ with $\sigma|_K=\beta^j$, $j\ge0$.
+Let $Y/R(E)$ be a Galois extension of degree $d$ with exact field of
+constants $R$ and $\Op(\Gal(Y/R(E)))=1$. Suppose it is unramified
+away from $D$ and all ramification indices above $D$ are divisible by $p$.
+If the symmetry given by $\sigma$ and $jP$ lifts to $Y$, then
+\begin{equation}\label{eq:index}
+                             p^b\mid j[R:K].
+\end{equation}
+\end{proposition}
+
+Exact constants means that every element of $Y$ algebraic over $R$
+lies in $R$. The factor $[R:K]$ in \eqref{eq:index} is essential in
+descending a geometric quotient. Sections~\ref{sec:fields}--\ref{sec:finish}
+give the proof.
+\codepath{The definitions are in \src{CoverComparison} and \src{Rigid}.
+See \src{RigidFamily} for \code{rigid_family} and \src{RigidCount} for
+\code{Rigid.index} and \code{Rigid.divides}.}
+
+\section{From stabilizers to divisibility}\label{sec:stab}
+
+Assume the two propositions. Let $\Gamma$ be the group of lifts to
+$U$ of all the powers of $\theta$, recording the power in
+$\langle\theta\rangle$. There is an exact sequence
+\[
+                    1\longrightarrow J\longrightarrow\Gamma
+                       \xrightarrow{\ \pi\ }\langle\theta\rangle
+                       \longrightarrow1 .
+\]
+The last map is onto by Proposition~\ref{prop:compare}. Conjugation
+preserves $L$ and transports inertia groups to inertia groups.
+Precomposition with inverse conjugation therefore defines an action of
+$\Gamma$ on $\Pres(U,D,G)$, since $\theta$ permutes the marks.
+
+\begin{lemma}\label{lem:small}
+If $p^b\nmid|\Pres(U,D,G)|$, then there exist a presentation $\varphi$,
+a $p$-subgroup $M\le J$ stabilizing it and a lift $\eta$ of
+$\theta^j$ stabilizing it and normalizing $M$, such that
+$p^b\nmid j[J:M]$.
+\end{lemma}
+\begin{proof}
+Some orbit has size indivisible by $p^b$. Take a Sylow $p$-subgroup
+$H$ of the stabilizer of a point $\varphi$ of this orbit. The index
+$[\Gamma:H]$ has the same $p$-part as the orbit size.
+Set $M=H\cap J$ and $j=[\langle\theta\rangle:\pi H]$.
+Then $[\Gamma:H]=j[J:M]$. The cyclic quotient gives
+$\theta^j\in\pi H$. Any preimage $\eta\in H$ works, as $M$ is normal
+in $H$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:count} from the two propositions]
+Suppose $p^b\nmid N_G(n)$ and take the data in Lemma~\ref{lem:small}.
+Since $\varphi$ is onto and invariant under $M$,
+$\varphi(M\cap L)$ is a central $p$-subgroup of $G$. It is trivial.
+Consequently
+\[
+                  LM\longrightarrow G,\qquad lm\longmapsto\varphi(l)
+\]
+is well-defined, multiplicative and onto. Its kernel $V$ is normalized
+by $\eta$. Put $R=C^M$ and $Y=U^V$. Restriction to constants identifies
+$J/L$ with $\Gal(C/K)$, since $B$ has exact constants $K$ in
+characteristic zero. It follows that
+\[
+          U^{LM}=R(E),\qquad [R:K]=[J:LM]\mid[J:M].
+\]
+The extension $Y/R(E)$ has group $G$. Its constants are $C^V=C^M$
+because $M\le V\le LM$. The lift $\eta$ preserves $R$ and $Y$, and
+on $R(E)$ acts by $\eta|_R$ and $jP$.
+
+The inertia group for $U/R(E)$ is the intersection of $I_w$ with
+$LM$, hence is again $I_w$. Its image in the quotient has order equal
+to the ramification index in $Y/R(E)$, since these are places in
+residue characteristic zero. The marked places are rational and
+base change gives exactly the prescribed marks. Thus the hypotheses
+of Proposition~\ref{prop:rigid} hold, giving $p^b\mid j[R:K]$ and
+contradicting the lemma.
+\end{proof}
+\codepath{\src{SmallStabilizer}, \src{LiftGroup}, \src{DescendBranching},
+\src{BranchSquare} and \src{RigidCount} prove the action, descent and
+index divisibility. The application to the numerical conjecture is
+\code{alperin_of_comparison} in \src{CoverComparison}.}
+
+
+\section{Two facts about the complex sphere}\label{sec:sphere}
+
+Write $B_0=\C(t)$. We require two consequences of the topology of the
+punctured sphere, both at the level of finite Galois extensions. The
+argument separates a bound on the number of homomorphisms from a
+construction attaining that bound.
+
+\begin{lemma}[Inertia generators]\label{lem:systems}
+Let $V/B_0$ be finite Galois and prescribe a finite set $S_0$ of
+places of $B_0$. There are distinct places $q_1,\ldots,q_r$ including
+$S_0$ and all branch places, places $w_i$ of $V$ above $q_i$ and
+elements $g_i\in\Gal(V/B_0)$ such that
+\[
+        I_{w_i}=\langle g_i\rangle,\qquad g_1\cdots g_r=1,\qquad
+        \langle g_1,\ldots,g_r\rangle=\Gal(V/B_0).
+\]
+\end{lemma}
+
+\begin{proof}
+Choose a primitive element of $V/B_0$. Augment the finite points of
+$S_0$ by the poles of the coefficients of its monic minimal polynomial
+and the exceptional points of its discriminant. Include infinity.
+After a rotation the finite points have distinct real projections.
+Choose $M$ so all finite points lie in $|y|<M$. In $y>-M$ remove
+the downward vertical ray from each point, and in $y<M$ remove the
+upward rays. Each domain contracts onto a horizontal line beyond the
+marked band. Their overlap is the band $|y|<M$ cut into strips by the
+vertical lines through the finite points. Outside any sufficiently
+large square only the two outer strips remain. Each domain there
+is connected by vertical paths to a horizontal line above or below
+the square. On each domain the simple roots lift to analytic branches,
+by local inversion and the
+covering property of the roots away from the exceptional points.
+Each choice induces an embedding of $V$ into meromorphic functions
+there. Fix one embedding on each domain.
+
+On a strip the embeddings differ by an element $k_i$ of the Galois
+group. This element is unique and constant on the strip since a branch
+of a simple root determines its continuation. With one consistent
+choice of direction the jumps at the finite endpoints are
+$k_{i-1}^{-1}k_i$. The jump at infinity is $k_{\mathrm{last}}^{-1}k_0$.
+Their product in this order is $1$.
+
+We explain the local test that identifies a jump with a generator of
+inertia. A branch on a slit neighborhood defines a place above the
+endpoint by taking the limiting value in the Riemann sphere.
+For this assertion clear denominators in the equation of each algebraic
+function and divide out the common power of the local parameter. The
+cluster set lies in the finite root set of the resulting nonzero
+homogeneous equation. It is connected, as it is the nested intersection
+of compact connected closures of branch images, so it is a singleton.
+Finite limits give a valuation ring with residue $\C$, using reciprocals
+for infinite limits. Its restriction is the specified place downstairs.
+The same argument works at infinity with parameter $1/t$.
+
+At an endpoint the two neighboring transitions induce the same
+correspondence of limiting values. Their jump $g$ therefore preserves
+the place $w$ and acts trivially on its residue. If $f$ is fixed by
+$g$, the two descriptions glue on a punctured neighborhood. When
+$\ord_w f>0$ this gives a function approaching zero. It extends
+holomorphically with value zero, so division by the base parameter
+still gives a finite limit. Consequently $\ord_w f\ge e_w$, where
+$e_w$ is the ramification index. Choose a uniformizer $u$ at $w$ and
+apply this observation to $\prod_{a\in\langle g\rangle}a(u)$.
+Its order is $|\langle g\rangle|$. Since $g\in I_w$ and $|I_w|=e_w$,
+the generated subgroup is all of $I_w$. At an uncut point the same
+test with $g=1$ proves that the extension is unramified.
+
+Finally, an element fixed by all jumps has agreeing branches after
+aligning the embeddings on the first strip. It gives a single-valued
+meromorphic function outside the cuts' endpoints. The local argument
+applied to the function or its reciprocal extends it meromorphically
+over each endpoint. A meromorphic function on the sphere is rational.
+Thus the fixed field of the jumps is $B_0$, proving generation.
+\end{proof}
+\codepath{\src{SlitDomain}, \src{FiniteSlits}, \src{OuterStrips}, \src{InfinitySlits},
+\src{EdgeComparison}, \src{CutInertia} and \src{InertiaGenerator}
+supply the local argument. \src{SphereAtlas} and \src{SphereGenerators}
+assemble it into \code{Sphere.systems}.}
+
+\begin{lemma}[Attainment]\label{lem:large}
+For every finite group $W$ and finite initial set of places $S_0$, one
+can enlarge $S_0$ to a finite set $S$ containing infinity and find a
+finite Galois extension $V/B_0$ unramified outside $S$ with
+\[
+             |\maps{\Gal(V/B_0)}{W}|\ \ge\ |W|^{|S|-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $m=|S|-1$. Enlarge $S$ if needed and choose the cut domains just
+used for these $m$ finite points. Take the finite group
+\[
+     H=\langle f_1,\ldots,f_m\rangle\ \le\ W^{W^m},\qquad
+     f_i(w_1,\ldots,w_m)=w_i .
+\]
+Evaluation at each $w\in W^m$ is a homomorphism $H\to W$, distinct for
+distinct $w$. Thus it suffices to realize $H$ as the group of a finite
+Galois extension ramified only in $S$.
+
+Over each cut domain take a copy of the domain for every element of
+$H$. Glue on the consecutive strips by multiplication on one side by
+$1,f_1,\ldots,f_m$. The element $1$ connects equal labels on the two
+domains. The other gluings connect labels differing by generators, so
+the cover is connected. Multiplication on the opposite side gives a
+simply transitive group of deck transformations on every fiber.
+
+We recall the steps from this topological cover to an algebraic extension,
+as the distinction between the two is important here.
+Give the total space its complex charts by projection. Near a puncture
+each connected component over a small punctured disc is a finite
+connected cover of the punctured disc, hence equivalent to
+$z\mapsto z^a$ there for some positive integer $a$. This follows by
+lifting along the exponential universal cover and taking the subgroup
+$a\Z$ of the group of integral turns. The covering equivalence is
+holomorphic in the lifted charts. Attach a point $z=0$ per component.
+Nested smaller discs give the same ends. The added charts make the
+space Hausdorff, and compactness follows from finite covering over the
+compact complement of smaller discs and the finitely many closed discs
+used at the ends. The projection extends to a holomorphic map of degree
+$|H|$. A deck transformation extends as well. Its cluster set at an
+added point is connected and contained in a finite fiber, and the
+removable singularity theorem then applies in charts. Extend the
+inverse in the same way.
+
+Let $X$ be the resulting compact Riemann surface. We need its
+meromorphic functions to separate points. Here is the analytic argument
+used in the formal proof. Fix $a\in X$ and a local coordinate $z$
+vanishing at $a$. Take finitely many nested coordinate discs
+\[
+               B_i\Subset V_i\Subset W_i\Subset U_i
+\]
+with the $B_i$ covering $X$, refining the cover by the coordinate
+neighborhood and $X\setminus\{a\}$. Put the principal part
+$z^{-1}P(z^{-1})$, $P\in\C[t]$, on all $U_i$ containing $a$ and put
+zero on the others. Their differences form a holomorphic additive
+cocycle, even at $a$. Restricting to the $V_i$ gives a linear map from
+$\C[t]$ to the Banach space $Z$ of square-integrable holomorphic
+cocycles on this cover. Integrability follows from relative compactness.
+
+Consider triples consisting of a cocycle on $V$, a cocycle on $W$
+and a holomorphic zero-cochain on $B$, all square-integrable in charts.
+Require the difference of the cocycles on $B$ to be the coboundary of
+the cochain. This is a closed condition by continuity of interior
+evaluation. On the resulting Banach space let $m$ be projection onto
+the first cocycle and $k$ restriction of the second to $V$.
+The map $k$ is compact by interior bounds and normal families.
+The map $m$ is onto. Indeed, split the given cocycle smoothly on $V$
+using a partition of unity. The $\bar\partial$-derivatives of the local
+functions agree and define a global form. Solve this $\bar\partial$
+equation on the coordinate discs $U_i$. The differences of the
+solutions define a holomorphic cocycle there, agreeing up to a
+holomorphic coboundary with the original one on $V$. Restriction
+to $W$ and $B$ gives the required integrability.
+
+By the compact perturbation theorem for surjections, $m-k$ has range
+of finite codimension in $Z$. Some nonzero $P$ therefore maps into
+its range. On $B$ the corresponding differences split holomorphically,
+so the principal parts admit holomorphic corrections which glue them
+to a meromorphic function with its only pole at $a$.
+
+The group $H$ now acts faithfully on $\mathcal M(X)$ by pullback
+along inverses. Its invariants descend to meromorphic functions on the
+sphere by transitivity away from the branch locus. At a point with
+local power map this follows also from the Laurent series, whose
+invariant terms have exponents divisible by the local degree. Thus
+$\mathcal M(X)^H=\C(t)$, giving the required Galois extension by the
+fixed field theorem. The ordinary points of the original covering
+are unramified. Equivalently the $|H|$ distinct points of a fiber
+there give $|H|$ distinct places of this degree-$|H|$ extension,
+since meromorphic functions separate them.
+\end{proof}
+\codepath{\src{UniversalDeck}, \src{GlueBundle} and \src{GlueConnected}
+construct the cover. \src{LocalDiscs}, \src{DiscExhaustion},
+\src{FillingSpace}, \src{FillingCompact}, \src{FillingManifold} and
+\src{CompletedMap} give the filling in \src{FillingTheorem}.
+For the analytic correction see \src{TauDolbeault}, \src{TauBergmanLift},
+\src{CocycleObstruction}, \src{PrincipalDifference}, \src{PrescribedPole}
+and \src{SurfaceSeparation}. The algebraic conclusion uses \src{DeckDegree},
+\src{DeckExtend} and \src{DeckAlgebraic}.}
+
+\subsection{Why the cardinality bound gives arbitrary assignments}
+
+For a chosen set of generators as in Lemma~\ref{lem:systems},
+a homomorphism to $W$ is determined by its values on the generators,
+and the ordered product of those values is $1$. If $S$ contains all
+branch points and is included among the chosen places, extra generators
+outside $S$ are trivial. Thus there are at most $|W|^{|S|-1}$
+possible assignments, since the last value on $S$ is forced.
+For the cover of Lemma~\ref{lem:large} the bound is attained.
+Every product-one assignment with trivial labels outside $S$ occurs.
+This remains true after passing to a finite Galois overfield unramified
+outside $S$, by injection of the old homomorphisms and the same upper
+bound. In particular we may take the compositum with a given Galois
+cover whose branch set was included in $S_0$.
+
+
+\section{The double cover and its four branch points}\label{sec:double}
+
+Base change the elliptic curve to $\C$. For this section write
+$B_1=\C(E)$. The $x$-coordinate gives a quadratic extension
+$B_1/B_0$. Riemann--Hurwitz, with genera $1$ and $0$, gives exactly
+four branch points, each of index two. The marks on $E$ may project
+to branch points, or two of them may have the same image downstairs.
+We retain these possibilities.
+
+Let $V/B_0$ be finite Galois and contain $B_1$. Set
+$J_0=\Gal(V/B_0)$, $H=\Gal(V/B_1)$, and let
+$\chi\colon J_0\to C_2$ denote restriction. Write $C_2=\{0,1\}$
+additively. Choose $t_1\in J_0$ with $\chi(t_1)=1$ and put $t_0=1$.
+For a finite target $T$, use the group
+\[
+                    W_T=(T\times T)\rtimes C_2 ,
+\]
+in which the nonidentity element of $C_2$ exchanges the coordinates.
+An element $(a,b;\epsilon)$ has \emph{sign} $\epsilon$.
+
+\begin{lemma}\label{lem:induce}
+There is a bijection between $T\times\maps{H}{T}$ and the set of
+homomorphisms $\Psi\colon J_0\to W_T$ with sign $\chi$.
+\end{lemma}
+\begin{proof}
+For $(c,\varphi)$ put $c_0=1,c_1=c$. Let the coordinate indexed by
+$i\in C_2$ of $\Psi(g)$ be
+\begin{equation}\label{eq:induce}
+       c_i^{-1}\varphi(t_i g t_{i+\chi(g)}^{-1})c_{i+\chi(g)} .
+\end{equation}
+The expression in $\varphi$ belongs to $H$. In multiplying two such
+values the intermediate $c$'s and representatives cancel, giving
+the homomorphism law in the semidirect product. Conversely the first
+coordinate on $H$ recovers $\varphi$ and the first coordinate at
+$t_1$ recovers $c$. Applying the homomorphism law to
+$t_i g t_{i+\chi(g)}^{-1}$ recovers \eqref{eq:induce}.
+\end{proof}
+
+Call a homomorphism $H\to T$ \emph{admissible} when its inertia images
+satisfy the conditions for a presentation, with surjectivity omitted.
+Take inertia generators $g_i$ as in Lemma~\ref{lem:systems}, including
+all images of marks. Write $\Psi(g_i)=(a_i,b_i;\epsilon_i)$.
+\begin{itemize}
+\item If $\epsilon_i=0$, there are two points above the base point in
+$E$. The corresponding inertia generators in $H$ can be taken to be
+$g_i$ and $t_1g_it_1^{-1}$. Their images are $a_i$ and $c b_i c^{-1}$.
+For each sheet require its coordinate to belong to $\Br(T)$ if marked
+and to be $1$ otherwise.
+\item If $\epsilon_i=1$, the point of $E$ above the base point is unique.
+The generator in $H$ is $g_i^2$, whose first coordinate is $a_i b_i$.
+Apply the same test to this product.
+\end{itemize}
+These tests are equivalent to admissibility. Indeed inertia downstairs
+is the image of inertia upstairs in a Galois tower, and inertia for
+the upper step is the intersection with $H$. The tests are unchanged by
+conjugation. They account for exactly $n$ marks and four sign changes.
+\codepath{\src{TwoSheets}, \src{SheetEquivalence}, \src{TowerInertia},
+\src{SphereRecords} and \src{ShapeTotals}.}
+
+\subsection{Counting the assignments}
+
+In $\Z[W_T]$ put
+\[
+ U_0=\sum_{u\in\Br(T)}(u,1;0),\quad
+ U_1=\sum_{u\in\Br(T)}(1,u;0),\quad
+ F_T=\sum_{a\in T}(a,a^{-1};1).
+\]
+A point of sign zero contributes the factor $U_0^{m_0}U_1^{m_1}$,
+where $m_i$ indicates whether its $i$th lift is marked.
+A point of sign one contributes $U_0^m F_T$, where $m$ indicates its
+unique lift. In the latter case, for fixed $u$ the pairs with $ab=u$
+are exactly $(ua',a'^{-1})$ for $a'\in T$.
+
+The two $U_i$ commute and $F_T$ is central. In fact its support consists
+of the sign-one involutions, a conjugation-invariant set.
+We have $U_1F_T=U_0F_T$, because $ab\in\Br(T)$ if and only if
+$ba\in\Br(T)$. The ordered product of the factors thus equals
+$U_0^n F_T^4$. The coefficient of the identity counts precisely the
+assignments passing the local tests and having ordered product one.
+
+\begin{lemma}\label{lem:assign}
+The coefficient of the identity in $U_0^n F_T^4$ equals $|T|A_T(n)$.
+\end{lemma}
+\begin{proof}
+Choose a word of product $w=u_1\cdots u_n$ and write $a,b,c,d'$ for
+the first coordinates of the four sign-one factors. Their product has
+second coordinate $a^{-1}bc^{-1}d'$, forcing $d'=cb^{-1}a$.
+Its first coordinate is then
+\[
+           ab^{-1}ca^{-1}bc^{-1}=[ab^{-1},cb^{-1}].
+\]
+Put $x=ab^{-1}$ and $y=cb^{-1}$. The condition $w[x,y]=1$ is equivalent
+to $[x,y]w=1$. For any solution, $b$ is free and determines the other
+three coordinates. This proves the formula.
+\end{proof}
+
+It follows by generation and Lemma~\ref{lem:induce} that the number of
+admissible homomorphisms $H\to T$ is at most $A_T(n)$.
+To attain this bound for every $T\le G$ simultaneously, take $W=W_G$
+in Lemma~\ref{lem:large}, with $S_0$ containing the four branch points
+and the images of all marks. Adjoin $B_1$ to the resulting extension.
+The attainment argument realizes all tested assignments, since at
+extra points outside $S$ both coordinates are forced to be $1$.
+An assignment taking values in $W_T$ yields a homomorphism with image
+in $W_T$ because the inertia elements generate. Its sign agrees with
+$\chi$ on generators, hence everywhere. The counts for every $T$ are
+therefore exact.
+\codepath{\src{Double}, \src{SheetCount}, \src{SheetBounds} and
+\src{SmallerTarget} give the group and coefficient computations.
+\src{SphereSystems} and \src{SphereExistence} apply them to the
+Galois tower.}
+
+\subsection{Passing to surjections}
+
+For a larger finite Galois extension of $B_1$ containing the one just
+constructed, inflation preserves admissibility and is injective.
+For an upper bound pass to the Galois closure over $B_0$ and repeat
+the upper-bound argument. Thus equality with $A_T(n)$ persists for
+all $T\le G$. The count of admissible homomorphisms to $T$ is the sum
+over actual subgroups $T'\le T$ of the counts of admissible surjections
+to $T'$. The same identity holds for $A_T(n)$ with the generated
+subgroup in place of the image. Inverting on the subgroup lattice gives
+exactly $N_G(n)$ admissible surjections to $G$.
+
+\section{Capturing the geometric count over the original field}
+\label{sec:capture}
+
+\begin{proof}[Proof of Proposition~\ref{prop:compare}]
+Choose an algebraic closure of $K$ and identify it with $\C$.
+This is possible since both are algebraically closed of characteristic
+zero and transcendence degree $|\C|$ over $\Q$.
+In a common algebraic closure we have $B_1=B\Kbar$.
+The preceding section provides a finite Galois extension $V_0/B_1$
+such that in every larger finite Galois extension of $B_1$ the number
+of admissible epimorphisms is $N_G(n)$.
+
+Each of finitely many generators of $V_0/B_1$ is algebraic over $B$.
+Since $\theta$ has finite order, $B$ is finite over the fixed field
+$B^{\langle\theta\rangle}$. Take a finite normal closure over that
+field containing $B$ and these generators. Denote the result by $U$.
+It is Galois over $B$ and admits a lift of $\theta$.
+The field $V=U\Kbar$ is a finite Galois extension of $B_1$ containing
+$V_0$. Restriction identifies $\Gal(V/B_1)$ with $\Gal(U/BC)$,
+where $C$ is the exact field of constants of $U$. Indeed $U/C$ is
+regular in characteristic zero, so $U$ and $\Kbar$ are linearly
+disjoint over $C$.
+
+The identification carries the inertia groups of $V/B_1$ to those of
+$U/B$ at the restricted places. Inclusion follows by restriction on
+residues. The orders are equal because a separable extension of the
+constants has ramification index one and the two horizontal inertia
+orders are the ramification indices. Every place has an extension and
+a rational mark pulls back to the corresponding mark. Thus the
+epimorphisms counted over $\C$ are in bijection with $\Pres(U,D,G)$.
+\end{proof}
+\codepath{\src{SphereStable} proves stability. \src{CoverCount},
+\src{PullInertia} and \src{GeometricCount} prove capture and the
+inertia comparison. The composition is
+\code{comparison_of_complex} applied to \code{complex_of_sphere}
+in \src{ComplexComparison} and \src{SphereComparison}, with
+\code{Sphere.systems} and \code{sphere_existence} in
+\src{SphereGenerators} and \src{Theorem}.}
+
+
+\section{A marked curve with large periods}\label{sec:fields}
+
+We turn to Proposition~\ref{prop:rigid}. Fix $b,d,s$ and choose $z$ so
+large that, with $h=b+2d$, $m=p^z$ and $n=p^{b+z}$,
+\begin{equation}\label{eq:room}
+            b+z\ge s,\qquad n>h,\qquad m>2(4+h)d .
+\end{equation}
+Only the last two bounds will enter the geometry. We use two valuations.
+The mixed-characteristic valuation has residue characteristic $p$ and
+will be used to compare function fields. An auxiliary valuation on
+a field of characteristic $p$ will be used only to distinguish the
+marks and control periods of closed points.
+
+\subsection{Good reduction and torsion}
+
+Equip $F=\overline{\Q}$ with an extension of the $p$-adic valuation.
+Its value group is divisible and countable, and its residue field
+$\kappa$ is algebraically closed and countable. There is an elliptic
+curve $E/F$ with good reduction $E_0/\kappa$ and $P\in E(F)$ of order
+$n$ whose reduction $P_0$ has order $n$.
+
+Here are details of this choice. We first need a curve in characteristic
+$p$ with a nonzero point of order $p$. In characteristic two take
+$y^2+xy=x^3+1$ and the point $(0,1)$. For odd $p$, consider
+$y^2=x^3+x^2+a$. At $a=0$ the squared $p$-division polynomial takes
+distinct values at $x=-1$ and $x=0$. Indeed $(-1,0)$ is a smooth
+two-torsion point on the nodal cubic, so the odd division polynomial
+there is nonzero, while at the singular point $(0,0)$ it vanishes.
+The latter evaluation follows from the division recurrences starting
+with the formulas for indices $2,3,4$. The difference of the two
+values is polynomial in $a$ and is therefore nonzero for some $a$
+with nonzero discriminant. On that curve the division polynomial
+is nonconstant. A root gives a nonzero $p$-torsion point. Successive
+preimages under multiplication by $p$ give a point of exact order $n$,
+since multiplication by $p$ on the elliptic curve is surjective on
+geometric points.
+
+Lift the coefficients of this Weierstrass equation to the valuation
+ring of $F$. The discriminant is a unit. On the smooth special fiber
+the squared $n$-division polynomial is nonzero, and its roots are
+exactly the first coordinates of the nonidentity points killed by $n$.
+Any root of the reduced polynomial
+lifts to a root in the valuation ring. To see this, factor the polynomial
+over the algebraically closed field $F$, taking a primitive integral
+linear factor for each root. The product of the reductions is nonzero.
+Factors for nonintegral roots reduce to constants, so the specified
+root must come from an integral one. Lift the second coordinate in
+the same way. The resulting point is killed by $n$ and its reduction
+has order $n$, proving the assertion. This use of factorization allows
+multiple roots in characteristic $p$.
+\codepath{\src{OrdinaryFamily}, \src{NodalDivision}, \src{OrdinaryTorsion},
+\src{RootLifting}, \src{LiftTorsion} and \src{RigidFamily}.}
+
+\subsection{The auxiliary valuation}
+
+We construct a countable field $T$ of characteristic $p$, an automorphism
+$\delta$ over $\kappa$ and a point $Q\in E_0(T)$ with the following
+properties.
+\begin{enumerate}[label=(\roman*)]
+\item $\delta^n=1$ and $[T:T^{p^a}]=(p^a)^n$ for all $a\ge0$.
+\item The points $Q_i=\delta^i Q+iP_0$ are distinct and affine, and
+their coordinates generate $T$ over $\kappa$. Writing $c_i=x(Q_i)$,
+the field $T$ is separable algebraic over $\kappa(c_i\mid 0\le i<n)$.
+\item An algebraic closure $\overline T$ admits a valuation trivial on
+$\kappa$ with residue field $\kappa$, and a lift $\widehat\delta$ of
+$\delta$ preserving this valuation and inducing the identity on
+$\kappa$.
+\end{enumerate}
+
+For a concrete model start with a rational function field on $n$
+independent variables over $\kappa$. Use a single unipotent Jordan
+block to act on their span. In a suitable ordering the transformation
+sends $t_i$ to $t_i+t_{i+1}$ for $i<n-1$ and fixes $t_{n-1}$. Its
+$n$th power is the identity, since $n$ is a power of $p$. The
+successive differences of iterates of $t_0$ recover all the variables.
+Choose a monomial valuation with independent, strictly increasing
+positive additive values on the variables. Each variable keeps its
+initial monomial under the transformation, so the valuation is
+invariant and the residue field is $\kappa$. Extend this valuation to
+the algebraic closure. Conjugacy of prolongations allows a lift of the
+transformation preserving the chosen extension. It acts trivially on
+the residue field since $\kappa$ is algebraically closed.
+
+Choose an affine point $(a,b_0)$ of $E_0(\kappa)$ at which the
+Weierstrass equation is simple in $y$. Put $x(Q)=a+t_0$ and take
+the root $y(Q)$ reducing to $b_0$. Uniqueness of this root with its
+specified reduction shows that $\widehat\delta^n Q=Q$. Adjoin the
+coordinates of its orbit to the rational function field to obtain
+$T$, a finite extension to which the action restricts. Finite extension
+preserves the degree over the $p^a$th powers, by applying Frobenius
+to the two corresponding field towers. This proves (i) and (iii).
+The reductions of $Q_i$ at the auxiliary valuation differ by the
+distinct translations $iP_0$, so the $Q_i$ are distinct. Each $Q_i$
+is nonconstant, as translating back and applying $\delta^{-i}$ would
+otherwise make $Q$ constant. Thus each is affine and avoids the finite
+branch set of $x$. Its second coordinate is separable over its first.
+Translating back by $iP_0$ recovers the original orbit and hence the
+variables. This proves (ii).
+\codepath{\src{LexValue}, \src{LexIsometry}, \src{OrbitGenerators},
+\src{ParameterOrbit}, \src{SeedPoint}, \src{Marking}, \src{MarkSpans}
+and \src{MarkDegree}.}
+
+\subsection{Weighted periods of arbitrary places}
+
+The following use of the auxiliary valuation is what permits changes
+of the constant field, even inseparable ones.
+\begin{lemma}\label{lem:period}
+Let $S/T$ be finite and let $\rho\in\Aut(S/\kappa)$ extend $\delta^j$.
+Let $\gamma$ act on $S(E_0)$ by $\rho$ and translation by $jP_0$
+on places. For a place $v$ of $S(E_0)$ of degree $f$ over $S$,
+\[
+                 \gamma^i v=v\quad\Longrightarrow\quad
+                         n\mid ji[S:T]f .
+\]
+\end{lemma}
+\begin{proof}
+Put $A=\kappa(v)$, the residue field of $v$, so $[A:T]=[S:T]f$.
+Specialization of the generic point gives $Z\in E_0(A)$.
+The action at this invariant place induces an automorphism $\lambda$
+of $A$ extending $\delta^{ji}$ and satisfying
+$\lambda Z=Z-jiP_0$ with the function-field convention of
+\eqref{eq:marks}. Consider all $T$-embeddings $\alpha\colon A\to
+\overline T$. The operation
+$\alpha\mapsto\widehat\delta^{ji}\circ\alpha\circ\lambda^{-1}$
+permutes them. Apply each embedding to $Z$, reduce by the auxiliary
+valuation and sum the resulting points in $E_0(\kappa)$.
+Reduction commutes with addition by good reduction and ignores
+$\widehat\delta$. Thus the permutation translates each summand by
+$jiP_0$. The number of embeddings times $jiP_0$ is zero. This number
+is the separable degree, which divides $[A:T]$, giving the claim.
+\end{proof}
+\codepath{\src{GenericOrbit}, \src{PlacePeriods} and \src{WeightedPeriods}.}
+
+\subsection{Lifting the constants}
+
+We record the valued-field input in the precise form used here.
+A valued field is \emph{spherically complete} if every nest of
+nonempty closed balls has nonempty intersection.
+
+\begin{lemma}\label{lem:lift}
+There is a spherically complete valued extension $K/F$ with the same
+value group, residue field $T$ and cardinality $|\C|$. It carries an
+isometry $\beta\in\Aut(K/F)$ with $\beta^n=1$ inducing $\delta$.
+For each finite extension $R/K$ the prolongation is unique, $R$ is
+spherically complete with the same value group, and its residue field
+$S$ satisfies $[S:T]=[R:K]$.
+\end{lemma}
+
+\begin{proof}
+Put $T_0=T^{\langle\delta\rangle}$. We first realize residue
+field $T_0$ and the value group of $F$. We include the maximality
+argument to specify the completeness being used. In this paragraph
+write valuations multiplicatively, with units of value one.
+
+Take an ultrapower $F^*$ of the countable algebraically closed valued
+field $F$ on the natural numbers for a nonprincipal ultrafilter.
+It is algebraically closed, by factoring polynomials coordinatewise.
+With the induced valuation in the ultrapower of the value group its
+residue field is $\kappa^*$, by taking coordinatewise residues.
+The field $\kappa^*$ is uncountable. Indeed one may encode every
+infinite binary sequence by its finite initial segments using an
+injection of finite words into $\kappa$. Distinct sequences then
+differ at all sufficiently large indices. Since $\kappa$ is countable,
+$\kappa^*$ contains a copy of the countable extension $T_0$ over
+$\kappa$, by choosing a transcendence basis and extending to algebraic
+elements.
+
+Choose an intermediate field $M$ containing the diagonal $F$, maximal
+with values in the original group and residues in the chosen $T_0$.
+Unions of chains have these properties. The residue field is all of
+$T_0$. Otherwise take a missing element. If it is transcendental over
+the current residue field, adjoining any lift preserves the constraints,
+since a polynomial in the lift can be normalized by a coefficient of
+maximal value and then has nonzero reduction. In the algebraic case
+lift the monic minimal polynomial and choose a root with the given
+residue by factorization in $F^*$. The residue degree is at least the
+degree of this polynomial, hence equals the field degree. The values
+are unchanged and the residue field is precisely the simple extension.
+In either case maximality gives a contradiction.
+
+Every nest of closed balls in $M$ has a countable cofinal subnest,
+since equal-radius members coincide. A countable nest has a point in
+$F^*$. In coordinate $i$ solve the longest initial segment of the
+first $i$ conditions that is solvable there. Each fixed finite
+initial segment is soluble on an ultrafilter-large set, so the
+resulting sequence works. If an algebraic point of the intersection
+over $M$ exists, choose one, $y$, of least degree. Otherwise choose
+any point $y$ of the intersection. Every nonzero element of $M(y)$
+is a quotient of polynomial values at $y$ with neither polynomial
+having a root in the intersection. In the algebraic case use remainders
+of smaller degree. Factor these polynomials in $F^*$ and choose a
+ball of the nest avoiding all their finitely many roots. Replacing
+$y$ by its center changes each linear factor by a quantity strictly
+smaller in value than the factor itself. The quotient therefore has
+the same value and the same leading residue as an element of $M$.
+Thus $M(y)/M$ is immediate. Maximality gives $y\in M$, proving
+spherical completeness. The upper bound on cardinality is the continuum
+by construction. Distinct infinite binary expansions in powers of one
+fixed element of value strictly between zero and one give nests of
+partial-sum balls with pairwise disjoint intersections. The first
+differing digit separates the next balls, yielding the lower bound.
+
+The cyclic residue extension $T/T^{\langle\delta\rangle}$ is finite
+Galois. Over $M$ take a monic integral lift of the minimal polynomial
+of a primitive element. Adjoin one root to obtain $K$. The residue of
+the root has degree equal to the degree of the polynomial. Since
+the residue degree is at most $[K:M]$, equality holds throughout and
+the lift is irreducible. Identify the residue field with $T$.
+The field $K$ is henselian, as $M$ is spherically complete. The
+reduction splits in $T$ with distinct roots, so Hensel's lemma lifts
+all of them in $K$. Thus $K/M$ is Galois and reduction identifies
+the two Galois groups. Lift $\delta$ to $\beta$ by this identification.
+
+In any finite extension a nonzero element has a positive power of
+its value in the base value group. Indeed in its minimal polynomial
+at least two terms attain the maximal value. Divisibility of the
+base value group and torsion-freeness of the larger group then show
+that the value groups coincide.
+
+Over a spherically complete field, a finite-dimensional space with an
+ultrametric norm admits an orthogonal basis. Induct on dimension, choosing
+a best approximation to a vector outside a previously spanned subspace.
+The approximating balls in the subspace are nested and meet, since
+an orthogonal basis identifies them with products of balls.
+Equality of value groups allows all basis vectors in a finite
+field extension to be normalized to value one. Their residues are a
+basis of the residue field, by the maximum formula for the norm.
+The same formula gives spherical completeness of the extension.
+Uniqueness of the prolongation also follows from henselianity.
+\end{proof}
+\codepath{The valued-field inputs are proved in \src{MixedSeed},
+\src{ResidueExtension}, \src{HyperBalls}, \src{BallField},
+\src{PrescribeResidue}, \src{PrescribedSphere},
+\src{SphericalCardinal}, \src{SphereFinite}, \src{GaloisLift} and
+\src{LiftCyclic}.}
+
+The equation at $Q$ is simple in the second coordinate. Lifting it at
+a lift of the first coordinate gives $X\in E(K)$ reducing to $Q$.
+The points \eqref{eq:marks} reduce to $Q_i$, and are distinct and
+affine. Consider the data $R,\sigma,Y$ of Proposition~\ref{prop:rigid}
+and suppose for a contradiction that $p^b\nmid j[R:K]$. Put $l=[R:K]$.
+The unique prolongation makes $\sigma$ an isometry inducing $\rho$
+on $S$ extending $\delta^j$. The automorphisms of the base curves
+on the two fibers have finite order, since the restrictions have
+finite order and the further extensions are finite. We will use
+\begin{align}
+ m&\mid i &&\text{if the $i$th power of the symmetry fixes a generic mark},
+      \label{eq:genericperiod}\\
+ m&\mid i\deg_S v &&\text{if the $i$th power fixes the special place $v$}.
+      \label{eq:residueperiod}
+\end{align}
+For the first, $n\mid ji$ by the cyclic labeling. For the second,
+$n\mid jli\deg_S v$ by Lemma~\ref{lem:period}. In both cases cancel
+using $n=p^{b+z}$ and $p^b\nmid jl$. This proves the asserted divisibilities
+with $m=p^z$.
+
+
+\section{Specialization without a smooth model of the cover}
+\label{sec:comparison}
+
+Put $B'=R(E)$ and $B_*=S(E_0)$. Use the Gauss valuation on $B'$
+coming from the good Weierstrass equation. Its residue field is $B_*$
+and its value group is the group of $R$. Choose one prolongation to
+$Y$ and let $w_1,\ldots,w_t$ be its distinct conjugates under
+$\GG=\Gal(Y/B')$. They have isomorphic residue extensions over $B_*$.
+Use $L_*$ for one such residue field and put
+\[
+                  r=[L_*:B_*],\qquad
+                  C_*=\text{the algebraic closure of $S$ in $L_*$}.
+\]
+These fields are defined through valuations. In particular we make no
+assumption that $Y$ admits a model with good reduction.
+
+For a one-variable function field $M$ with exact constants $C$ finite
+over a ground field $S'$, write
+\[
+ \nu_{S'}(M)=[C:S'](2g_C(M)-2),\qquad
+ f_{S'}(M,A)=\sum_{v\text{ above }A}[\kappa(v):S'].
+\]
+Here $A$ is a finite set of places downstairs and each place above it
+occurs once. Degrees over the indicated ground field include all
+constant extensions. We use the abbreviations
+\[
+ \nu_Y=\nu_R(Y),\quad \nu_*=\nu_S(L_*),\quad
+ f_Y(A)=f_R(Y,A),\quad f_*(A)=f_S(L_*,\overline A),
+\]
+where $\overline A$ consists of the reductions of the points in
+$A\subset D$. Denote the full reduced marking by $\overline D$.
+
+\begin{lemma}[Section comparison]\label{lem:section}
+We have $d=tr$ and, for every $A\subset D$,
+\begin{equation}\label{eq:compare}
+                 t\bigl(\nu_*+2 f_*(A)\bigr)\le\nu_Y+2 f_Y(A).
+\end{equation}
+In particular $t\nu_*\le\nu_Y$.
+\end{lemma}
+
+\begin{proof}
+Choose an effective divisor $D_0$ of positive degree $a$ on the base
+with good reduction of the same degree, disjoint from the marks on
+both fibers. One may use a pole divisor at infinity.
+For each large $k$ take the functions on $Y$ whose poles are bounded
+by the pullback of $kD_0$ and which vanish along the reduced preimage
+of $A$. Denote this $R$-space by $V_k(A)$, and the corresponding
+$S$-space on $L_*$ by $U_k(A)$.
+
+Use the maximum of the $t$ multiplicative valuations as a norm on
+$V_k(A)$. The values of each prolongation lie in the same group,
+by divisibility of the original group and finiteness of the extension.
+An orthogonal basis normalized to norm one gives a basis of the
+reduction of the joint unit ball modulo the open unit ball. Indeed a
+combination with some unit coefficient has norm one. The joint residue
+space therefore has dimension $\dim_R V_k(A)$ over $S$.
+
+We check that each component of a reduced section lies in $U_k(A)$.
+First, on the elliptic base a bounded section reduces with the
+corresponding pole bound, and vanishing at a mark is preserved.
+For a bound at infinity this follows by writing a function regular on
+the affine curve as $a(x)+yb(x)$ with $a,b$ polynomials. The monomials
+$x^i$ and $yx^i$ have distinct pole orders $2i$ and $3+2i$ and retain
+their orders on reduction. After scaling to make the largest coefficient
+a unit, the reduction is nonzero because the reduced Weierstrass
+equation is still quadratic and irreducible over $S(x)$. Evaluation
+at an integral affine marked point commutes with reduction.
+The Gauss valuation so obtained is preserved by the semilinear
+translation. Equivalently the reduction of the generic point remains
+generic after translation, and rational functions on the reduced
+curve give the induced motion on the residue field.
+
+Now for $y\in V_k(A)$ of joint norm at most one form
+\[
+              \prod_{g\in\GG}(X-g(y))
+                    =X^d+a_1X^{d-1}+\cdots+a_d\in B'[X].
+\]
+All conjugates are integral at every chosen valuation. The coefficient
+$a_i$ has poles bounded by $ikD_0$ on the base, as is seen after
+pullback. It vanishes at the marks of $A$, since the whole reduced
+fiber was used in defining $V_k(A)$. The same bounds hold on reducing
+$a_i$. Multiplying a root of the reduced equation by a local equation
+of $k\overline D_0$ gives a root of a monic polynomial with regular
+coefficients. This proves the pole bound. At a selected mark the
+equation reduces further to $X^d=0$, proving vanishing.
+
+We have proved $\dim_R V_k(A)\le t\dim_S U_k(A)$. Riemann--Roch gives
+for all sufficiently large $k$
+\begin{equation}\label{eq:linear}
+             kad-\tfrac12\nu_Y-f_Y(A)
+       \ \le\ t\bigl(kar-\tfrac12\nu_*-f_*(A)\bigr).
+\end{equation}
+The leading terms yield $d\le tr$. The reverse inequality is the
+fundamental inequality for extensions of a valuation. In this case one
+can lift bases of the residue fields with zero reduction in the other
+components, using approximation for distinct prolongations. A linear
+relation, normalized at a coefficient of maximal value, contradicts
+residue independence in the corresponding component. This gives
+$tr\le d$. The constant terms in \eqref{eq:linear} now give
+\eqref{eq:compare}.
+\end{proof}
+\codepath{\src{GaussChart}, \src{CarriesMarks} and \src{GaussTranslation}
+treat the base. \src{RankReduction}, \src{Specialization},
+\src{DegreeComparison}, \src{ResidueRank} and \src{FaithfulResidue}
+give the comparison and degree identity.}
+
+\subsection{The period divisor}
+
+\begin{lemma}\label{lem:index}
+Both $\nu_Y$ and $\nu_*$ are divisible by $m$.
+\end{lemma}
+\begin{proof}
+Since the base has genus one and the characteristic is zero, the
+ramification formula on $Y$ reads
+\begin{equation}\label{eq:generic}
+                         \nu_Y+ f_Y(D)=nd.
+\end{equation}
+Every orbit of a place above $D$ under the given lift has length
+divisible by $m$, by \eqref{eq:genericperiod}. Degrees are constant
+on each orbit, so $m\mid f_Y(D)$ and hence $m\mid\nu_Y$.
+
+A lift of the symmetry permutes the prolongations of the Gauss
+valuation. Compose with a member of $\GG$ to preserve the chosen one,
+using conjugacy of prolongations. We obtain an automorphism $\lambda$
+of $L_*$ lifting the special symmetry and preserving $C_*$ setwise.
+It has finite order, since its restriction to $B_*$ does and
+$L_*/B_*$ is finite.
+
+There is a canonical divisor invariant under $\lambda$. Indeed the
+space of rational Weil differentials over the exact constants is
+one-dimensional over $L_*$. The powers of $\lambda$ act semilinearly,
+including transport of the constants. For a nonzero differential
+$\omega$, some sum $\sum_i\lambda^i(a\omega)$ over the finite cyclic
+group is nonzero. Otherwise the coefficients in
+$\lambda^i(\omega)=c_i\omega$ would yield a nontrivial linear relation
+among distinct field automorphisms. This invariant differential has
+invariant divisor. A place $w$ in its support of period $i$ restricts
+to a place $v$ fixed by the $i$th power on $B_*$. By
+\eqref{eq:residueperiod}, $m\mid i\deg_S v$, and
+$\deg_S v\mid\deg_S w$. Each orbit therefore contributes a multiple of
+$m$ to the degree over $S$ of the canonical divisor. This degree is
+$\nu_*$.
+\end{proof}
+\codepath{\src{BranchIndex}, \src{InvariantCanonical}, \src{MovingConstants}
+and \src{ExcludeSymmetry}.}
+
+\subsection{The purely inseparable intermediate field}
+
+We shall need a lower bound for $\nu_*+f_*(D)$ even if $L_*/B_*$
+is inseparable. Let $M$ be the fixed field of all $B_*$-automorphisms
+of $L_*$. Then $L_*/M$ is finite Galois and $M/B_*$ is purely
+inseparable. To see the second assertion in this situation, take
+$u\in M$ nonzero and lift it to an element of $Y$ integral at all
+$w_i$, with residue $u$ at $w_1$ and zero at the others.
+On reducing its full conjugate polynomial at $w_1$, all roots are
+either $u$ or $0$. Indeed the stabilizer of $w_1$ acts by
+$B_*$-automorphisms of $L_*$. After discarding powers of $X$ we
+obtain $(X-u)^a\in B_*[X]$ for some $a>0$.
+Writing $a=p^v a'$ with $p\nmid a'$, the coefficient of
+$X^{a-p^v}$ gives $u^{p^v}\in B_*$. This proves the assertion.
+\codepath{\src{FixedResidue} and \src{ResidueLower}.}
+
+
+\section{The inseparable genus estimate}\label{sec:genus}
+
+The main point is a bound whose error is independent of the number of
+marks. We give the single Frobenius calculation used in the formal
+proof. Put $q=[M:B_*]$, a power of $p$ possibly equal to one.
+Let $x$ be the separating Weierstrass coordinate on $E_0$ and put
+$a=[B_*:S(x)]=2$. Its pole divisor has degree $a$. Above the rational
+point $Q_i$ there is a unique place $v_i$ of $M$. Write $r_i$ for
+its ramification index and $f_i=[\kappa(v_i):S]$. Then
+\[
+              r_i f_i=q,\qquad
+              \ord_{v_i}(u_i)\ge r_i,\qquad u_i=x-c_i .
+\]
+In particular $r_i\mid q$. The $v_i$ are distinct.
+Throughout this section $\nu_M=\nu_S(M)$ includes the degree of the
+exact constants of $M$ over $S$.
+
+\begin{proposition}\label{prop:pure}
+In the notation above,
+\begin{equation}\label{eq:pure}
+               \sum_{i=0}^{n-1}(q-f_i)\ \le\ \nu_M+(2a+h)q .
+\end{equation}
+\end{proposition}
+
+\subsection{Selecting independent labels}
+
+Put $K_0=M^q$ and $k_0=S^q$. We have $K_0\subset B_*$ since $M/B_*$
+is purely inseparable of degree $q$. The Frobenius degree formula is
+\begin{equation}\label{eq:frobsize}
+                    [M:K_0]=q[S:k_0]=q^{n+1}.
+\end{equation}
+Indeed the formula holds for $S(x)$ by separating the powers
+$1,x,\ldots,x^{q-1}$ over $S(x^q)$, and finite extension preserves
+the degree over the field of $q$th powers. We used $[S:S^q]=q^n$,
+proved in Section~\ref{sec:fields} for $T$ and inherited by $S$.
+
+\begin{lemma}\label{lem:select}
+There is a nonempty subset $I$ of the labels, omitting at most $h$
+of them, for which
+\[
+                         [K_0(u_i\mid i\in I):K_0]=q^{|I|}.
+\]
+\end{lemma}
+\begin{proof}
+Write $H=K_0(u_0,\ldots,u_{n-1})$. Then $[H(x):H]\le q$ and
+$H(x)$ contains $\kappa(x,c_0,\ldots,c_{n-1})$ since $\kappa$ is
+perfect. As $M/H(x)$ is purely inseparable, the separability assertion
+of Section~\ref{sec:fields} gives $T(x)\subset H(x)$.
+Thus $[M:H(x)]$ is a power of $p$ dividing
+\[
+                     [M:T(x)]=q\,a[S:T]\mid d\cdot2l.
+\]
+Here $q\mid r\mid d$, and $l=[S:T]$. Since $p^b\nmid jl$,
+the $p$-adic valuation of $l$ is less than $b$, and that of $2d$
+is at most $2d$. Hence $[M:H(x)]\le p^h$. It follows from
+\eqref{eq:frobsize} that $[H:K_0]\ge q^n/p^h$.
+
+Adjoin the $u_i$ in order. Each degree divides $q$ because $u_i^q\in K_0$.
+Each step of degree strictly smaller than $q$ costs at least a factor
+$p$ in the product, so there are at most $h$ such steps. Retain only
+the steps of degree $q$. Removing earlier generators cannot reduce
+the degree of a retained step. Since $n>h$, the result follows.
+\end{proof}
+
+\subsection{Bases adapted to each label}
+
+\begin{lemma}\label{lem:columns}
+There are constants $b_1,\ldots,b_B\in S$, with $B>0$ and
+$[S:k_0]\le Bq$, such that for each $i\in I$ the family
+\begin{equation}\label{eq:columns}
+           b_j u_i^v\qquad(1\le j\le B,\ 0\le v<q)
+\end{equation}
+is linearly independent over $K_0$. Its linear span over $k_0$ is
+the same for all $i$.
+\end{lemma}
+\begin{proof}
+Fix $o\in I$ and put
+\[
+     D_1=k_0(c_i-c_o\mid i\in I),\qquad
+     D_2=K_0(u_i\mid i\in I).
+\]
+Then $[D_1:k_0]\le q^{|I|-1}$ and $D_2=K_0(D_1,u_i)$ for every
+$i\in I$. If $\alpha_j$ is a basis of $D_1/k_0$, the elements
+$\alpha_j u_i^v$ span $D_2$ over $K_0$, by reduction of powers.
+There are at most $q^{|I|}$ of them, so by Lemma~\ref{lem:select}
+they are a basis. The change between labels is already defined over
+$k_0$, by expanding $(u_i+c_i-c_{i'})^v$ and writing coefficients
+in the $\alpha_j$ basis of $D_1$.
+
+Choose a basis $\epsilon_t$ of $D_2 S$ over $D_2$ from elements of
+$S$. This is possible because the span of $S$ is a finite-dimensional
+subalgebra of a field, hence a field. Take the $b_j$ to be the products
+$\epsilon_t\alpha_j$, reindexing. The families \eqref{eq:columns}
+are bases of $D_2 S$ over $K_0$ and still have equal $k_0$-spans.
+Since $D_2 S$ contains $S(x)$ and $B_*/S(x)$ is separable, whereas
+$M/D_2 S$ is purely inseparable, we have $B_*\subset D_2 S$.
+Thus $[M:D_2 S]\le q$ and \eqref{eq:frobsize} gives
+$Bq=[D_2 S:K_0]\ge[S:k_0]$.
+\end{proof}
+\codepath{\src{FunctionDegree}, \src{LabelField}, \src{LabelSelection},
+\src{MarkedConstants}, \src{IndependentColumns} and \src{CoordinateSystem}.}
+
+\subsection{Gains in spaces of functions}
+
+Write $P_x$ for the pole divisor of $x$ on the base, and $P'_x$ for
+its pullback to $M$. Let $\mathcal L_M(D')$ denote the Riemann--Roch
+space with pole bound $D'$, viewed as an $S$-vector space.
+For a sufficiently large integer $N$ put
+\[
+ U=\mathcal L_M(NP'_x),\qquad
+ U_{iv}=\mathcal L_M\left(NP'_x+
+                  \left\lfloor vr_i/q\right\rfloor v_i\right).
+\]
+Here $v$ is an integer exponent and $v_i$ is a place.
+The divisor $P'_x$ has degree $aq$ over $S$. Riemann--Roch gives
+\begin{equation}\label{eq:RR}
+        \dim_S U=Naq-\tfrac12\nu_M,\qquad
+        \dim_S U_{iv}=\dim_S U+\left\lfloor vr_i/q\right\rfloor f_i .
+\end{equation}
+For $i\in I$ consider the $k_0$-space
+\[
+     Z_i=\left\{\sum_{j=1}^B\sum_{0\le v<q} b_j u_i^v y_{jv}^{\,q}
+                  \ \middle|\ y_{jv}\in U_{iv}\right\}.
+\]
+All these functions lie in $B_*$. At $v_i$ the possible added pole
+of $y_{jv}^{\,q}$ is canceled by the zero of $u_i^v$. The only
+remaining poles on $M$ are bounded by $(N+1)qP'_x$.
+Descending this bound to $B_*$ shows that all $Z_i$ lie in
+$\mathcal L_{B_*}((N+1)qP_x)$. As the base has genus one, the latter
+space has $k_0$-dimension
+\begin{equation}\label{eq:upperSpace}
+                     [S:k_0](N+1)qa\le Bq(N+1)qa.
+\end{equation}
+
+The subspace obtained using $U$ for every coefficient is a common
+space $Z_0'$ of dimension $Bq\dim_S U$, by Lemma~\ref{lem:columns}
+and the field isomorphism $S\to k_0$ given by the $q$th power.
+The gains $Z_i/Z_0'$ are independent. In fact, suppose a member of
+$Z_i$ belongs to the sum of $Z_0'$ and the other $Z_{i'}$. Express the
+latter in the columns for $i$. The change of columns uses $k_0$,
+so each new coefficient is a $q$th power of an $S$-linear combination
+of the old coefficient functions. All those functions are regular at
+$v_i$. Independence over $K_0$ forces agreement of every coefficient.
+The original functions in $U_{iv}$ therefore have no extra pole at $v_i$,
+and belong to $U$. This proves independence in the quotient.
+
+Comparing dimensions using \eqref{eq:RR} and \eqref{eq:upperSpace} and
+canceling $B$ yields
+\begin{equation}\label{eq:gain}
+ q\bigl(Naq-\tfrac12\nu_M\bigr)+
+     \sum_{i\in I}\sum_{v=0}^{q-1}\left\lfloor vr_i/q\right\rfloor f_i
+                     \ \le\ q(N+1)qa .
+\end{equation}
+Since $r_i\mid q$, each of $0,\ldots,r_i-1$ occurs $q/r_i$ times
+among the floors. Thus twice the inner sum equals
+$q(r_i-1)f_i=q(q-f_i)$.
+Substitution in \eqref{eq:gain} gives
+$\sum_{i\in I}(q-f_i)\le\nu_M+2aq$. Restoring the omitted labels
+costs at most $hq$, proving Proposition~\ref{prop:pure}.
+\codepath{\src{ColumnChange}, \src{PoleDimension}, \src{PoleArithmetic},
+\src{RRMark}, \src{RRBound}, \src{IndependentBound} and \src{InseparableGenus}.}
+
+\subsection{Restoring the separable part}
+
+For a finite separable extension $L'/M'$ of one-variable function
+fields with ground field $S$, the marked Hurwitz inequality is
+\begin{equation}\label{eq:marked}
+ \nu_S(L')+ f_S(L',A)\ \ge\
+    [L':M']\bigl(\nu_S(M')+ f_S(M',A)\bigr),
+\end{equation}
+where the marks for $L'$ are the preimages of those for $M'$.
+To see this, use the different formula for the canonical divisor,
+multiplying degrees throughout by the degrees of the exact constants
+over $S$. At a marked place the different exponent is at least the
+ramification index minus one. Adding the reduced fiber restores the
+missing one. Summing the resulting local contributions gives the
+right side by the fundamental degree identity. Unmarked different
+exponents are nonnegative. Equality forces tame ramification at the
+marked places, in particular indices prime to $p$.
+To justify separability of the exact constants, write $C$ and $C'$
+for those of $M'$ and $L'$. For $c\in C'$ every monic factor over
+$M'$ of its minimal polynomial over $C$ has coefficients algebraic
+over $C$, since its roots are algebraic. Those coefficients lie in
+$C$ by exactness. The polynomial thus stays irreducible over $M'$.
+It is separable because $L'/M'$ is separable.
+
+Apply \eqref{eq:marked} to $L_*/M$. Equation~\eqref{eq:pure} says that
+$\nu_M+\sum_i f_i\ge (n-2a-h)q$. As $[L_*:M]q=r$ and $a=2$ we obtain
+\begin{equation}\label{eq:lower}
+                          nr\le\nu_*+f_*(D)+(4+h)r .
+\end{equation}
+The bound depends on $d$ and $b$, through $h$, and has no additional
+loss proportional to $n$.
+\codepath{\src{MarkedDifferent}, \src{MarkedHurwitz}, \src{ScaleHurwitz}, \src{MixedHurwitz}
+and \src{ResidueLower}.}
+
+
+\section{Equality, connectedness and the final contradiction}
+\label{sec:finish}
+
+Put $\Delta=\nu_Y-t\nu_*$. By Lemmas~\ref{lem:section} and
+\ref{lem:index}, $\Delta\ge0$ and $m\mid\Delta$. We now see why the
+coefficient $2$ in \eqref{eq:compare} and the coefficient $1$ on
+the marked term in \eqref{eq:lower} are both needed. We have
+\[
+\begin{aligned}
+ 2nd-\nu_Y
+     &=\nu_Y+2 f_Y(D) &&\text{by \eqref{eq:generic}},\\
+     &\ge t(\nu_*+2 f_*(D)) &&\text{by \eqref{eq:compare}},\\
+     &\ge 2nd-t\nu_*-2(4+h)d &&\text{by \eqref{eq:lower} and $tr=d$}.
+\end{aligned}
+\]
+Thus $0\le\Delta\le2(4+h)d<m$ by \eqref{eq:room}, and
+\begin{equation}\label{eq:equal}
+                           \nu_Y=t\nu_* .
+\end{equation}
+The comparison of unmarked section spaces is now an equality for
+every sufficiently large pole bound. We show that this forces $t=1$.
+
+\begin{lemma}[Connectedness]\label{lem:connected}
+Under \eqref{eq:equal}, the orbit of prolongations consists of a
+single valuation.
+\end{lemma}
+\begin{proof}
+Use $V=V_k(\varnothing)$ and $U_i=U_k(\varnothing)$ for the $i$th
+residue field as in Lemma~\ref{lem:section}, with $k$ large.
+Let $U_i'$ be the corresponding section space with twice the pole
+bound. The joint reduction of the unit ball of $V$ is onto
+$\bigoplus_i U_i$ by equality of dimensions. Two more facts will
+be used.
+\begin{enumerate}[label=(\alph*)]
+\item If $x,y\in V$ and $xy$ is jointly bounded by one, its reduction
+belongs to $\bigoplus_i U_i'$. This applies the pole comparison to
+$xy\in V_{2k}(\varnothing)$, even if $x$ itself is not jointly bounded.
+\item If $u$ in the $i$th residue field satisfies $u U_i\subset U_i'$,
+then $u\in U_i$. At any place choose a section attaining the allowed
+pole bound there, by Riemann--Roch for the large divisor and its
+difference with that place. At places off the pole divisor one can
+take $1$. Multiplying this section by $u$ gives the desired bound.
+\end{enumerate}
+
+For each $i$ choose linear coordinates on $U_i$ over $S$. Lift these
+to $R$-linear functionals $f_{ia}$ on $V$ such that
+$|f_{ia}(x)|\le w_i(x)$, where $|\cdot|$ is the valuation on $R$.
+Here is one way to do this. Take an orthogonal basis of $V$ for the
+single norm $w_i$ with all lengths one. The reduction for this norm
+contains $U_i$ by the surjectivity just proved. Extend its chosen
+coordinate functionals to this full reduction and lift their matrix
+entries to the valuation ring. The combined map $f=(f_{ia})$
+is an isometry from the maximum norm on $V$ to the coordinate maximum
+norm. Indeed scale a nonzero vector so that its maximum is one.
+A nonzero residue in some component gives a coordinate of value one.
+Since the dimensions agree, $f$ is an isomorphism.
+
+Suppose $t>1$ and let $e_{ia}$ be the inverse images of the standard
+basis vectors. Each has norm one, with zero reduction at every component
+other than $i$. Let
+\[
+                  \epsilon=\max_{j\ne i,\,a} w_j(e_{ia}).
+\]
+We have $0<\epsilon<1$. Take a maximizing triple $(j,i,a)$ and
+$c\in R$ of value $\epsilon$. Put $x=c^{-1}e_{ia}$, so $w_j(x)=1$.
+Each element of $U_j$ lifts to a jointly bounded $y$ whose coordinates
+are supported at $j$, by lifting the prescribed coordinates and setting
+the rest to zero. For $l\ne j$ we have $w_l(y)\le\epsilon$.
+Thus $xy$ is jointly bounded, and (a) gives
+$\overline x_j U_j\subset U_j'$. By (b), $\overline x_j\in U_j$.
+This is impossible. Its $j$-coordinates are all zero because the
+functionals $f_{ja}$ vanish on $x$, yet its residue at $j$ is nonzero.
+\end{proof}
+\codepath{\src{EulerGap} gives the numerical bound. The connectedness
+argument uses \src{SectionComparison}, \src{PlaceConnected},
+\src{CrossBound}, \src{UniquePlace} and \src{GeometricConnected}.}
+
+\begin{proof}[Conclusion of Proposition~\ref{prop:rigid}]
+The full group $\GG$ now preserves $w_1$. Its kernel on the residue
+field is a normal $p$-subgroup. Indeed, if a nonidentity element $g$
+of prime order $l'\ne p$ in the kernel moves $y$, scale $g(y)-y$ by
+an element of the base to obtain a unit $u$. The sum
+$\sum_{i=0}^{l'-1}g^i(u)$ telescopes to zero, whereas its residue
+is $l'\overline u\ne0$. Cauchy's theorem gives the assertion.
+Since $\Op(\GG)=1$, the residue action is faithful.
+By $r=d$ we now have $d$ automorphisms of a degree-$d$ extension
+$L_*/B_*$. In particular it is Galois.
+
+Apply \eqref{eq:marked} to this extension with the full marking.
+The base has genus one, so
+$\nu_*+f_*(D)\ge nd$. But \eqref{eq:compare} and \eqref{eq:equal}
+give $f_*(A)\le f_Y(A)$ for every subset of the marks. Hence
+\[
+              nd\le \nu_*+f_*(D)\le \nu_Y+f_Y(D)=nd .
+\]
+Equality implies tame ramification above every special mark. It also
+gives $f_*(D)=f_Y(D)$. Apply the subset inequality to a singleton and
+its complement to get equality for that singleton. In a Galois
+extension the ramification index above a rational place, multiplied
+by the degree of the reduced fiber over the ground field, equals
+the degree of the extension. Both extensions have degree $d$.
+Consequently the two ramification indices coincide. The generic one
+is divisible by $p$ and the special one is prime to $p$, a contradiction.
+This proves \eqref{eq:index} and completes the proof.
+\end{proof}
+\codepath{\src{FaithfulResidue}, \src{NoGaloisResidue}, \src{ExcludeCover}
+and \src{CurveFrame} give the obstruction. \src{MarkObstruction},
+\src{PeriodLoss}, \src{Rigid} and \src{RigidFamily} apply it to the
+chosen family.}
+
+\section{Checking the argument in Lean}\label{sec:reading}
+
+The project formulates the counting assertion with a single bound
+$b$, requiring $e\ge b$ and divisibility by $p^b$.
+Taking $\max(b,s)$ recovers Theorem~\ref{thm:count} with the two
+bounds independent. The \href{\repo/blob/03a10fb399590588c4b25221ffd9769128defbb9/lean/Counting.lean}{standalone check}
+proves the two-bound assertion directly as
+\code{AWC.generating_tuple_divisibility}. It also checks the following
+term discharging the hypotheses on covers.
+\begin{small}
+\begin{verbatim}
+import AWC.Theorem
+open AWC
+
+example : CoverComparison :=
+  comparison_of_complex
+    (complex_of_sphere Sphere.systems sphere_existence)
+\end{verbatim}
+\end{small}
+In \src{CoverComparison}, the proof of \code{alperin_of_comparison}
+selects the family, obtains the lifted cover and applies the
+orbit count. The final conversion uses \code{alperin_iff_counting}
+in \src{Divisibility}. The statement with simultaneous conjugation of
+the two entries of a weight is \code{alperin_weight_pairs} in
+\src{PairTheorem}. No general classification of branched covers or
+assertion about blocks is a hypothesis of that theorem.
+
+The \href{\repo/blob/03a10fb399590588c4b25221ffd9769128defbb9/lean/README.md}{build guide} gives the
+toolchain, verification commands and attribution for the analytic
+results adapted from TauCeti. The source modules provide the detailed
+proofs of the background lemmas used here. This exposition occasionally
+changes the order of a proof or uses equivalent finite-dimensional
+arguments to make the role of a hypothesis visible.
+
+\begin{thebibliography}{9}\small
+\bibitem{main}
+OpenAI models, \href{\repo/blob/main/alperins-weight-conjecture.pdf}{The numerical Alperin weight conjecture in Lean},
+2026, especially Sections 4--5.
+
+\bibitem{O}
+OpenAI, \href{\earlier}{The Blockwise Alperin Weight Conjecture},
+preprint, 23 September 2026, Theorem 3.1 and Sections 4--7.
+
+\bibitem{Chen}
+W.~Y. Chen,
+\href{https://arxiv.org/abs/2011.12940}{Nonabelian level structures, Nielsen equivalence, and Markoff triples},
+\emph{Ann. of Math.} (2) \textbf{199} (2024), no.~1, 301--443.
+DOI \nolinkurl{10.4007/annals.2024.199.1.5}.
+\end{thebibliography}
+\end{document}

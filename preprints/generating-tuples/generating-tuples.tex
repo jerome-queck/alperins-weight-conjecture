@@ -1,48 +1,56 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[letterpaper,textwidth=5.92in,textheight=8.83in,centering,headheight=14pt,headsep=17pt,footskip=27pt]{geometry}
+% Layout follows the December 2026 openai/math preprints, adapted for
+% this independent project. Body text and mathematical notation are local.
+% https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,centering,textwidth=6.25in,textheight=8.85in,headsep=16pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm}
-\usepackage{newpxtext,newpxmath}
-\usepackage[final]{microtype}
-\usepackage{enumitem,booktabs,xcolor,fancyhdr}
-\usepackage[unicode]{hyperref}
-\definecolor{ink}{HTML}{184D71}
-\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
-  pdfauthor={OpenAI models (independent project by jerome-queck)}}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,mathtools,amsthm,mathrsfs,booktabs,enumitem,needspace}
+\usepackage[hidelinks,bookmarksnumbered=true,hypertexnames=false]{hyperref}
+\usepackage{bookmark}
 \urlstyle{same}
-\pdfinfoomitdate=1
-\pdftrailerid{}
-\pdfsuppressptexinfo=15
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\itshape \shorttitle}
-\fancyhead[R]{\small\thepage}
-\renewcommand{\headrulewidth}{0.25pt}
-\setlength{\parindent}{1.2em}
-\setlist{nosep,leftmargin=1.8em,topsep=.35em}
+\hypersetup{pdfauthor={OpenAI models (independent project by jerome-queck)},pdfdisplaydoctitle}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\numberwithin{equation}{section}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
 \makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-2.2ex \@plus -0.3ex \@minus -.3ex}{1ex \@plus .2ex}{\large\bfseries}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2ex \@plus -.2ex \@minus -.2ex}{.8ex \@plus .2ex}{\normalsize\bfseries}}
-\renewcommand{\@maketitle}{\vspace*{-1.2em}\begin{center}
-   {\LARGE\bfseries\@title\par}\vskip 1.05em
-   {\large\@author\par}\vskip .35em
-   {\small\@date\par}\end{center}\vskip .55em}
+\let\originaltitle\@settitle
+\def\@settitle{\global\topskip=18pt\relax\originaltitle}
+\let\originalmaketitle\@maketitle
+\def\@maketitle{\originalmaketitle\vskip-10pt}
+\renewcommand{\@setauthors}{%
+  \begingroup\centering\large\authors\par
+  \vspace{4pt}\normalfont\normalsize\edition\par\endgroup}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {.5\baselineskip \@plus .25\baselineskip \@minus .15\baselineskip}%
+  {-.5em}{\normalfont\bfseries\boldmath}}
+\newcommand{\printtitle}{%
+  \begingroup\let\uppercasenonmath\@gobble
+  \maketitle\markboth{\shorttitle}{\shorttitle}\endgroup}
 \makeatother
-\setlength{\emergencystretch}{1em}
-\widowpenalty=9000
-\clubpenalty=9000
-\displaywidowpenalty=9000
-\raggedbottom
+\newcommand{\edition}{December 14, 2026}
+\author{OpenAI models}
+\date{}
 \newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
 \newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
-\newcommand{\src}[1]{\href{\repo/blob/03a10fb399590588c4b25221ffd9769128defbb9/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\src}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\bsrc}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/Block/#1.lean}{\texttt{#1}}}
+\newcommand{\leanref}[2]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/#1.lean}{\texttt{\detokenize{#2}}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\Op}{O_p}
 \newcommand{\Z}{\mathbb Z}
@@ -60,13 +68,6 @@
 \DeclareMathOperator{\Hom}{Hom}
 \DeclareMathOperator{\Spec}{Spec}
 \DeclareMathOperator{\ord}{ord}
-\author{OpenAI models\thanks{Model attribution for an independent project maintained by
-\href{\repo}{\texttt{jerome-queck}}. The use of OpenAI models does not imply institutional authorship or endorsement.}}
-\date{13 December 2026}
-
-\newcommand{\shorttitle}{Generating tuples and marked elliptic curves in Lean}
-\title{Generating tuples and marked elliptic curves in Lean}
-\hypersetup{pdftitle={Generating tuples and marked elliptic curves in Lean}}
 \newcommand{\T}{\mathcal T}
 \newcommand{\Br}{\mathcal B}
 \newcommand{\Pres}{\mathcal P}
@@ -78,9 +79,11 @@
 \newcommand{\GG}{\mathcal G}
 \newcommand{\Kbar}{\overline K}
 \newcommand{\vnu}{\nu}
-\newcommand{\codepath}[1]{\par\smallskip\noindent{\small\raggedright\textit{Lean.} #1\par}\smallskip}
+\newcommand{\shorttitle}{Generating tuples and marked elliptic curves in Lean}
+\title[Generating tuples and marked elliptic curves in Lean]{\large Generating tuples and marked elliptic curves in Lean}
+\hypersetup{pdftitle={Generating tuples and marked elliptic curves in Lean}}
+
 \begin{document}
-\maketitle
 \begin{abstract}
 A numerical form of Alperin's weight conjecture reduces to divisibility
 of a count of generating tuples for a punctured torus. We describe the
@@ -92,8 +95,14 @@ gives the obstruction to small orbits. We give the calculation of the
 inseparable error term, including the effect of enlarging the field of
 constants. Each stage is linked to its Lean proof.
 \end{abstract}
+\printtitle
 
-\section{The precise count}\label{sec:statement}
+\section{Introduction}\label{sec:statement}
+
+The geometric input to the global Alperin weight formula concerns
+generating systems for a torus with punctures. The number of punctures
+will be a power of $p$. We allow its exponent to be larger than the
+precision required of the count.
 
 Fix a finite group $G$ of order $d$ and a prime $p$. Let $\Br(G)$ be
 the set of \emph{nonidentity} elements of $p$-power order. Put
@@ -115,13 +124,14 @@ such that
 \end{theorem}
 
 If $p\nmid d$, then $\Br(G)$ is empty. We can therefore assume
-$p\mid d$. Corollary 4.2 of the main paper \cite{main} explains why
-this theorem suffices for the numerical weight formula.
+$p\mid d$. Theorem~\ref{thm:count} gives the divisibility needed for
+the global weight count, as explained at the end of this paper.
 The geometric strategy comes from \cite[Sections 4--7]{O}. For broader
 context on divisibility of Nielsen classes for elliptic covers see
 \cite[Section 1.1]{Chen}. Our count imposes no prescribed multiset of
 local conjugacy classes. In particular it cannot distinguish blocks.
-A blockwise proof and its formalization remain work in progress here.
+The second companion \cite{W} derives the weighted refinement used
+in the blockwise argument of \cite{main}.
 
 The proof has two independent parts. First, a single finite Galois
 extension can count the solutions, with a prescribed symmetry available
@@ -129,9 +139,8 @@ on that extension. Second, we can choose the marked elliptic curve so
 that the symmetry forces divisibility. We formulate these assertions
 before proving them. In the proofs we use classical results on finite
 extensions, curves and surfaces in the forms proved by the linked Lean
-modules and their pinned dependencies. Links after each part of the
-argument are entry points into the proofs, including the analytic and
-valued-field constructions.
+modules and their pinned dependencies. The guide in Section~\ref{sec:reading} links the analytic and
+valued-field constructions to their formal proofs.
 
 \subsection{Finite presentations}
 
@@ -199,9 +208,6 @@ Exact constants means that every element of $Y$ algebraic over $R$
 lies in $R$. The factor $[R:K]$ in \eqref{eq:index} is essential in
 descending a geometric quotient. Sections~\ref{sec:fields}--\ref{sec:finish}
 give the proof.
-\codepath{The definitions are in \src{CoverComparison} and \src{Rigid}.
-See \src{RigidFamily} for \code{rigid_family} and \src{RigidCount} for
-\code{Rigid.index} and \code{Rigid.divides}.}
 
 \section{From stabilizers to divisibility}\label{sec:stab}
 
@@ -261,11 +267,6 @@ base change gives exactly the prescribed marks. Thus the hypotheses
 of Proposition~\ref{prop:rigid} hold, giving $p^b\mid j[R:K]$ and
 contradicting the lemma.
 \end{proof}
-\codepath{\src{SmallStabilizer}, \src{LiftGroup}, \src{DescendBranching},
-\src{BranchSquare} and \src{RigidCount} prove the action, descent and
-index divisibility. The application to the numerical conjecture is
-\code{alperin_of_comparison} in \src{CoverComparison}.}
-
 
 \section{Two facts about the complex sphere}\label{sec:sphere}
 
@@ -342,10 +343,6 @@ applied to the function or its reciprocal extends it meromorphically
 over each endpoint. A meromorphic function on the sphere is rational.
 Thus the fixed field of the jumps is $B_0$, proving generation.
 \end{proof}
-\codepath{\src{SlitDomain}, \src{FiniteSlits}, \src{OuterStrips}, \src{InfinitySlits},
-\src{EdgeComparison}, \src{CutInertia} and \src{InertiaGenerator}
-supply the local argument. \src{SphereAtlas} and \src{SphereGenerators}
-assemble it into \code{Sphere.systems}.}
 
 \begin{lemma}[Attainment]\label{lem:large}
 For every finite group $W$ and finite initial set of places $S_0$, one
@@ -439,14 +436,6 @@ are unramified. Equivalently the $|H|$ distinct points of a fiber
 there give $|H|$ distinct places of this degree-$|H|$ extension,
 since meromorphic functions separate them.
 \end{proof}
-\codepath{\src{UniversalDeck}, \src{GlueBundle} and \src{GlueConnected}
-construct the cover. \src{LocalDiscs}, \src{DiscExhaustion},
-\src{FillingSpace}, \src{FillingCompact}, \src{FillingManifold} and
-\src{CompletedMap} give the filling in \src{FillingTheorem}.
-For the analytic correction see \src{TauDolbeault}, \src{TauBergmanLift},
-\src{CocycleObstruction}, \src{PrincipalDifference}, \src{PrescribedPole}
-and \src{SurfaceSeparation}. The algebraic conclusion uses \src{DeckDegree},
-\src{DeckExtend} and \src{DeckAlgebraic}.}
 
 \subsection{Why the cardinality bound gives arbitrary assignments}
 
@@ -462,7 +451,6 @@ This remains true after passing to a finite Galois overfield unramified
 outside $S$, by injection of the old homomorphisms and the same upper
 bound. In particular we may take the compositum with a given Galois
 cover whose branch set was included in $S_0$.
-
 
 \section{The double cover and its four branch points}\label{sec:double}
 
@@ -520,8 +508,6 @@ These tests are equivalent to admissibility. Indeed inertia downstairs
 is the image of inertia upstairs in a Galois tower, and inertia for
 the upper step is the intersection with $H$. The tests are unchanged by
 conjugation. They account for exactly $n$ marks and four sign changes.
-\codepath{\src{TwoSheets}, \src{SheetEquivalence}, \src{TowerInertia},
-\src{SphereRecords} and \src{ShapeTotals}.}
 
 \subsection{Counting the assignments}
 
@@ -571,10 +557,6 @@ An assignment taking values in $W_T$ yields a homomorphism with image
 in $W_T$ because the inertia elements generate. Its sign agrees with
 $\chi$ on generators, hence everywhere. The counts for every $T$ are
 therefore exact.
-\codepath{\src{Double}, \src{SheetCount}, \src{SheetBounds} and
-\src{SmallerTarget} give the group and coefficient computations.
-\src{SphereSystems} and \src{SphereExistence} apply them to the
-Galois tower.}
 
 \subsection{Passing to surjections}
 
@@ -619,14 +601,6 @@ orders are the ramification indices. Every place has an extension and
 a rational mark pulls back to the corresponding mark. Thus the
 epimorphisms counted over $\C$ are in bijection with $\Pres(U,D,G)$.
 \end{proof}
-\codepath{\src{SphereStable} proves stability. \src{CoverCount},
-\src{PullInertia} and \src{GeometricCount} prove capture and the
-inertia comparison. The composition is
-\code{comparison_of_complex} applied to \code{complex_of_sphere}
-in \src{ComplexComparison} and \src{SphereComparison}, with
-\code{Sphere.systems} and \code{sphere_existence} in
-\src{SphereGenerators} and \src{Theorem}.}
-
 
 \section{A marked curve with large periods}\label{sec:fields}
 
@@ -653,11 +627,18 @@ Here are details of this choice. We first need a curve in characteristic
 $p$ with a nonzero point of order $p$. In characteristic two take
 $y^2+xy=x^3+1$ and the point $(0,1)$. For odd $p$, consider
 $y^2=x^3+x^2+a$. At $a=0$ the squared $p$-division polynomial takes
-distinct values at $x=-1$ and $x=0$. Indeed $(-1,0)$ is a smooth
-two-torsion point on the nodal cubic, so the odd division polynomial
-there is nonzero, while at the singular point $(0,0)$ it vanishes.
-The latter evaluation follows from the division recurrences starting
-with the formulas for indices $2,3,4$. The difference of the two
+distinct values at $x=-1$ and $x=0$. We verify this directly on
+the nodal cubic. At both points $\Psi_2^2=4x^2(x+1)=0$, while
+$\Psi_3=3x^4+4x^3$ takes the values $-1$ and $0$, respectively.
+For $2r+1\ge5$ the recurrence is
+\[
+    \Psi_{2r+1}=\Psi_{r+2}\Psi_r^3-\Psi_{r-1}\Psi_{r+1}^3.
+\]
+Every even-indexed term vanishes at both points since it is a
+multiple of $\Psi_2$. At each step one product drops out, leaving two factors with
+odd indices, at least one greater than one. Induction from
+$\Psi_1=1$ and the values of $\Psi_3$ gives the claim.
+The difference of the two
 values is polynomial in $a$ and is therefore nonzero for some $a$
 with nonzero discriminant. On that curve the division polynomial
 is nonconstant. A root gives a nonzero $p$-torsion point. Successive
@@ -678,8 +659,6 @@ root must come from an integral one. Lift the second coordinate in
 the same way. The resulting point is killed by $n$ and its reduction
 has order $n$, proving the assertion. This use of factorization allows
 multiple roots in characteristic $p$.
-\codepath{\src{OrdinaryFamily}, \src{NodalDivision}, \src{OrdinaryTorsion},
-\src{RootLifting}, \src{LiftTorsion} and \src{RigidFamily}.}
 
 \subsection{The auxiliary valuation}
 
@@ -726,9 +705,6 @@ otherwise make $Q$ constant. Thus each is affine and avoids the finite
 branch set of $x$. Its second coordinate is separable over its first.
 Translating back by $iP_0$ recovers the original orbit and hence the
 variables. This proves (ii).
-\codepath{\src{LexValue}, \src{LexIsometry}, \src{OrbitGenerators},
-\src{ParameterOrbit}, \src{SeedPoint}, \src{Marking}, \src{MarkSpans}
-and \src{MarkDegree}.}
 
 \subsection{Weighted periods of arbitrary places}
 
@@ -759,7 +735,6 @@ $\widehat\delta$. Thus the permutation translates each summand by
 $jiP_0$. The number of embeddings times $jiP_0$ is zero. This number
 is the separable degree, which divides $[A:T]$, giving the claim.
 \end{proof}
-\codepath{\src{GenericOrbit}, \src{PlacePeriods} and \src{WeightedPeriods}.}
 
 \subsection{Lifting the constants}
 
@@ -787,6 +762,7 @@ field $F$ on the natural numbers for a nonprincipal ultrafilter.
 It is algebraically closed, by factoring polynomials coordinatewise.
 With the induced valuation in the ultrapower of the value group its
 residue field is $\kappa^*$, by taking coordinatewise residues.
+It is algebraically closed by the same factorization argument.
 The field $\kappa^*$ is uncountable. Indeed one may encode every
 infinite binary sequence by its finite initial segments using an
 injection of finite words into $\kappa$. Distinct sequences then
@@ -808,8 +784,9 @@ degree of this polynomial, hence equals the field degree. The values
 are unchanged and the residue field is precisely the simple extension.
 In either case maximality gives a contradiction.
 
-Every nest of closed balls in $M$ has a countable cofinal subnest,
-since equal-radius members coincide. A countable nest has a point in
+The value group is countable and balls of the same radius in a nest
+coincide. Thus every nest of closed balls in $M$ has a countable
+cofinal subnest. A countable nest has a point in
 $F^*$. In coordinate $i$ solve the longest initial segment of the
 first $i$ conditions that is solvable there. Each fixed finite
 initial segment is soluble on an ultrafilter-large set, so the
@@ -858,11 +835,6 @@ basis of the residue field, by the maximum formula for the norm.
 The same formula gives spherical completeness of the extension.
 Uniqueness of the prolongation also follows from henselianity.
 \end{proof}
-\codepath{The valued-field inputs are proved in \src{MixedSeed},
-\src{ResidueExtension}, \src{HyperBalls}, \src{BallField},
-\src{PrescribeResidue}, \src{PrescribedSphere},
-\src{SphericalCardinal}, \src{SphereFinite}, \src{GaloisLift} and
-\src{LiftCyclic}.}
 
 The equation at $Q$ is simple in the second coordinate. Lifting it at
 a lift of the first coordinate gives $X\in E(K)$ reducing to $Q$.
@@ -883,7 +855,6 @@ For the first, $n\mid ji$ by the cyclic labeling. For the second,
 $n\mid jli\deg_S v$ by Lemma~\ref{lem:period}. In both cases cancel
 using $n=p^{b+z}$ and $p^b\nmid jl$. This proves the asserted divisibilities
 with $m=p^z$.
-
 
 \section{Specialization without a smooth model of the cover}
 \label{sec:comparison}
@@ -926,9 +897,8 @@ In particular $t\nu_*\le\nu_Y$.
 \end{lemma}
 
 \begin{proof}
-Choose an effective divisor $D_0$ of positive degree $a$ on the base
-with good reduction of the same degree, disjoint from the marks on
-both fibers. One may use a pole divisor at infinity.
+Take $D_0$ to be the pole divisor of $x$ on the elliptic base.
+It has degree $a=2$ on both fibers and is disjoint from the marks.
 For each large $k$ take the functions on $Y$ whose poles are bounded
 by the pullback of $kD_0$ and which vanish along the reduced preimage
 of $A$. Denote this $R$-space by $V_k(A)$, and the corresponding
@@ -980,16 +950,12 @@ for all sufficiently large $k$
 The leading terms yield $d\le tr$. The reverse inequality is the
 fundamental inequality for extensions of a valuation. In this case one
 can lift bases of the residue fields with zero reduction in the other
-components, using approximation for distinct prolongations. A linear
+components, by weak approximation for the distinct rank-one prolongations. A linear
 relation, normalized at a coefficient of maximal value, contradicts
 residue independence in the corresponding component. This gives
 $tr\le d$. The constant terms in \eqref{eq:linear} now give
 \eqref{eq:compare}.
 \end{proof}
-\codepath{\src{GaussChart}, \src{CarriesMarks} and \src{GaussTranslation}
-treat the base. \src{RankReduction}, \src{Specialization},
-\src{DegreeComparison}, \src{ResidueRank} and \src{FaithfulResidue}
-give the comparison and degree identity.}
 
 \subsection{The period divisor}
 
@@ -1013,9 +979,11 @@ of $L_*$ lifting the special symmetry and preserving $C_*$ setwise.
 It has finite order, since its restriction to $B_*$ does and
 $L_*/B_*$ is finite.
 
-There is a canonical divisor invariant under $\lambda$. Indeed the
-space of rational Weil differentials over the exact constants is
-one-dimensional over $L_*$. The powers of $\lambda$ act semilinearly,
+There is a canonical divisor invariant under $\lambda$. We use
+Weil differentials over the exact constants $C_*$, which may be
+imperfect. Equivalently, one takes rational sections of the dualizing
+sheaf on the regular proper curve over $C_*$. Their space has
+dimension one over $L_*$. The powers of $\lambda$ act semilinearly,
 including transport of the constants. For a nonzero differential
 $\omega$, some sum $\sum_i\lambda^i(a\omega)$ over the finite cyclic
 group is nonzero. Otherwise the coefficients in
@@ -1028,8 +996,6 @@ $\deg_S v\mid\deg_S w$. Each orbit therefore contributes a multiple of
 $m$ to the degree over $S$ of the canonical divisor. This degree is
 $\nu_*$.
 \end{proof}
-\codepath{\src{BranchIndex}, \src{InvariantCanonical}, \src{MovingConstants}
-and \src{ExcludeSymmetry}.}
 
 \subsection{The purely inseparable intermediate field}
 
@@ -1037,16 +1003,14 @@ We shall need a lower bound for $\nu_*+f_*(D)$ even if $L_*/B_*$
 is inseparable. Let $M$ be the fixed field of all $B_*$-automorphisms
 of $L_*$. Then $L_*/M$ is finite Galois and $M/B_*$ is purely
 inseparable. To see the second assertion in this situation, take
-$u\in M$ nonzero and lift it to an element of $Y$ integral at all
-$w_i$, with residue $u$ at $w_1$ and zero at the others.
+$u\in M$ nonzero. By weak approximation choose an element of $Y$
+integral at all $w_i$, with residue $u$ at $w_1$ and zero at the others.
 On reducing its full conjugate polynomial at $w_1$, all roots are
 either $u$ or $0$. Indeed the stabilizer of $w_1$ acts by
 $B_*$-automorphisms of $L_*$. After discarding powers of $X$ we
 obtain $(X-u)^a\in B_*[X]$ for some $a>0$.
 Writing $a=p^v a'$ with $p\nmid a'$, the coefficient of
 $X^{a-p^v}$ gives $u^{p^v}\in B_*$. This proves the assertion.
-\codepath{\src{FixedResidue} and \src{ResidueLower}.}
-
 
 \section{The inseparable genus estimate}\label{sec:genus}
 
@@ -1147,8 +1111,6 @@ $M/D_2 S$ is purely inseparable, we have $B_*\subset D_2 S$.
 Thus $[M:D_2 S]\le q$ and \eqref{eq:frobsize} gives
 $Bq=[D_2 S:K_0]\ge[S:k_0]$.
 \end{proof}
-\codepath{\src{FunctionDegree}, \src{LabelField}, \src{LabelSelection},
-\src{MarkedConstants}, \src{IndependentColumns} and \src{CoordinateSystem}.}
 
 \subsection{Gains in spaces of functions}
 
@@ -1172,7 +1134,8 @@ For $i\in I$ consider the $k_0$-space
      Z_i=\left\{\sum_{j=1}^B\sum_{0\le v<q} b_j u_i^v y_{jv}^{\,q}
                   \ \middle|\ y_{jv}\in U_{iv}\right\}.
 \]
-All these functions lie in $B_*$. At $v_i$ the possible added pole
+These functions lie in $B_*$ since $b_j,u_i\in B_*$ and
+$y_{jv}^q\in M^q\subset B_*$. At $v_i$ the possible added pole
 of $y_{jv}^{\,q}$ is canceled by the zero of $u_i^v$. The only
 remaining poles on $M$ are bounded by $(N+1)qP'_x$.
 Descending this bound to $B_*$ shows that all $Z_i$ lie in
@@ -1207,8 +1170,6 @@ $q(r_i-1)f_i=q(q-f_i)$.
 Substitution in \eqref{eq:gain} gives
 $\sum_{i\in I}(q-f_i)\le\nu_M+2aq$. Restoring the omitted labels
 costs at most $hq$, proving Proposition~\ref{prop:pure}.
-\codepath{\src{ColumnChange}, \src{PoleDimension}, \src{PoleArithmetic},
-\src{RRMark}, \src{RRBound}, \src{IndependentBound} and \src{InseparableGenus}.}
 
 \subsection{Restoring the separable part}
 
@@ -1219,16 +1180,21 @@ fields with ground field $S$, the marked Hurwitz inequality is
     [L':M']\bigl(\nu_S(M')+ f_S(M',A)\bigr),
 \end{equation}
 where the marks for $L'$ are the preimages of those for $M'$.
-To see this, use the different formula for the canonical divisor,
-multiplying degrees throughout by the degrees of the exact constants
-over $S$. At a marked place the different exponent is at least the
-ramification index minus one. Adding the reduced fiber restores the
+Use the Hurwitz genus formula with exact constants
+\cite[Theorem 3.4.13]{Sti}, in the form proved in \cite{Tau}.
+If $C,C'$ are the exact constants of $M',L'$ respectively, it gives
+\[
+   \nu_S(L')=[L':M']\nu_S(M')+[C':S]\deg_{C'}\operatorname{Diff}(L'/M').
+\]
+Here the local exponents are those of the different of the discrete
+valuation rings. Each is at least the ramification index minus one,
+also when the extension of residue fields is inseparable. Adding the reduced fiber restores the
 missing one. Summing the resulting local contributions gives the
 right side by the fundamental degree identity. Unmarked different
 exponents are nonnegative. Equality forces tame ramification at the
 marked places, in particular indices prime to $p$.
-To justify separability of the exact constants, write $C$ and $C'$
-for those of $M'$ and $L'$. For $c\in C'$ every monic factor over
+To check the required separability of $C'/C$, take $c\in C'$.
+Every monic factor over
 $M'$ of its minimal polynomial over $C$ has coefficients algebraic
 over $C$, since its roots are algebraic. Those coefficients lie in
 $C$ by exactness. The polynomial thus stays irreducible over $M'$.
@@ -1241,9 +1207,6 @@ $\nu_M+\sum_i f_i\ge (n-2a-h)q$. As $[L_*:M]q=r$ and $a=2$ we obtain
 \end{equation}
 The bound depends on $d$ and $b$, through $h$, and has no additional
 loss proportional to $n$.
-\codepath{\src{MarkedDifferent}, \src{MarkedHurwitz}, \src{ScaleHurwitz}, \src{MixedHurwitz}
-and \src{ResidueLower}.}
-
 
 \section{Equality, connectedness and the final contradiction}
 \label{sec:finish}
@@ -1312,15 +1275,13 @@ We have $0<\epsilon<1$. Take a maximizing triple $(j,i,a)$ and
 $c\in R$ of value $\epsilon$. Put $x=c^{-1}e_{ia}$, so $w_j(x)=1$.
 Each element of $U_j$ lifts to a jointly bounded $y$ whose coordinates
 are supported at $j$, by lifting the prescribed coordinates and setting
-the rest to zero. For $l\ne j$ we have $w_l(y)\le\epsilon$.
-Thus $xy$ is jointly bounded, and (a) gives
+the rest to zero. For $l\ne j$ we have $w_l(y)\le\epsilon$
+and $w_l(x)\le\epsilon^{-1}$. Since $w_j(x)=1$, the product $xy$
+is jointly bounded, and (a) gives
 $\overline x_j U_j\subset U_j'$. By (b), $\overline x_j\in U_j$.
 This is impossible. Its $j$-coordinates are all zero because the
 functionals $f_{ja}$ vanish on $x$, yet its residue at $j$ is nonzero.
 \end{proof}
-\codepath{\src{EulerGap} gives the numerical bound. The connectedness
-argument uses \src{SectionComparison}, \src{PlaceConnected},
-\src{CrossBound}, \src{UniquePlace} and \src{GeometricConnected}.}
 
 \begin{proof}[Conclusion of Proposition~\ref{prop:rigid}]
 The full group $\GG$ now preserves $w_1$. Its kernel on the residue
@@ -1343,27 +1304,26 @@ give $f_*(A)\le f_Y(A)$ for every subset of the marks. Hence
 Equality implies tame ramification above every special mark. It also
 gives $f_*(D)=f_Y(D)$. Apply the subset inequality to a singleton and
 its complement to get equality for that singleton. In a Galois
-extension the ramification index above a rational place, multiplied
-by the degree of the reduced fiber over the ground field, equals
-the degree of the extension. Both extensions have degree $d$.
+extension the ramification index is constant on each fiber. The
+fundamental degree identity at a mark $X_i$ therefore gives
+\[
+      e_Y(X_i) f_Y(\{X_i\})=d=e_*(Q_i)f_*(\{X_i\}).
+\]
 Consequently the two ramification indices coincide. The generic one
 is divisible by $p$ and the special one is prime to $p$, a contradiction.
 This proves \eqref{eq:index} and completes the proof.
 \end{proof}
-\codepath{\src{FaithfulResidue}, \src{NoGaloisResidue}, \src{ExcludeCover}
-and \src{CurveFrame} give the obstruction. \src{MarkObstruction},
-\src{PeriodLoss}, \src{Rigid} and \src{RigidFamily} apply it to the
-chosen family.}
 
 \section{Checking the argument in Lean}\label{sec:reading}
 
 The project formulates the counting assertion with a single bound
 $b$, requiring $e\ge b$ and divisibility by $p^b$.
 Taking $\max(b,s)$ recovers Theorem~\ref{thm:count} with the two
-bounds independent. The \href{\repo/blob/03a10fb399590588c4b25221ffd9769128defbb9/lean/Counting.lean}{standalone check}
+bounds independent. The \href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/Counting.lean}{standalone check}
 proves the two-bound assertion directly as
 \code{AWC.generating_tuple_divisibility}. It also checks the following
 term discharging the hypotheses on covers.
+\needspace{7\baselineskip}
 \begin{small}
 \begin{verbatim}
 import AWC.Theorem
@@ -1382,17 +1342,85 @@ the two entries of a weight is \code{alperin_weight_pairs} in
 \src{PairTheorem}. No general classification of branched covers or
 assertion about blocks is a hypothesis of that theorem.
 
-The \href{\repo/blob/03a10fb399590588c4b25221ffd9769128defbb9/lean/README.md}{build guide} gives the
+The \href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/README.md}{build guide} gives the
 toolchain, verification commands and attribution for the analytic
 results adapted from TauCeti. The source modules provide the detailed
 proofs of the background lemmas used here. This exposition occasionally
 changes the order of a proof or uses equivalent finite-dimensional
 arguments to make the role of a hypothesis visible.
 
-\begin{thebibliography}{9}\small
+\subsection*{Guide to the proof files}
+{\small\raggedright
+\noindent\textbf{Section 1.} The definitions are in \src{CoverComparison} and \src{Rigid}.
+See \src{RigidFamily} for \code{rigid_family} and \src{RigidCount} for
+\code{Rigid.index} and \code{Rigid.divides}.\par\smallskip
+\noindent\textbf{Section 2.} \src{SmallStabilizer}, \src{LiftGroup}, \src{DescendBranching},
+\src{BranchSquare} and \src{RigidCount} prove the action, descent and
+index divisibility. The application to the numerical conjecture is
+\code{alperin_of_comparison} in \src{CoverComparison}.\par\smallskip
+\noindent\textbf{Section 3.} \src{SlitDomain}, \src{FiniteSlits}, \src{OuterStrips}, \src{InfinitySlits},
+\src{EdgeComparison}, \src{CutInertia} and \src{InertiaGenerator}
+supply the local argument. \src{SphereAtlas} and \src{SphereGenerators}
+assemble it into \code{Sphere.systems}. \src{UniversalDeck}, \src{GlueBundle} and \src{GlueConnected}
+construct the cover. \src{LocalDiscs}, \src{DiscExhaustion},
+\src{FillingSpace}, \src{FillingCompact}, \src{FillingManifold} and
+\src{CompletedMap} give the filling in \src{FillingTheorem}.
+For the analytic correction see \src{TauDolbeault}, \src{TauBergmanLift},
+\src{CocycleObstruction}, \src{PrincipalDifference}, \src{PrescribedPole}
+and \src{SurfaceSeparation}. The algebraic conclusion uses \src{DeckDegree},
+\src{DeckExtend} and \src{DeckAlgebraic}.\par\smallskip
+\noindent\textbf{Section 4.} \src{TwoSheets}, \src{SheetEquivalence}, \src{TowerInertia},
+\src{SphereRecords} and \src{ShapeTotals}. \src{Double}, \src{SheetCount}, \src{SheetBounds} and
+\src{SmallerTarget} give the group and coefficient computations.
+\src{SphereSystems} and \src{SphereExistence} apply them to the
+Galois tower.\par\smallskip
+\noindent\textbf{Section 5.} \src{SphereStable} proves stability. \src{CoverCount},
+\src{PullInertia} and \src{GeometricCount} prove capture and the
+inertia comparison. The composition is
+\code{comparison_of_complex} applied to \code{complex_of_sphere}
+in \src{ComplexComparison} and \src{SphereComparison}, with
+\code{Sphere.systems} and \code{sphere_existence} in
+\src{SphereGenerators} and \src{Theorem}.\par\smallskip
+\noindent\textbf{Section 6.} \src{OrdinaryFamily}, \src{NodalDivision}, \src{OrdinaryTorsion},
+\src{RootLifting}, \src{LiftTorsion} and \src{RigidFamily}. \src{LexValue}, \src{LexIsometry}, \src{OrbitGenerators},
+\src{ParameterOrbit}, \src{SeedPoint}, \src{Marking}, \src{MarkSpans}
+and \src{MarkDegree}. \src{GenericOrbit}, \src{PlacePeriods} and \src{WeightedPeriods}. The valued-field inputs are proved in \src{MixedSeed},
+\src{ResidueExtension}, \src{HyperBalls}, \src{BallField},
+\src{PrescribeResidue}, \src{PrescribedSphere},
+\src{SphericalCardinal}, \src{SphereFinite}, \src{GaloisLift} and
+\src{LiftCyclic}.\par\smallskip
+\noindent\textbf{Section 7.} \src{GaussChart}, \src{CarriesMarks} and \src{GaussTranslation}
+treat the base. \src{RankReduction}, \src{Specialization},
+\src{DegreeComparison}, \src{ResidueRank} and \src{FaithfulResidue}
+give the comparison and degree identity. \src{BranchIndex}, \src{InvariantCanonical}, \src{MovingConstants}
+and \src{ExcludeSymmetry}. \src{Simultaneous}, \src{FixedResidue} and \src{ResidueLower}
+treat the residue extension.\par\smallskip
+\noindent\textbf{Section 8.} \src{FunctionDegree}, \src{LabelField}, \src{LabelSelection},
+\src{MarkedConstants}, \src{IndependentColumns} and \src{CoordinateSystem}. \src{ColumnChange}, \src{PoleDimension}, \src{PoleArithmetic},
+\src{RRMark}, \src{RRBound}, \src{IndependentBound} and \src{InseparableGenus}. \src{MarkedDifferent}, \src{MarkedHurwitz}, \src{ScaleHurwitz}, \src{MixedHurwitz}
+and \src{ResidueLower}.\par\smallskip
+\noindent\textbf{Section 9.} \src{EulerGap} gives the numerical bound. The connectedness
+argument uses \src{SectionComparison}, \src{PlaceConnected},
+\src{CrossBound}, \src{UniquePlace} and \src{GeometricConnected}. \src{FaithfulResidue}, \src{NoGaloisResidue}, \src{ExcludeCover}
+and \src{CurveFrame} give the obstruction. \src{MarkObstruction},
+\src{PeriodLoss}, \src{Rigid} and \src{RigidFamily} apply it to the
+chosen family.\par
+}
+
+\subsection*{Attribution}
+This manuscript and its formalization were produced with OpenAI models
+in an independent project maintained by \href{\repo}{\texttt{jerome-queck}}.
+The byline identifies the models used and implies no institutional endorsement.
+The blockwise formalization is under review.
+
+\begin{thebibliography}{9}
 \bibitem{main}
-OpenAI models, \href{\repo/blob/main/alperins-weight-conjecture.pdf}{The numerical Alperin weight conjecture in Lean},
-2026, especially Sections 4--5.
+OpenAI models, \href{\repo/blob/main/alperins-weight-conjecture.pdf}{The blockwise Alperin weight conjecture in Lean},
+2026, Sections 6--7.
+
+\bibitem{W}
+OpenAI models, \href{\repo/blob/main/preprints/weighted-covers/weighted-covers.pdf}{Weighted counts on marked elliptic covers},
+2026, companion paper.
 
 \bibitem{O}
 OpenAI, \href{\earlier}{The Blockwise Alperin Weight Conjecture},
@@ -1403,5 +1431,14 @@ W.~Y. Chen,
 \href{https://arxiv.org/abs/2011.12940}{Nonabelian level structures, Nielsen equivalence, and Markoff triples},
 \emph{Ann. of Math.} (2) \textbf{199} (2024), no.~1, 301--443.
 DOI \nolinkurl{10.4007/annals.2024.199.1.5}.
+
+\bibitem{Sti}
+H.~Stichtenoth, \href{https://link.springer.com/book/10.1007/978-3-540-76878-4}{\emph{Algebraic Function Fields and Codes}},
+second ed., Grad. Texts in Math. \textbf{254}, Springer, Berlin, 2009.
+
+\bibitem{Tau}
+The Tau Ceti contributors,
+\href{https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/FieldTheory/FunctionField/Different/Hurwitz.lean}{The Hurwitz genus formula},
+\emph{Tau Ceti}, Lean source, revision \texttt{d91980bd}, 2026.
 \end{thebibliography}
 \end{document}

@@ -8,7 +8,7 @@ The primary Codex session was configured for `gpt-6.3-astra` with persistent eff
 
 ## Review assignments
 
-This snapshot records **one primary session and 16 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
+This edition records **one primary session and 20 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
 
 The table uses UTC on 13 December 2026. Times are approximate dispatch and return times. A dash means that the work was still in progress when the record was compiled. The task names identify assignments in this record. The following briefs preserve the substance of the prompts and omit machine paths and operational boilerplate. The research request above is verbatim.
 
@@ -30,6 +30,10 @@ The table uses UTC on 13 December 2026. Times are approximate dispatch and retur
 | `release_verifier` | medium | 13:46:35 | 14:05:21 | Reproducibility |
 | `block_statement` | medium | 15:32:16 | 15:33:55 | Block assignment |
 | `block_dependency` | medium | 15:32:28 | 15:35:31 | Blockwise proof dependencies |
+| `modular_reader` | medium | 16:13:15 | 16:15:27 | Blockwise modular argument |
+| `ordinary_reader` | medium | 16:13:25 | 16:15:23 | Ordinary blocks and example |
+| `weighted_reader` | medium | 16:34:01 | 16:36:02 | Weighted elliptic covers |
+| `geometry_reader` | medium | 16:34:09 | 16:36:31 | Specialization and genus |
 
 ## Review prompts and findings
 
@@ -128,6 +132,30 @@ The modular statement, finiteness and block assignment passed review. The global
 > Inspect the blockwise reduction, the arithmetic divisibility theorem, the proof dependency closure and the export targets. Look for extra hypotheses, unsupported shortcuts or missing dependencies.
 
 The reviewer identified a Lake configuration that could miss the new modules on a fresh checkout. The corrected configuration and the mathematical dependency chain passed source review.
+
+### Blockwise modular argument
+
+> Check the statement and Sections 1–7 against the proof and the source theorem. Inspect ranks, subgroup cancellation, the weighted trace and induction for missing hypotheses.
+
+The algebra and induction passed review. The text now specifies the inertia conditions, exact field of constants and semilinear symmetry in the descent argument.
+
+### Ordinary blocks and example
+
+> Check Sections 1, 3, 8 and 9 on defect-zero matching, Brauer induction, the example in the symmetric group on three letters and the stated verification status.
+
+The correspondence and example passed review. Clarified which results the export includes. The reviewer compared 458 proof, configuration and checker files with the published revision.
+
+### Weighted elliptic covers
+
+> Compare sphere saturation, local choices, descent, the common subgroup bound and central coefficients with the Lean definitions and the other papers.
+
+Passed. Clarified that the formal invariant is needed on the fibers of the weight function on surjections.
+
+### Specialization and genus
+
+> Check the proof over valued fields and the genus and connectedness arguments against the Lean modules. Flag missing hypotheses and references.
+
+Passed with exposition notes. The 70 cited modules for Sections 6–9 match the public sources. Added the nodal recurrence and the exact-constant version of the genus formula.
 
 ## Follow-up prompts
 

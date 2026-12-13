@@ -16,6 +16,8 @@ For every finite group and every prime the [pair theorem](../lean/AWC/PairTheore
 
 **Ordinary characters.** An [integral commutator matrix](../lean/AWC/DefectCount.lean) has a characteristic polynomial that can be studied both over the complex numbers and in characteristic $p$. The nonzero roots after reduction count the characters of defect zero and the projective simple classes with multiplicity.
 
+**Distinguishing blocks.** The [subgroup cancellation](../lean/Block/Vanishing.lean) works with the coefficient restriction of a central idempotent. The [uniform rank](../lean/Block/Uniform.lean) controls a single lift for all normalizers. A change of cyclic generator can change the value of a class function, so a weighted count requires compatible choices of local monodromy. The [weighted companion](../preprints/weighted-covers/weighted-covers.pdf) proves that these choices are consistent under the lifted symmetries.
+
 ## Milestones
 
 Times are UTC. Source times record when a file was written in the original development, rounded to minutes. They are approximate milestones. Git revisions record the corresponding public releases.
@@ -40,15 +42,23 @@ Times are UTC. Source times record when a file was written in the original devel
 | 13 Dec 15:40 | First public modular blockwise count | [5777c6e](https://github.com/jerome-queck/alperins-weight-conjecture/commit/5777c6e4b5c19ca7263097fc85b57dd129e18f56) |
 | 13 Dec 15:49 | Ordinary blockwise proof and axiom audit | [OrdinaryTheorem](../lean/Block/OrdinaryTheorem.lean) |
 | 13 Dec 15:53 | Central-character comparison and uniqueness | [InductionTheorem](../lean/Block/InductionTheorem.lean), [Partition](../lean/Block/Partition.lean) |
+| 13 Dec 15:58 | Nanoda rejected the restricted axiom set, then accepted the 31-theorem export | [Checker](../lean/check.py) |
+| 13 Dec 15:59 | Public ordinary blockwise theorem | [d667c42](https://github.com/jerome-queck/alperins-weight-conjecture/tree/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34) |
+| 13 Dec 16:17 | Expanded the ordinary statement on the whole center | [Reader audit](../lean/Audit.lean) |
+| 13 Dec 16:38 | Revised the geometric calculation and weighted comparison after review | [Papers and proof modules](../CONTENTS.md) |
 
 ## Checks that affected the exposition
 
-In the $S_3$ example at $p=2$, direct enumeration gave 108, 972 and 8748 solutions for lengths 2, 4 and 6, respectively. Of these, 96, 960 and 8736 generated the group. For lengths 1, 3 and 5 there were no solutions. This checks the sign, the centralizer multiplicity and subtraction of three subgroups of order two in §5.1 of the main paper.
+In the $S_3$ example at $p=2$, direct enumeration gave 108, 972 and 8748 solutions for lengths 2, 4 and 6, respectively. Of these, 96, 960 and 8736 generated the group. For lengths 1, 3 and 5 there were no solutions. This checks the sign, the centralizer multiplicity and subtraction of three subgroups of order two in §5.1 of the [earlier global paper](https://github.com/jerome-queck/alperins-weight-conjecture/blob/f97b1c33bced66e9bd62c3dc742b6563cf400842/alperins-weight-conjecture.pdf). The present main paper computes the assignment of these weights to the two blocks in §9.1.
 
 Two points in the companion required corrections during review. In §3 the intersection of the two slit domains must lie in a horizontal band so that only the outer strips reach infinity. In §8.4 the separability of the exact constants follows by showing that the minimal polynomial of a constant stays irreducible over the lower function field. The corresponding Lean arguments are [SlitDomain](../lean/AWC/SlitDomain.lean), [OuterStrips](../lean/AWC/OuterStrips.lean) and [ScaleHurwitz](../lean/AWC/ScaleHurwitz.lean).
 
 During the extension, a build that reused compiled files concealed a missing Lake root. Removing the cached blockwise modules exposed the error. The [Lake configuration](../lean/lakefile.toml) now declares both roots. [OrbitVanishing](../lean/AWC/OrbitVanishing.lean) isolates the two elementary lemmas needed by the Brauer projection.
 
 The first global comparison gave equal numbers of defect-zero characters and projective simples. An arbitrary bijection between those sets gives no information about blocks. The [separation argument](../lean/Block/Separation.lean) first constructs lifts with matching central characters. [Transfer and the commutator sum](../lean/Block/Defect.lean) show that the resulting map on projective simples is injective and lands in the defect-zero set. Equality of the total counts then gives surjectivity.
+
+The proof of the [weighted criterion](../lean/Block/Divisibility.lean) uses one power of $p$ for all subgroups simultaneously. It suffices to obtain arbitrarily high exponents. The stronger assertion for all sufficiently high exponents in the earlier preprint gives a separate proof in the main paper.
+
+The 31-theorem export from the sources at [d667c42](https://github.com/jerome-queck/alperins-weight-conjecture/tree/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34) had SHA-256 `81cc412c1b8ad25e14ed4f381f88cf8cf30f09b1f0e2c4f54986129929e74c01`. It contains the named global and blockwise results and their dependencies. Two additional statements in [Counting.lean](../lean/Counting.lean) were checked by Lean. Rebuild instructions and the scope of each check are in the [proof guide](../lean/README.md).
 
 The argument adapts the method of [The Blockwise Alperin Weight Conjecture](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf). [Robinson, p. 1064](https://msp.org/ant/2011/5-8/ant-v5-n8-p04-s.pdf#page=3) describes the numerical formulations. The named Lean declarations use no conjectural mathematical premise.

@@ -1,8 +1,8 @@
 # Alperin’s weight conjecture in Lean
 
-**[Read the numerical paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Blockwise statement](lean/Block/Statement.lean) · [Modular theorem](lean/Block/Theorem.lean) · [Ordinary theorem](lean/Block/InductionTheorem.lean) · [Verify the proof](lean/README.md)
+**[Read the blockwise paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Blockwise statement](lean/Block/Statement.lean) · [Modular theorem](lean/Block/Theorem.lean) · [Ordinary theorem](lean/Block/InductionTheorem.lean) · [Verify the proof](lean/README.md)
 
-**Blockwise work is still under review.** Lean proofs are now available for both the modular and ordinary-character formulations, for every finite group and prime. Verification and preparation of the blockwise manuscript continue. The original papers below treat the global count.
+**Work on the blockwise proof and formalization is ongoing.** The current Lean sources contain proofs of the modular and ordinary-character counts for every finite group and prime. The three manuscripts present these arguments for review.
 
 ## The blockwise statement
 
@@ -22,7 +22,13 @@ Taking all blocks gives [the modular count](lean/AWC/PairTheorem.lean). The [def
 
 ## Reading the proof
 
-The [main paper](alperins-weight-conjecture.pdf) reduces the theorem to a divisibility statement for generating tuples. It includes an example for the symmetric group on three letters. The [companion paper](preprints/generating-tuples/generating-tuples.pdf) proves the divisibility statement using marked elliptic curves. Both parts are formalized.
+| Manuscript | Contents | Source |
+| --- | --- | --- |
+| **[The blockwise Alperin weight conjecture in Lean](alperins-weight-conjecture.pdf)** | Modular weights, ordinary characters, Brauer induction and the two blocks of $S_3$ at $p=2$ | [TeX](alperins-weight-conjecture.tex) |
+| [Generating tuples and marked elliptic curves in Lean](preprints/generating-tuples/generating-tuples.pdf) | Counting on a double cover, marked points, specialization and rigidity | [TeX](preprints/generating-tuples/generating-tuples.tex) |
+| [Weighted counts on marked elliptic covers](preprints/weighted-covers/weighted-covers.pdf) | Compatible inertia generators and simultaneous divisibility for subgroups | [TeX](preprints/weighted-covers/weighted-covers.tex) |
+
+The main paper proves Theorem 6.1 from an earlier result on prescribed conjugacy classes. The Lean development proves the required divisibility internally. The two companions give that argument.
 
 - [Manuscript map](CONTENTS.md) links the arguments to the Lean modules.
 - [Proof guide](lean/README.md) gives the build, axiom audit, kernel replay and independent checker commands.

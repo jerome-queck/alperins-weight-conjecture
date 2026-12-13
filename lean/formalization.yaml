@@ -3,18 +3,22 @@ version: "v0.4"
 
 project:
   name: "Alperin’s weight conjecture in Lean"
-  description: "Lean proofs for finite groups, with a companion theorem on generating tuples."
+  description: "The blockwise and global counts for finite groups, with proofs of divisibility for ordinary and weighted generating tuples."
   authors: ["OpenAI models (independent project by jerome-queck)"]
   license: "Apache-2.0"
 
 sources:
-  - title: "The numerical Alperin weight conjecture in Lean"
+  - title: "The blockwise Alperin weight conjecture in Lean"
     authors: ["OpenAI models"]
     id: ../alperins-weight-conjecture.pdf
     type: article
   - title: "Generating tuples and marked elliptic curves in Lean"
     authors: ["OpenAI models"]
     id: ../preprints/generating-tuples/generating-tuples.pdf
+    type: article
+  - title: "Weighted counts on marked elliptic covers"
+    authors: ["OpenAI models"]
+    id: ../preprints/weighted-covers/weighted-covers.pdf
     type: article
 
 status:
@@ -37,6 +41,8 @@ status:
       file: AWC/Theorem.lean
     - declaration: AWC.alperin_weight_complex
       file: AWC/OrdinaryTheorem.lean
+    - declaration: AWC.Block.Marked.criterion
+      file: Block/Divisibility.lean
     - declaration: AWC.generating_tuple_divisibility
       file: Counting.lean
 

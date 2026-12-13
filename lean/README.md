@@ -10,7 +10,7 @@ lake env lean --trust=0 Audit.lean
 lake env lean --trust=0 Counting.lean
 ```
 
-[Audit.lean](Audit.lean) checks explicit global and blockwise statements and prints the axiom dependencies of thirty-one declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
+[Audit.lean](Audit.lean) checks explicit global and blockwise statements and prints the axiom dependencies of thirty-one declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. The final example in Audit.lean writes out the ordinary weight condition as equality on every central input. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
 
 To replay the imported environment in a fresh Lean kernel, run the following command. This includes the imported parts of Mathlib and TauCeti.
 
@@ -18,7 +18,7 @@ To replay the imported environment in a fresh Lean kernel, run the following com
 lake env leanchecker --fresh -v AWC
 ```
 
-The replay checks the entire imported environment and can take hours. Use a shell that permits a sufficiently large stack. The stack limit above is in KiB in Bash.
+The replay checks the entire imported environment and can take hours and tens of gigabytes of memory. For the exported theorems alone, see the smaller kernel replay below. Use a shell that permits a sufficiently large stack. The stack limit above is in KiB in Bash.
 
 ## Independent proof checker
 

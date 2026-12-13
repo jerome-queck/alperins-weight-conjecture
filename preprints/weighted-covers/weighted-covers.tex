@@ -1,0 +1,636 @@
+% Layout follows the December 2026 openai/math preprints, adapted for
+% this independent project. Body text and mathematical notation are local.
+% https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,centering,textwidth=6.25in,textheight=8.85in,headsep=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,mathtools,amsthm,mathrsfs,booktabs,enumitem,needspace}
+\usepackage[hidelinks,bookmarksnumbered=true,hypertexnames=false]{hyperref}
+\usepackage{bookmark}
+\urlstyle{same}
+\hypersetup{pdfauthor={OpenAI models (independent project by jerome-queck)},pdfdisplaydoctitle}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\makeatletter
+\let\originaltitle\@settitle
+\def\@settitle{\global\topskip=18pt\relax\originaltitle}
+\let\originalmaketitle\@maketitle
+\def\@maketitle{\originalmaketitle\vskip-10pt}
+\renewcommand{\@setauthors}{%
+  \begingroup\centering\large\authors\par
+  \vspace{4pt}\normalfont\normalsize\edition\par\endgroup}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {.5\baselineskip \@plus .25\baselineskip \@minus .15\baselineskip}%
+  {-.5em}{\normalfont\bfseries\boldmath}}
+\newcommand{\printtitle}{%
+  \begingroup\let\uppercasenonmath\@gobble
+  \maketitle\markboth{\shorttitle}{\shorttitle}\endgroup}
+\makeatother
+\newcommand{\edition}{December 14, 2026}
+\author{OpenAI models}
+\date{}
+\newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
+\newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
+\newcommand{\src}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\bsrc}[1]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/Block/#1.lean}{\texttt{#1}}}
+\newcommand{\leanref}[2]{\href{\repo/blob/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34/lean/#1.lean}{\texttt{\detokenize{#2}}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Op}{O_p}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\adm}{\mathcal A}
+\newcommand{\shorttitle}{Weighted counts on marked elliptic covers}
+\title[Weighted counts on marked elliptic covers]{\large Weighted counts on marked elliptic covers}
+\hypersetup{pdftitle={Weighted counts on marked elliptic covers}}
+
+\begin{document}
+\begin{abstract}
+Let $G$ be a finite group and let $\alpha$ be a class function supported
+on the $p$-singular elements of $G$. We count generating tuples for a
+punctured torus, weighting each puncture by $\alpha$ of its local
+monodromy. Given $b\ge1$, for arbitrarily large $s$ the sums with
+$p^s$ punctures are divisible by $p^b$ simultaneously for every
+subgroup with trivial $p$-core. The main
+point is to choose inertia elements whose images detect conjugacy
+classes and are compatible with a semilinear symmetry of the curve.
+We obtain such a choice from two-point characters on the sphere.
+\end{abstract}
+\printtitle
+
+\section{Introduction}\label{sec:intro}
+
+Fix a prime $p$, a finite group $G$ of order $m$ and an integral domain
+$R$ of characteristic zero. Write $\Op(H)$ for the largest normal
+$p$-subgroup of $H$. Let $\alpha\colon G\to R$ be constant on conjugacy
+classes, with $\alpha_g=0$ if $p\nmid\ord(g)$. For $H\le G$ put
+\begin{equation}\label{eq:tuple}
+ A_H(n)=
+ \sum_{\substack{x,y,u_1,\ldots,u_n\in H\\{}[x,y]u_1\cdots u_n=1}}
+                            \alpha_{u_1}\cdots\alpha_{u_n},
+ \qquad [x,y]=xyx^{-1}y^{-1}.
+\end{equation}
+Let $a_H(n)$ denote the same sum restricted to the tuples which
+generate $H$. We count ordered tuples, including all simultaneous
+conjugates. Partition by the subgroup generated to obtain
+\begin{equation}\label{eq:decompose}
+                       A_H(n)=\sum_{T\le H}a_T(n).
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+For all integers $b\ge1$ and $s_0\ge0$ there is an $s\ge s_0$ such that
+\[
+         a_H(p^s)\in p^bR\qquad\text{for every }H\le G
+                                      \text{ with }\Op(H)=1 .
+\]
+\end{theorem}
+
+This is the geometric input to the calculation of the block ranks in
+\cite[Sections 6--7]{main}. The theorem also follows from the more
+precise result on multisets of local conjugacy classes in
+\cite[Theorem 3.1]{O}, as explained in \cite[Section 6]{main}. We give
+the proof used in the Lean formalization. We use the sphere and
+rigidity results of \cite{G} and prove here the comparison with
+weights, including its compatibility with the symmetry used for
+divisibility.
+
+There are two differences from the count in \cite{G}. An element
+$u_i$ of order divisible by $p$ may have a nontrivial $p'$-part.
+Moreover, knowledge of its cyclic subgroup, even up to conjugacy,
+does not suffice. For example, in a cyclic group of order three a
+class function at $p=3$ may take different values on the two generators.
+A change of generator at one puncture can therefore change the
+summand. We will control this choice simultaneously at all punctures.
+
+\subsection{The comparison}
+
+Let $K$ have characteristic zero and cardinality $|\C|$, let $E/K$
+be an elliptic curve and put $B=K(E)$. Take $n\ge1$ distinct affine
+$K$-points forming a set $D$. Let $\theta$ be a finite-order
+automorphism of $B$ preserving $K$ and permuting $D$ on places.
+Assume that $K$ contains a primitive $m$th root of unity $z$ fixed
+by $\theta$.
+
+For a finite Galois extension $U/B$ let $C_U$ be the field of elements
+of $U$ algebraic over $K$. Put
+\[
+                 J=\Gal(U/B),\qquad L=\Gal(U/BC_U).
+\]
+At a place $w$ of $U$ trivial on $K$, the inertia group $I_w$ for
+$U/B$ lies in $L$, since reduction embeds $C_U$. Call a homomorphism
+$\varphi\colon L\to H$ \emph{admissible} if
+\begin{equation}\label{eq:test}
+ \begin{cases}
+ p\mid |\varphi(I_w)|&\text{if }w\text{ lies over } D,\\
+ \varphi(I_w)=1&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Write $\adm_H(U)$ for the set of such maps. The group $\Gamma$ of
+lifts to $U$ of powers of $\theta$ acts by
+$(\gamma\varphi)(g)=\varphi(\gamma^{-1}g\gamma)$. Indeed it preserves
+the geometric subgroup $L$ and transports inertia groups.
+
+\begin{proposition}\label{prop:compare}
+There exists a finite Galois extension $U/B$ admitting a lift of
+$\theta$ and a family $(u_P)_{P\in D}$, with $u_P$ in an inertia
+group above $P$, such that for every $H\le G$ the function
+\begin{equation}\label{eq:value}
+              q_H(\varphi)=\prod_{P\in D}\alpha_{\varphi(u_P)}
+                       \qquad(\varphi\in\adm_H(U))
+\end{equation}
+is $\Gamma$-invariant and satisfies
+\begin{equation}\label{eq:total}
+                       \sum_{\varphi\in\adm_H(U)}q_H(\varphi)=A_H(n).
+\end{equation}
+\end{proposition}
+
+We first compute a sum of weights using inertia generators on a
+complex cover. We then give an intrinsic description of their images
+in $H$. This description allows us to compare all lifts of the
+symmetry, even when they move the auxiliary complex cover.
+
+\section{The count on a complex cover}\label{sec:complex}
+
+Identify an algebraic closure of $K$ with $\C$, which is possible
+by the cardinality hypothesis. Write $B_1=\C(E)$ and $B_0=\C(x)$
+for the field of the double cover and its rational subfield. We use
+$D$ also for the corresponding set on the complex curve. For a finite
+group $H$ put
+\[
+                 W_H=(H\times H)\rtimes C_2
+\]
+with $C_2=\{0,1\}$ acting by exchange of coordinates. Write
+$(a,b;\epsilon)$ for its elements and call $\epsilon$ the sign.
+
+\begin{lemma}\label{lem:sphere}
+There is a finite Galois extension $V_0/B_0$ containing $B_1$, with
+places $w_1,\ldots,w_r$ above distinct points $v_i$ of the sphere
+and inertia generators $g_i$ at $w_i$, having the following properties.
+\begin{enumerate}[label=\roman*.]
+\item The points $v_i$ include all branch points of $V_0/B_0$ and all
+images of $D$. The $g_i$ generate $J_0=\Gal(V_0/B_0)$ and
+$g_1\cdots g_r=1$.
+\item For $W=W_H$ with $H\le G$, and for $W=\mu_{2m}(\C)$, every
+assignment $g_i\mapsto h_i$ with $h_i\in W$ and $h_1\cdots h_r=1$
+extends to a homomorphism $J_0\to W$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply the two sphere results of \cite[Section 3]{G} to the group
+$W_G\times\mu_{2m}(\C)$, including in the initial set all images of
+marks and the four branch points of $B_1/B_0$. Take the compositum
+with $B_1$. More explicitly, if $S$ is the enlarged set of $r$ points
+and $W$ the product group, there are at least $|W|^{r-1}$ maps to $W$
+by inflation. Choose inertia generators as in (i), dropping any extra
+trivial ones outside $S$. There are precisely $|W|^{r-1}$ product-one
+assignments and the map to assignments is injective. Thus it is onto.
+For a subgroup of $W$ the resulting homomorphism takes values in that
+subgroup since the $g_i$ generate.
+\end{proof}
+
+Put $L_0=\Gal(V_0/B_1)$ and let $\chi\colon J_0\to C_2$ be the quotient.
+Choose $t_0=1$ and $t_1$ of sign one. With $d_0=1$ and $d_1=d\in H$,
+associate to $\psi\colon L_0\to H$ the map $J_0\to W_H$ of sign $\chi$
+whose $j$th coordinate at $g$ is
+\begin{equation}\label{eq:induce}
+           d_j^{-1}\psi(t_j g t_{j+\chi(g)}^{-1})d_{j+\chi(g)} .
+\end{equation}
+This gives a bijection from pairs $(d,\psi)$ to homomorphisms of
+sign $\chi$. Multiplication cancels the intermediate $d_j$ and $t_j$.
+Conversely the first coordinate on $L_0$ gives $\psi$, and its value
+at $t_1$ gives $d$. This is the induction calculation of
+\cite[Section 4]{G}.
+
+\subsection{The local contributions}
+
+Write $(a_i,b_i;\epsilon_i)$ for the assigned value at $g_i$.
+If $\epsilon_i=0$, the two generators above $v_i$ for $V_0/B_1$
+are $g_i$ and $t_1g_it_1^{-1}$ at the indicated places $w_i$ and
+$t_1 w_i$. Their images under $\psi$ are $a_i$ and $d b_i d^{-1}$.
+If $\epsilon_i=1$, the sole point above $v_i$ on $E$ has inertia
+generator $g_i^2$ for $V_0/B_1$, with image $a_i b_i$.
+In both cases the assertions follow by intersection with $L_0$
+and \eqref{eq:induce}.
+
+For each $P\in D$ write $x_P$ for the resulting generator at the
+chosen place above $P$. For the moment only these choices are used.
+Let $\adm_H(V_0)$ be defined by \eqref{eq:test} for $V_0/B_1$,
+and put
+\[
+                   Q_H(\psi)=\prod_{P\in D}\alpha_{\psi(x_P)}.
+\]
+Test each local image for order divisible by $p$ at a mark and
+for equality to $1$ elsewhere. Give a passing assignment the product
+of the marked coefficients. This is $Q_H(\psi)$ because conjugation
+by $d$ does not change a coefficient. The four branch points of the
+double cover account for exactly four sign-one factors. Two distinct
+marks may have the same image on the sphere, and a mark may lie
+above a branch point.
+
+\begin{lemma}\label{lem:count}
+For each $H\le G$,
+\[
+                   \sum_{\psi\in\adm_H(V_0)}Q_H(\psi)= A_H(n).
+\]
+\end{lemma}
+\begin{proof}
+In $R[W_H]$ put
+\[
+ U_0=\sum_{a\in H}\alpha_a(a,1;0),\quad
+ U_1=\sum_{a\in H}\alpha_a(1,a;0),\quad
+ F_H=\sum_{a\in H}(a,a^{-1};1).
+\]
+A point of sign zero contributes $U_0^{e_0}U_1^{e_1}$, where $e_j$
+is the indicator of a mark on sheet $j$. A point of sign one
+contributes $U_0^e F_H$, where $e$ indicates a mark at the unique
+point. Indeed the coefficient at $(a,b;1)$ in $U_0 F_H$ is
+$\alpha_{ab}$. These formulas use the vanishing on $p$-regular
+elements. The coefficient of $1$ in the ordered product is the sum
+of weights of all passing product-one assignments. By
+Lemma~\ref{lem:sphere} and \eqref{eq:induce} it equals
+$|H|\sum_\psi Q_H(\psi)$, since the sign is determined on generators.
+
+Now $U_0$ and $U_1$ commute, and $F_H$ is central as the sum of the
+sign-one involutions. Moreover $U_1F_H=U_0F_H$ since $ba$ and $ab$
+are conjugate. Thus the product is $U_0^n F_H^4$.
+For a word $u_1\cdots u_n$ from $U_0^n$, denote the first entries of
+the last four factors by $a,b,c,d'$. The second coordinate forces
+$d'=cb^{-1}a$, and the first coordinate of the four factors becomes
+\[
+            ab^{-1}ca^{-1}bc^{-1}=[ab^{-1},cb^{-1}].
+\]
+Putting $x=ab^{-1}$ and $y=cb^{-1}$ gives exactly the equation in
+\eqref{eq:tuple}. For each solution $b$ is free and the remaining
+entries are forced. Hence the coefficient is $|H|A_H(n)$.
+Cancellation of $|H|$ in $R$ proves the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:stable}
+For every finite Galois extension $V/B_1$ containing $V_0$, inflation
+gives a bijection $\adm_H(V_0)\to\adm_H(V)$.
+\end{lemma}
+\begin{proof}
+Inflation preserves the inertia tests by surjectivity on inertia in
+a Galois tower and is injective. Use the integer-valued indicator of
+$p$-singular elements in Lemma~\ref{lem:count}. The right hand side
+is an upper bound for the number of admissible maps on any finite
+Galois extension of $B_1$. Indeed we can enlarge to a Galois closure
+over $B_0$ and choose generators as in Lemma~\ref{lem:sphere}(i).
+The injection into assignments suffices for the bound, since every
+passing assignment has weight one. Equality on $V_0$ implies the
+assertion.
+\end{proof}
+
+In particular every admissible map on a larger cover factors through
+$L_0$. This use of the unweighted count precedes any comparison of
+weights on distinct covers.
+
+\section{Choosing inertia generators}\label{sec:orient}
+
+Let $V/F$ be a finite Galois extension of function fields over $\C$.
+Write $e(w/F)$ for the ramification index at a place $w$ and
+$\ord_w$ for the valuation with value group $\Z$. We shall use the
+following normalization. For $N>0$, $\xi\in\mu_N(\C)$ and $c\in\Z$
+we seek, for an inertia generator $g$ at $w$, an element $f\in V^\times$
+such that
+\begin{equation}\label{eq:norm}
+               g(f)=\xi f,\qquad
+               N\ord_w(f)=e(w/F)c .
+\end{equation}
+This condition is preserved by simultaneous conjugation of $g$ and
+transport of $w$.
+
+\begin{lemma}\label{lem:change}
+For fixed $w,g,N,\xi$, if \eqref{eq:norm} is soluble, the possible
+integers $c$ form one residue class modulo $N$.
+\end{lemma}
+\begin{proof}
+The ratio of two eigenfunctions is fixed by the whole inertia group,
+so its order is divisible by $e(w/F)$. Indeed it lies in the inertia
+field, and the ramification index over that field is $e(w/F)$.
+It follows by subtraction that the two integers are congruent modulo
+$N$. Conversely multiplication by an element of $F^\times$ of order
+$k$ at the restricted place changes $c$ by $Nk$. All $k\in\Z$ occur.
+\end{proof}
+
+Return to Lemma~\ref{lem:sphere}. Take a square root $\zeta$ of $z$
+in $\C$. Then $\zeta^{2m}=1$. The following argument uses the
+product relation on the sphere a second time.
+
+\begin{lemma}\label{lem:pair}
+There exists one integer $c$ for which \eqref{eq:norm} holds for every
+$(w_i,g_i)$ on $V_0/B_0$, with $N=2m$ and $\xi=\zeta$.
+\end{lemma}
+\begin{proof}
+Fix $i\ne j$. By Lemma~\ref{lem:sphere} there is a character
+$\lambda\colon J_0\to\mu_N(\C)$ carrying $g_i$ to $\zeta$, $g_j$ to
+$\zeta^{-1}$ and all the other generators to $1$. Choose $f\ne0$ with
+$g(f)=\lambda(g)f$ for every $g\in J_0$. For instance one may take
+\[
+                      f=\left(\sum_{g\in J_0}\lambda(g)g(a)\right)^{-1}
+\]
+for suitable $a\in V_0$, by linear independence of the automorphisms.
+Then $h=f^N\in B_0^\times$, and for $w$ over $v$,
+\begin{equation}\label{eq:ord}
+                    N\ord_w f=e(w/B_0)\ord_v h .
+\end{equation}
+At $v\ne v_i,v_j$ the inertia group fixes $f$. Thus $e(w/B_0)$
+divides $\ord_w f$, so $N$ divides $\ord_v h$. As the divisor of $h$
+has degree zero and all places have degree one, we obtain
+\[
+                      \ord_{v_i}h\equiv-\ord_{v_j}h\pmod N.
+\]
+Use $f$ at $w_i$ and $f^{-1}$ at $w_j$. Both eigenvalues are $\zeta$,
+and the parameters in \eqref{eq:norm} agree modulo $N$.
+Lemma~\ref{lem:change} makes them equal.
+
+There are at least four indices. Fix the first and choose $c$ from
+one pair involving it. Applying the argument with the first index
+and each other index, Lemma~\ref{lem:change} at the first place fixes
+the common residue class. Apply that lemma once more at each of the
+other places to arrange the same integer $c$ throughout.
+\end{proof}
+
+\begin{corollary}\label{cor:curve}
+For each $P\in D$ the generator $x_P$ used in Lemma~\ref{lem:count}
+satisfies \eqref{eq:norm} for $V_0/B_1$ with $N=m$, $\xi=z$ and the
+same $c$. A generator with this property exists at every place over $P$.
+\end{corollary}
+\begin{proof}
+At a split point the ramification index in the upper step is unchanged.
+Use $f^2$ for $g_i$, and transport by $t_1$ for the other sheet.
+At a branch point the index in the upper step is halved. Use $f$
+itself for $g_i^2$. In both cases the eigenvalue is $\zeta^2=z$.
+The last assertion follows by conjugation under $L_0$.
+\end{proof}
+
+\section{Passage to the field of definition}\label{sec:arithmetic}
+
+In a larger cover, a lift of an inertia generator need not generate
+the larger inertia group. For the comparison it is enough to specify
+its action on a single quotient of the valuation filtration.
+
+For a finite Galois extension of function fields $V/F$ over a
+characteristic-zero field containing $z$, call an inertia element
+$g$ at $w$ \emph{compatible} if there is a $y\in V^\times$ with
+\begin{equation}\label{eq:compat}
+        m\ord_w y=e(w/F)c,\qquad \frac{g(y)}y\equiv z
+                                              \pmod{\mathfrak m_w},
+\end{equation}
+where $\mathfrak m_w$ is the maximal ideal of the valuation ring.
+The quotient is a unit. If $y'$ has the same order then $y'/y$
+is a unit fixed modulo $\mathfrak m_w$ by inertia. Consequently the
+residue in \eqref{eq:compat} is independent of $y$ of the specified
+order. In particular \eqref{eq:norm} with parameters $(m,z,c)$ implies
+compatibility.
+
+\begin{lemma}\label{lem:identity}
+Let $V/B_1$ be as in Lemma~\ref{lem:stable}. Suppose $w$ lies over a
+mark and $x$ generates the inertia group at $w|_{V_0}$ in $V_0/B_1$,
+satisfying \eqref{eq:norm} with parameters $(m,z,c)$. There exists a
+compatible inertia element at $w$. Every such element $g$ satisfies
+\[
+                        \psi(g|_{V_0})=\psi(x)
+\]
+for every homomorphism $\psi\colon L_0\to H$, $H\le G$.
+\end{lemma}
+\begin{proof}
+Lift $x$ through the surjection on inertia. An eigenfunction $f$
+for $x$ still satisfies the order equation upstairs, since both sides
+are multiplied by the intermediate ramification index. The lift is
+therefore compatible. Conversely write $g|_{V_0}=x^k$. On $f$ this
+element acts by $z^k$. Compatibility and independence of the test
+element in \eqref{eq:compat} imply $z^k=z$ in the residue field and
+hence in $\C$. Thus $k\equiv1\pmod m$. As the order of $\psi(x)$
+divides $m$, the images agree.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:compare}]
+Take a finite normal extension $U$ of $B^{\langle\theta\rangle}$
+containing $B$ and generators of $V_0/B_1$ in a common algebraic
+closure. This is possible because $\C/K$ is algebraic and $\theta$
+has finite order. Then $U/B$ is Galois, $\theta$ lifts to $U$, and
+$V=U\C$ contains $V_0$. As in \cite[Section 5]{G}, restriction gives
+\begin{equation}\label{eq:restrict}
+                  \Gal(V/B_1)\simeq L=\Gal(U/BC_U).
+\end{equation}
+Here $U$ is regular over its exact constants $C_U$. The inertia
+groups correspond under \eqref{eq:restrict}, because restriction
+preserves the condition on residues and the extension of constants
+has ramification index one. Each $K$-rational mark gives a single
+geometric point. Thus the tests \eqref{eq:test} correspond as well.
+
+We check compatibility in both directions. For a place $w$ of $V$
+and $w'=w|_U$, the two horizontal ramification indices are the same
+and the normalized orders agree on $U^\times$. This gives ascent
+in \eqref{eq:compat}. For descent choose an element in $U^\times$
+whose order at $w'$ is the required integer, which exists since an
+element of that order exists upstairs and the valuation on $U$ is
+normalized. Independence of the test element gives the congruence
+upstairs for this new element. Its restriction is the required
+congruence downstairs, as $z\in K$.
+
+For $P\in D$ choose a compatible $u_P$ above $P$. This is possible by
+Corollary~\ref{cor:curve}, Lemma~\ref{lem:identity} and descent.
+The choices are made once for all subgroups $H$. Given
+$\varphi\in\adm_H(U)$, the corresponding map upstairs factors
+uniquely through some $\psi\in\adm_H(V_0)$ by Lemma~\ref{lem:stable}.
+We claim that for \emph{every} compatible element $u$ over $P$,
+\begin{equation}\label{eq:read}
+                       \alpha_{\varphi(u)}=\alpha_{\psi(x_P)} .
+\end{equation}
+Extend its place to $V$. The restriction of that place to $V_0$
+is an $L_0$-translate of the place used for $x_P$, since both lie
+above the same geometric point. Transport $x_P$ accordingly.
+Lemma~\ref{lem:identity} identifies the image of $u$ with the image
+of this conjugate of $x_P$. Centrality of the coefficients gives
+\eqref{eq:read}. Multiplication over $D$ and Lemma~\ref{lem:count}
+prove \eqref{eq:total}.
+
+Finally a lift $\gamma$ of a power of $\theta$ transports a compatible
+element to a compatible element over the moved mark. Indeed it
+transports the valuation, preserves the ramification index and fixes
+$z$. In \eqref{eq:value} for $\gamma\varphi$ we may therefore use
+\eqref{eq:read} at the marks $\gamma^{-1}P$ and reindex. This proves
+invariance.
+\end{proof}
+
+\section{Divisibility on each image}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We recall the precise uniformity needed from the rigidity result
+\cite[Proposition 1.3 and Sections 6--9]{G}. There is one choice of
+$s\ge s_0$, $n=p^s$, a field $K$ of cardinality $|\C|$ containing
+$F=\overline{\Q}$, an elliptic curve $E/F$, a point $P\in E(F)$ of
+order $n$, an automorphism $\beta\in\Aut(K/F)$ with $\beta^n=1$
+and a point $X\in E(K)$ such that the points
+\[
+                X_i=\beta^i X+iP\qquad(0\le i<n)
+\]
+are distinct and affine. Write $D=\{X_i\}$. On $B=K(E)$ use the
+automorphism $\theta$ acting by $\beta$ on constants and translating
+the generic point by $-P$. Thus it cycles $D$ on places. The rigidity
+property for this choice is the following.
+
+Let $K'/K$ be finite. Suppose $Y/K'(E)$ is Galois of degree at
+most $m$, its exact constants are $K'$, and its group has trivial
+$p$-core. Suppose it is unramified away from $D$ and its ramification
+indices above $D$ are divisible by $p$. If the symmetry given by
+$\sigma\in\Aut(K'/F)$ extending $\beta^j$ and translation by $jP$ on
+points lifts to $Y$, then
+\begin{equation}\label{eq:rigid}
+                            p^b\mid j[K':K].
+\end{equation}
+To see that the same data work for all degrees, use degree bound $m$
+when choosing the exponent in \cite[Section 6]{G}. The two strict
+inequalities there, with $h=b+2m$, are
+\[
+                   p^{b+t}>h,\qquad p^t>2(4+h)m
+\]
+for a sufficiently large $t$ with $s=b+t\ge s_0$. Both hold with
+any smaller positive degree in place of $m$. The marked curve and
+its lift are chosen before the extension $Y$ enters the proof.
+
+Choose $z$ in $F$ and use Proposition~\ref{prop:compare}. For $H\le G$
+put
+\[
+       w_H=\sum_{\substack{\varphi\in\adm_H(U)\\ \im\varphi=H}}
+                                             q_H(\varphi).
+\]
+Composition with an inclusion of subgroups preserves admissibility
+and the weight. Partitioning \eqref{eq:total} by the exact image gives
+$A_H(n)=\sum_{T\le H}w_T$. Comparison with \eqref{eq:decompose},
+by induction on subgroup order, yields $w_H=a_H(n)$.
+
+Fix $H$ with $\Op(H)=1$. The action of $\Gamma$ on the admissible
+surjections to $H$ preserves their weights. We show that each orbit
+has size divisible by $p^b$. Fix $\varphi$ in the orbit and take a
+Sylow $p$-subgroup $S$ of its stabilizer in $\Gamma$. In the sequence
+\[
+                  1\to J\to\Gamma
+                      \xrightarrow{\pi}\langle\theta\rangle\to1
+\]
+put $M=S\cap J$ and $j=[\langle\theta\rangle:\pi S]$. Then
+\[
+             [\Gamma:S]=j[J:M],\qquad \theta^j\in\pi S.
+\]
+The index on the left has the same $p$-part as the orbit size.
+Choose $\eta\in S$ over $\theta^j$. It normalizes $M$.
+
+For completeness we give the descent, as in \cite[Section 2]{G}.
+Since $M$ fixes $\varphi$, the image of $M\cap L$ is a central
+$p$-subgroup of $H$, hence trivial. Thus
+\[
+                     LM\to H,\qquad la\mapsto\varphi(l)
+                        \quad(l\in L,\ a\in M)
+\]
+is well defined and is a homomorphism by the same invariance.
+It is onto and its kernel $N$ is normalized by $\eta$.
+Put $K'=C_U^M$ and $Y=U^N$. Restriction to constants identifies
+$J/L$ with $\Gal(C_U/K)$, so
+\[
+                U^{LM}=K'(E),\qquad [K':K]=[J:LM]\mid[J:M].
+\]
+The exact constants of $Y$ are $C_U^N=K'$ since $M\le N\le LM$.
+The Galois group over $K'(E)$ is $H$, and $\eta$ induces the
+required lift on $Y$. The inertia groups in $U/K'(E)$ are the
+original $I_w$, since $I_w\le L$. Their images in $H$ have orders
+equal to the ramification indices of $Y/K'(E)$. In particular
+\eqref{eq:test} gives exactly the ramification assumptions of
+\eqref{eq:rigid}, including when the inertia images have mixed order.
+
+Consequently $p^b$ divides $j[K':K]$, hence $[\Gamma:S]$ and the
+orbit size. Multiplying by the common value on each orbit and summing
+proves $w_H\in p^b R$ for every required $H$.
+\end{proof}
+
+\section{The formal statement}\label{sec:formal}
+
+The theorem
+\leanref{Block/Divisibility}{AWC.Block.Marked.criterion}
+establishes the statement \leanref{Block/Criterion}{Criterion}.
+In Lean, $A_H(n)$ is the sum over $x,y$ of the coefficient of
+$[x,y]^{-1}$ in $(\sum_{u\in H}\alpha_u u)^n$.
+The conclusion supplies coefficients $w_H$ satisfying
+\eqref{eq:decompose} and the asserted divisibility. Uniqueness in
+that triangular system explains the identification with $a_H(n)$.
+In the formal comparison the invariance assertion is restricted to
+admissible surjections. Their fibers under the weight function are
+stable, which suffices for the orbit argument of Section~\ref{sec:proof}.
+
+\subsection*{Guide to the proof files}
+{\small
+\noindent\textbf{Section 1.} \bsrc{Moment}, \bsrc{Criterion},
+\bsrc{Permitted}, \bsrc{ProductAction} and \bsrc{Models} specify the
+sums, the inertia tests and the comparison.\par\smallskip
+\noindent\textbf{Section 2.} \src{SphereExistence} gives the common
+sphere cover. The local weights and ordered product are computed in
+\bsrc{Labels}, \bsrc{Sides}, \bsrc{Crossing}, \bsrc{Tally},
+\bsrc{Chart} and \bsrc{ArrayCount}. The passage to homomorphisms
+uses \bsrc{Induced}, \bsrc{MarkedMaps}, \bsrc{Record} and
+\bsrc{Saturation}.\par\smallskip
+\noindent\textbf{Section 3.} \bsrc{Eigenfunction} and \bsrc{Balance}
+give the two-point calculation. \bsrc{Tuning}, \bsrc{Orientation}
+and \bsrc{Torus} transport it to the elliptic curve.\par\smallskip
+\noindent\textbf{Section 4.} \bsrc{Response}, \bsrc{Powers},
+\bsrc{Pullback}, \bsrc{Based} and \bsrc{Frames} establish compatibility.
+\bsrc{ReadAt}, \bsrc{Reading}, \bsrc{AtPoint}, \bsrc{AllWeights}
+and \bsrc{Formula} identify the weights. \bsrc{Subgroups},
+\bsrc{RootLift}, \bsrc{Realization} and \bsrc{Elliptic} give the
+simultaneous comparison.\par\smallskip
+\noindent\textbf{Section 5.} \bsrc{UniformRigid} and \bsrc{Family}
+make the degree bound uniform. \bsrc{Values}, \bsrc{Descent} and
+\bsrc{Divisor} give the orbit and descent arguments. \bsrc{Images},
+\bsrc{ImageMass} and \bsrc{Divisibility} assemble the result.\par
+}
+
+\subsection*{Attribution}
+This manuscript and its formalization were produced with OpenAI models
+in an independent project maintained by \href{\repo}{\texttt{jerome-queck}}.
+The byline identifies the models used and implies no institutional endorsement.
+The blockwise formalization is under review.
+
+\begin{thebibliography}{9}
+\bibitem{main}
+OpenAI models, \href{\repo/blob/main/alperins-weight-conjecture.pdf}{The blockwise Alperin weight conjecture in Lean},
+2026, Sections 6--7.
+
+\bibitem{G}
+OpenAI models, \href{\repo/blob/main/preprints/generating-tuples/generating-tuples.pdf}{Generating tuples and marked elliptic curves in Lean},
+2026, companion paper.
+
+\bibitem{O}
+OpenAI, \href{\earlier}{The Blockwise Alperin Weight Conjecture},
+preprint, 23 September 2026, Theorem 3.1 and Sections 4--7.
+\end{thebibliography}
+\end{document}

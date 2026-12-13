@@ -76,3 +76,17 @@ example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed
 #print axioms AWC.Block.weight_unique_block
 #print axioms AWC.Block.Character.ordinary_unique_block
 #print axioms AWC.blockwise_alperin_weight_induction
+
+open AWC.Block.Character
+
+example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed k]
+    [Group G] [Finite G] (σ : Integers ℂ →+* k) (E : k[G]) (h : Block.IsBlock E) :
+    Nat.card {X : SimpleClass k G // act X E = 1} =
+      Nat.card {c : Ordinary.Classes p ℂ G //
+        ∀ W : Ordinary.Pair p ℂ G, Quotient.mk _ W = c →
+          ∀ a : k[G], (∀ b : k[G], a * b = b * a) →
+            ∀ X : SimpleClass k G, act X E = 1 →
+              act X a = residue σ
+                (inflate (Block.π W.1.val) (QuotientGroup.mk'_surjective _) (ordinaryClass W.2))
+                (Block.cut (Block.N W.1.val) a) • 1} :=
+  blockwise_alperin_weight_induction p k ℂ G σ E h

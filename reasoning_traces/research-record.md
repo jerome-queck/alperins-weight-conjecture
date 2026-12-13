@@ -65,6 +65,10 @@ Replaying a proof of restriction on spaces of square-integrable holomorphic func
 
 ## Verification of the public statements
 
+An anonymous checkout of [52d67ff](https://github.com/jerome-queck/alperins-weight-conjecture/tree/52d67ffd208bd9c6b7177397cea69eff52bba4cf) was built with an empty home directory and package cache, using the installed Lean 4.36.0 toolchain. The build resolved ten pinned dependencies and completed 11,913 jobs. The export was 1,199,305,706 bytes and reproduced the digest below. Lean replayed the export from an empty environment in 135 seconds and replayed the library from scratch in 629 seconds. These are timings from one run.
+
+The [block counts](../lean/BlockCounts.lean) and [character sums](../lean/CharacterSums.lean) were checked against that build. Lean reported only the three standard axioms for the eight additional declarations. Replacing the intersection with its complement in a copy of the character sum broke the trace calculation. Restoring the summation condition recovered the proof. These checks and the two [counting declarations](../lean/Counting.lean) are separate from the 31-target export.
+
 For the Lean sources at [4d7b8aa](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a/lean), Nanoda accepted the 31-theorem export with SHA-256 `437b29df9488621b3cb159ab32190a6651fe88571b47294e6b3158389875eed3`. Disallowing `propext` caused the checker to reject the same export. The digest identifies this run. The important comparison across revisions is the statement of each theorem.
 
 The 31-theorem export from the sources at [d667c42](https://github.com/jerome-queck/alperins-weight-conjecture/tree/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34) had SHA-256 `81cc412c1b8ad25e14ed4f381f88cf8cf30f09b1f0e2c4f54986129929e74c01`. It contains the named global and blockwise results and their dependencies. Two additional statements in [Counting.lean](../lean/Counting.lean) were checked by Lean. Rebuild instructions and the scope of each check are in the [proof guide](../lean/README.md).

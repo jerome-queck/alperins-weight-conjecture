@@ -8,7 +8,9 @@ The primary Codex session was configured for `gpt-6.3-astra` with persistent eff
 
 ## Review assignments
 
-Through 17:30 UTC on 13 December, the project used **one primary session and 22 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
+The [subsequent checks](#subsequent-checks) bring the total to one primary session and 36 distinct reviewers through 18:32 UTC.
+
+At the first reporting cutoff, 17:30 UTC on 13 December, the project had used **one primary session and 22 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
 
 The table uses UTC on 13 December 2026. Times are approximate dispatch and return times. A dash means that the work was still in progress when the record was compiled. The task names identify assignments in this record. The following briefs preserve the substance of the prompts and omit machine paths and operational boilerplate. The research request above is verbatim.
 
@@ -185,3 +187,29 @@ The first version collided with upstream declaration names. Separate namespaces 
 - **17:29:12–17:29:34** · `receipt_reader` · Check whether the instructions detect a changed log and an incomplete run. The documented test distinguishes both failures from a successful run.
 
 The reviewers used the same model family. Their conclusions are checks by other model sessions. Human mathematical review remains welcome.
+
+## Subsequent checks
+
+Fourteen further reviewers brought the total to **36 distinct reviewers and one primary session through 18:32 UTC on 13 December 2026**. The same model configurations applied. These are assignment briefs. Times are approximate, in UTC.
+
+| Reviewer | Time | Effort | Assignment and finding |
+| --- | --- | --- | --- |
+| `restriction_verifier` | 17:38–17:39 | medium | Recheck the global proof export and evidence after the restriction change. A modified log was detected. |
+| `blockwise_verifier` | 17:51–17:54 | medium | Read the modular and ordinary statements. Confirm that the test quantifies over every central element and every representative. Compare the reader files. |
+| `build_map_check` | 18:00 | low | Trace the build. The block-count tests run after compiling the library. |
+| `release_map_check` | 18:00–18:01 | low | Identify which source changes affect the proof export. The extra tests leave it unchanged. |
+| `receipt_map_check` | 18:00 | low | Separate file identity from revision identity when checking saved results. |
+| `edition_map_check` | 18:00–18:01 | low | Inspect file selection. The 479-file edition contained the library but omitted the later tests. |
+| `controls_map_check` | 18:00–18:01 | low | Check the proof-removal tests. Add a case for the complex specialization. |
+| `statements_map_check` | 18:01 | low | Reconcile the report counts. Distinguish comparison of covers from divisibility of generating tuples. |
+| `blockwise_verifier` | 18:03–18:05 | medium | Rehash the blockwise export and test recovery after changing the proof bytes. The altered export was rejected. |
+| `radical_verifier` | 18:12–18:16 | medium | Check radical support for every representative, positivity, finiteness and the choice of a single reduction. Check removal and restoration of proofs. |
+| `class_build_reader` | 18:25–18:26 | low | Distinguish building the library from checking the new character identities. |
+| `class_claim_reader` | 18:25–18:26 | low | Check the order of division and reduction, the fixed simple module and the final orbit quantifier. |
+| `class_control_reader` | 18:26 | low | Trace the added proof-removal case for the character-sum identity. |
+| `class_release_reader` | 18:26–18:27 | low | Determine which checks use the additional files and which use the exported terms. |
+| `class_edition_reader` | 18:26–18:27 | low | Review the comparison of the published file set and the checked source bytes. |
+| `class_receipt_reader` | 18:27 | low | Trace the checks on saved evidence after the extra declaration tests. |
+| `radical_verifier` | 18:29–18:32 | medium | Independently check the proof digest and logs. Changing a log or the proof failed. Restoration passed. |
+
+The two groups of six low-effort assignments above were source reviews. The primary session ran the corresponding tests. Repeated assignments to the same reviewer count once.

@@ -1,24 +1,40 @@
 # Alperin’s weight conjecture in Lean
 
-**[Read the blockwise paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Blockwise statement](lean/Block/Statement.lean) · [Modular theorem](lean/Block/Theorem.lean) · [Ordinary theorem](lean/Block/InductionTheorem.lean) · [Verify the proof](lean/README.md)
+**[Read the main paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Lean statements](lean/Audit.lean) · [Verify the proof](lean/README.md) · [Manuscript map](CONTENTS.md)
 
-**Work on the blockwise proof and formalization is ongoing.** The current Lean sources contain proofs of the modular and ordinary-character counts for every finite group and prime. The three manuscripts present these arguments for review.
+**14 December 2026 · Work on the blockwise proof and formalization is ongoing.** The current Lean development proves the numerical global and blockwise equalities for every finite group and prime. Mathematical review of the argument and its formalization continues.
 
-## The blockwise statement
+## The blockwise result
 
-Let $G$ be a finite group, $p$ a prime and $k$ an algebraically closed field of characteristic $p$. A weight is a pair $(Q,S)$ consisting of a $p$-subgroup $Q$ and an isomorphism class of projective simple modules $S$ for $k[N_G(Q)/Q]$. Let $b$ be a primitive central idempotent of $kG$.
+Fix a finite group $G$, a prime $p$, and an algebraically closed field $k$ of characteristic $p$. A block $b$ is a primitive central idempotent of $kG$. A weight is a pair $(Q,S)$ consisting of a $p$-subgroup $Q$ and a projective simple module $S$ for $k[N_G(Q)/Q]$, taken up to isomorphism.
 
 **The number of simple modules in $b$ up to isomorphism equals the number of weights in $b$ up to simultaneous conjugation by $G$.**
 
-A simple module belongs to $b$ when $b$ acts as the identity. A weight belongs to $b$ when the coefficient restriction of $b$ to the normalizer acts as the identity on the inflated module. [Two equivalent tests](lean/Block/Statement.lean) give this assignment by coefficient restriction and by the Brauer map. [The theorem](lean/Block/Theorem.lean) also covers sums of blocks. The bijection is existential.
+A simple module belongs to $b$ when $b$ acts as the identity. A weight belongs to $b$ when the coefficient restriction of $b$ to $N_G(Q)$ acts as the identity on the inflated module. The [two membership tests](lean/Block/Statement.lean) identify this condition with the Brauer map. The [modular theorem](lean/Block/Theorem.lean) also covers sums of blocks. It gives existence of a bijection without a canonical choice.
+
+The [block-count check](lean/BlockCounts.lean) proves that both counts are finite and strictly positive for each block. It also proves that every weight has radical support, meaning $O_p(N_G(Q)/Q)=1$. Requiring this explicitly preserves the count.
 
 ### Ordinary characters
 
-For a fixed reduction of algebraic integers to $k$, one can replace $S$ by a complex irreducible character $\chi$ whose degree has the full $p$-part of $|N_G(Q)/Q|$. The [ordinary theorem](lean/Block/OrdinaryTheorem.lean) holds for any such reduction and includes existence of a single reduction that works for every finite group. [Brauer induction](lean/Block/BrauerInduction.lean) tests the reduced central character of the inflated representation on the entire center. Each weight belongs to [exactly one block](lean/Block/Partition.lean).
+For a fixed reduction of the algebraic integers to $k$, one can replace $S$ by a complex irreducible character $\chi$ of $N_G(Q)/Q$ whose degree has the full $p$-part of the quotient order. The [ordinary theorem](lean/Block/OrdinaryTheorem.lean) holds for every such reduction. Each weight belongs to [exactly one block](lean/Block/Partition.lean).
+
+The [character-sum check](lean/CharacterSums.lean) gives a direct test. For each conjugacy class $C$ of $G$ form
+
+$$
+z_C=\frac{1}{\chi(1)}\sum_{n\in C\cap N_G(Q)}\chi(nQ).
+$$
+
+Divide in characteristic zero. The result is an algebraic integer. Its reduction must agree with the scalar by which the class sum of $C$ acts on a fixed simple module in $b$. Lean proves that this test is equivalent to [Brauer induction on the whole center](lean/Block/InductionTheorem.lean).
 
 ## The global count
 
-Taking all blocks gives [the modular count](lean/AWC/PairTheorem.lean). The [definitions](lean/AWC/Definitions.lean) use module projectivity. The [conjugacy relation](lean/AWC/WeightPairs.lean) transports the subgroup and the module together. The [global ordinary formulation](lean/AWC/OrdinaryTheorem.lean) counts $p$-regular conjugacy classes and weights defined by complex irreducible characters of defect zero.
+Taking all blocks gives the [modular count](lean/AWC/PairTheorem.lean). The [conjugacy relation](lean/AWC/WeightPairs.lean) transports the subgroup and module together. The [ordinary formulation](lean/AWC/OrdinaryTheorem.lean) counts $p$-regular conjugacy classes and weights defined by complex irreducible characters of defect zero.
+
+## Verification
+
+A fresh build of [the proof library](https://github.com/jerome-queck/alperins-weight-conjecture/tree/52d67ffd208bd9c6b7177397cea69eff52bba4cf/lean) passed Lean 4.36.0 kernel replay. Lean and Nanoda accepted the export of 31 named results and their dependencies. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. Lean checks ten further declarations separately, covering generating tuples, positive block counts, radical subgroups and character sums.
+
+[Reproduce the checks](lean/README.md) · [Verification record and digest](reasoning_traces/research-record.md#verification-of-the-public-statements)
 
 ## Reading the proof
 

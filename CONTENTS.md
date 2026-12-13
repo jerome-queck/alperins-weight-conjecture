@@ -16,7 +16,7 @@
 | 6 | Weighted count and trace congruence | [Divisibility](lean/Block/Divisibility.lean), [TraceLift](lean/Block/TraceLift.lean), [Uniform](lean/Block/Uniform.lean) |
 | 7 | Induction and the modular count | [Criterion](lean/Block/Criterion.lean), [Induction](lean/Block/Induction.lean), [Theorem](lean/Block/Theorem.lean) |
 | 8 | Defect zero and Brauer induction | [DefectCount](lean/AWC/DefectCount.lean), [Correspondence](lean/Block/Correspondence.lean), [BrauerInduction](lean/Block/BrauerInduction.lean), [Partition](lean/Block/Partition.lean) |
-| 9 | Worked example and formal statements | [Statement audit](lean/Audit.lean), [Proof guide](lean/README.md) |
+| 9 | Worked example and formal statements | [Statement audit](lean/Audit.lean), [Block counts](lean/BlockCounts.lean), [Character sums](lean/CharacterSums.lean), [Proof guide](lean/README.md) |
 
 The first companion proves the geometric inputs. The second applies them to Theorem 6.1 of the main paper.
 

@@ -10,7 +10,7 @@ lake env lean --trust=0 Audit.lean
 lake env lean --trust=0 Counting.lean
 ```
 
-[Audit.lean](Audit.lean) checks explicit global and blockwise statements and prints the axiom dependencies of nineteen declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
+[Audit.lean](Audit.lean) checks explicit global and blockwise statements and prints the axiom dependencies of thirty-one declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
 
 To replay the imported environment in a fresh Lean kernel, run the following command. This includes the imported parts of Mathlib and TauCeti.
 
@@ -28,7 +28,7 @@ With Python 3.9 or newer and the pinned Lean toolchain, run
 python3 -B check.py
 ```
 
-[check.py](check.py) builds the library, runs the reader audit, then uses `leanexport` to export the nineteen named results with their dependencies. It checks the list of theorem bodies and axioms and calls the Nanoda checker distributed with Lean. The first run must reject the same export with permission for `propext` removed. The second must accept it with the three axioms above. The two additional declarations from Counting.lean are checked separately in Lean.
+[check.py](check.py) builds the library, runs the reader audit, then uses `leanexport` to export the thirty-one named results with their dependencies. It checks the list of theorem bodies and axioms and calls the Nanoda checker distributed with Lean. The first run must reject the same export with permission for `propext` removed. The second must accept it with the three axioms above. The two additional declarations from Counting.lean are checked separately in Lean.
 
 Allow several gigabytes of free space. To keep the export, pass `--keep /path/to/new-directory` with a new directory outside the checkout. The checker reads the exported terms. Checking that their statements express the intended mathematics still requires reading the definitions.
 
@@ -59,6 +59,10 @@ Choose a fresh output path for each run. This replay checks the dependency closu
 6. [Theorem](AWC/Theorem.lean) and [Pair theorem](AWC/PairTheorem.lean) close the argument.
 
 ## Ordinary characters
+
+[ReductionPlace](Block/ReductionPlace.lean) supplies a reduction of the algebraic integers. [Separation](Block/Separation.lean) proves that every modular central character comes from an ordinary one. [Residue](Block/Residue.lean) evaluates this character on class sums. [Defect](Block/Defect.lean) and [Correspondence](Block/Correspondence.lean) give a bijection from projective simples to ordinary defect-zero characters preserving the central character. The argument uses the global defect-zero count below.
+
+[Assignment](Block/Assignment.lean) compares the two tests after inflation. [BrauerInduction](Block/BrauerInduction.lean) identifies the test with equality of central characters. [Partition](Block/Partition.lean) proves existence and uniqueness of the block. Read [OrdinaryTheorem](Block/OrdinaryTheorem.lean) for the complex formulation and [InductionTheorem](Block/InductionTheorem.lean) for the full central-character test. Fix one reduction throughout. Changing the reduction may permute the ordinary character labels.
 
 [DefectCount](AWC/DefectCount.lean) proves that the number of projective simple classes in characteristic $p$ equals the number of ordinary irreducible classes whose index $|G|/\chi(1)$ is prime to $p$. The proof factors the characteristic polynomial of the commutator sum on the cocenter over the integers. [OrdinaryCharacters](AWC/OrdinaryCharacters.lean) realizes those classes as character functions. [OrdinaryTheorem](AWC/OrdinaryTheorem.lean) proves the result for complex characters and for arbitrary algebraically closed fields of characteristic zero.
 

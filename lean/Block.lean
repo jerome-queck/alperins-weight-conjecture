@@ -1,3 +1,3 @@
 module
 
-public import Block.Theorem
+public import Block.InductionTheorem

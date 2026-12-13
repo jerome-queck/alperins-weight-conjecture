@@ -1,8 +1,8 @@
 # Alperin’s weight conjecture in Lean
 
-**[Read the numerical paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Blockwise statement](lean/Block/Statement.lean) · [Lean theorem](lean/Block/Theorem.lean) · [Verify the proof](lean/README.md)
+**[Read the numerical paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Blockwise statement](lean/Block/Statement.lean) · [Modular theorem](lean/Block/Theorem.lean) · [Ordinary theorem](lean/Block/InductionTheorem.lean) · [Verify the proof](lean/README.md)
 
-The global count is formalized for all finite groups and primes. **The blockwise proof and formalization are still under review.** The first [modular blockwise proof](lean/Block/Theorem.lean) compiles in Lean. The comparison with ordinary characters within each block and an expanded manuscript are in progress. The original papers below treat the global count.
+**Blockwise work is still under review.** Lean proofs are now available for both the modular and ordinary-character formulations, for every finite group and prime. Verification and preparation of the blockwise manuscript continue. The original papers below treat the global count.
 
 ## The blockwise statement
 
@@ -11,6 +11,10 @@ Let $G$ be a finite group, $p$ a prime and $k$ an algebraically closed field of 
 **The number of simple modules in $b$ up to isomorphism equals the number of weights in $b$ up to simultaneous conjugation by $G$.**
 
 A simple module belongs to $b$ when $b$ acts as the identity. A weight belongs to $b$ when the coefficient restriction of $b$ to the normalizer acts as the identity on the inflated module. [Two equivalent tests](lean/Block/Statement.lean) give this assignment by coefficient restriction and by the Brauer map. [The theorem](lean/Block/Theorem.lean) also covers sums of blocks. The bijection is existential.
+
+### Ordinary characters
+
+For a fixed reduction of algebraic integers to $k$, one can replace $S$ by a complex irreducible character $\chi$ whose degree has the full $p$-part of $|N_G(Q)/Q|$. The [ordinary theorem](lean/Block/OrdinaryTheorem.lean) holds for any such reduction and includes existence of a single reduction that works for every finite group. [Brauer induction](lean/Block/BrauerInduction.lean) tests the reduced central character of the inflated representation on the entire center. Each weight belongs to [exactly one block](lean/Block/Partition.lean).
 
 ## The global count
 

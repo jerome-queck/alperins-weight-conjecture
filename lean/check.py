@@ -11,6 +11,18 @@ import tempfile
 
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 THEOREMS = {
+    "AWC.Block.Character.assigned_iff_induces",
+    "AWC.Block.simple_unique_block",
+    "AWC.Block.weight_unique_block",
+    "AWC.Block.Character.ordinary_unique_block",
+    "AWC.blockwise_alperin_weight_induction",
+    "AWC.Block.Character.reduction_exists",
+    "AWC.Block.Character.matches_exists",
+    "AWC.Block.Character.Matches.defect",
+    "AWC.Block.Character.matches_iff",
+    "AWC.Block.Character.assigned_conjugate",
+    "AWC.blockwise_alperin_weight_characters",
+    "AWC.blockwise_alperin_weight_complex",
     "AWC.Block.weightSelected_iff_restriction",
     "AWC.Block.weightSelected_iff_brauer",
     "AWC.Block.Marked.criterion",

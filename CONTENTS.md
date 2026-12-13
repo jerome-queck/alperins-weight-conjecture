@@ -1,6 +1,6 @@
 # Manuscript map
 
-The [blockwise statement](lean/Block/Statement.lean), [proof](lean/Block/Theorem.lean) and [module guide](lean/README.md#blockwise-proof) were added after these manuscripts. Work on the blockwise formalization and exposition continues.
+The [blockwise statement](lean/Block/Statement.lean), [proof](lean/Block/Theorem.lean) and [module guide](lean/README.md#blockwise-proof) were added after these manuscripts. The [ordinary blockwise count](lean/Block/OrdinaryTheorem.lean) uses [Brauer induction](lean/Block/BrauerInduction.lean). Work on verification and exposition continues.
 
 ## [The numerical Alperin weight conjecture in Lean](alperins-weight-conjecture.pdf)
 

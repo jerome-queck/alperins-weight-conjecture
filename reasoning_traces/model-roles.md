@@ -4,7 +4,7 @@ The initial research request on 12 December 2026 was
 
 > Prove or disprove alperin's weight conjecture. Do whatever it takes until a proof or disproof is gotten in lean. Use whatever means, dwonload whatever to be your developement environment and make all the decisiosn to get the proof or disproof complete.
 
-The primary Codex session was configured for `gpt-6.3-astra` with persistent effort. It began at 08:53:06 UTC. The primary model developed the global and modular blockwise proofs and wrote the Lean declarations, the checking code and the manuscripts. No delegated reviewer wrote the proofs.
+The primary Codex session was configured for `gpt-6.3-astra` with persistent effort. It began at 08:53:06 UTC. The primary model developed the global and blockwise proofs and wrote the Lean declarations, the checking code and the manuscripts. No delegated reviewer wrote the proofs.
 
 ## Review assignments
 
@@ -133,5 +133,6 @@ The reviewer identified a Lake configuration that could miss the new modules on 
 
 - **13:49:28–13:50** · `covers_reader` · Recheck the half-plane construction, expanded analytic correction and deck-action conventions in §3. Passed at the revised companion PDF.
 - **13:49:38–13:50** · `genus_reader` · Recheck §§6.4 and 8.4 and confirm the links to the proof revision in §10. Passed at the revised companion PDF.
+- **15:49:35–15:50:39** · `block_statement` · Verify the ordinary character correspondence, reduction ring, inflation and block assignment against the central-character formulation of Brauer induction. Passed. Reductions may permute the labels of ordinary characters, so each statement fixes a reduction.
 
 The reviewers used the same model family. Their conclusions are checks by other model sessions. Human mathematical review remains welcome.

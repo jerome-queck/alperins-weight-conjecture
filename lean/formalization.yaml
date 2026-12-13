@@ -18,11 +18,15 @@ sources:
     type: article
 
 status:
-  scope: "Global numerical count and a modular blockwise proof for every finite group and prime. Blockwise review and comparison with ordinary characters are ongoing."
+  scope: "The global and blockwise counts, in modular and ordinary-character form, for every finite group and prime. Verification and exposition of the blockwise results are ongoing."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
+    - declaration: AWC.blockwise_alperin_weight_complex
+      file: Block/OrdinaryTheorem.lean
+    - declaration: AWC.blockwise_alperin_weight_induction
+      file: Block/InductionTheorem.lean
     - declaration: AWC.blockwise_alperin_weight
       file: Block/Theorem.lean
     - declaration: AWC.central_idempotent_weight_card

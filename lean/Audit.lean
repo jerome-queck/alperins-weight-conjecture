@@ -51,3 +51,28 @@ example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClos
 #print axioms AWC.central_idempotent_weight_card
 #print axioms AWC.blockwise_alperin_weight
 #print axioms AWC.blockwise_alperin_weight_bijection
+
+example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed k]
+    [Group G] [Finite G] (σ : Block.Character.Integers ℂ →+* k)
+    (E : k[G]) (h : Block.IsBlock E) :
+    Nat.card {X : SimpleClass k G // Block.Selected E X} =
+      Nat.card {W : Ordinary.Classes p ℂ G // Block.Character.assigned σ h.central W} :=
+  blockwise_alperin_weight_characters p k ℂ G σ E h
+
+#check AWC.blockwise_alperin_weight_characters
+#check AWC.blockwise_alperin_weight_complex
+#print axioms AWC.Block.Character.reduction_exists
+#print axioms AWC.Block.Character.matches_exists
+#print axioms AWC.Block.Character.Matches.defect
+#print axioms AWC.Block.Character.matches_iff
+#print axioms AWC.Block.Character.assigned_conjugate
+#print axioms AWC.blockwise_alperin_weight_characters
+#print axioms AWC.blockwise_alperin_weight_complex
+
+#check AWC.Block.Character.ordinary_unique_block
+#check AWC.blockwise_alperin_weight_induction
+#print axioms AWC.Block.Character.assigned_iff_induces
+#print axioms AWC.Block.simple_unique_block
+#print axioms AWC.Block.weight_unique_block
+#print axioms AWC.Block.Character.ordinary_unique_block
+#print axioms AWC.blockwise_alperin_weight_induction

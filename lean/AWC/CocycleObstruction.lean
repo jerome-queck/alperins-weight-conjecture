@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Polynomial.Basis
 @[expose] public section
 noncomputable section
 namespace AWC.Surface
-open Function Set TopologicalSpace Metric TauCeti RiemannSurface ChartBergman
+open Function Set TopologicalSpace Metric TauCeti ChartBergman
 open scoped ENNReal Manifold Topology
 variable {X ι : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) 1 X]
   [T2Space X] [CompactSpace X]
@@ -76,7 +76,7 @@ theorem polynomial_splits (F : Polynomial ℂ →ₗ[ℂ] s.Z) :
   change BergmanSpace.representative (((m t - k t : s.Z).val) i j) _ = _
   simp only [m,k,Submodule.coe_sub,Pi.sub_apply,ContinuousLinearMap.comp_apply,
     coe_restrictCocycles₁,restrictCochains₁_apply,
-    BergmanSpace.representative_sub _ _ hx',BergmanSpace.representative_restrict _ _ hx',
+    BergmanSpace.representative_sub _ _ hx',Bergman.representative_restrict _ _ hx',
     Function.comp_apply]
   rw [coe_middleProjection g s.src s.leW s.leV t,coe_outerProjection g s.src s.leW s.leV t,ht]
   simp [g]

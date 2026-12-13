@@ -7,7 +7,7 @@ public import AWC.CocycleObstruction
 @[expose] public section
 noncomputable section
 namespace AWC.Surface
-open Function Set TopologicalSpace Metric TauCeti RiemannSurface ChartBergman
+open Function Set TopologicalSpace Metric TauCeti ChartBergman
 open scoped ENNReal Manifold Topology
 variable {X ι : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) 1 X]
   [T2Space X] [CompactSpace X]

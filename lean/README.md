@@ -69,3 +69,7 @@ Choose a fresh output path for each run. This replay checks the dependency closu
 ## Dependencies
 
 The proof uses [Mathlib](https://github.com/leanprover-community/mathlib4) and [TauCeti](https://github.com/TauCetiProject/TauCeti). Five files with names beginning with `Tau` backport analytic results from [TauCeti revision 162adb1d](https://github.com/TauCetiProject/TauCeti/tree/162adb1dfdebaed6337a61c45134f1dd1ea2e0c2). Each identifies the source and changes. The [Apache 2.0 license](licenses/TauCeti-LICENSE) covers those excerpts.
+
+[TauRestriction](AWC/TauRestriction.lean) and [TauCochains](AWC/TauCochains.lean) adapt the pinned [TauCeti revision d91980bd](https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0) under the same license. For open sets $V \subseteq U$, the restriction of volume to $V$ is dominated by its restriction to $U$. This yields a contraction on square-integrable classes and preserves the holomorphic representative on $V$. The proof uses this construction on each pair of charts.
+
+These operations live in `AWC.Bergman` and `AWC.ChartBergman`. To use the original TauCeti operations alongside them, import `TauCeti.Analysis.Complex.RiemannSurface.Cohomology.BergmanCochains` directly.

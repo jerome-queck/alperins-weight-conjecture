@@ -9,16 +9,17 @@ https://github.com/TauCetiProject/TauCeti/blob/162adb1dfdebaed6337a61c45134f1dd1
 -/
 module
 
-public import TauCeti.Analysis.Complex.RiemannSurface.Cohomology.BergmanCochains
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import AWC.TauCochains
+public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Tactic.LinearCombination
 
 public noncomputable section
 
+open TauCeti
 open Set TopologicalSpace
 open scoped Manifold
-namespace TauCeti.RiemannSurface
+namespace AWC
 namespace ChartBergman
 
 variable {X : Type*} [TopologicalSpace X] {ι : Type*} {e : ι → OpenPartialHomeomorph X ℂ}
@@ -85,10 +86,10 @@ theorem exists_representative_eq {e : OpenPartialHomeomorph M ℂ} {V : Opens M}
     isFiniteMeasure_restrict.2 ((measure_mono subset_closure).trans_lt hKC.measure_lt_top).ne
   let B := BoundedHolomorphicFunctions.of (e.imageOpens V) (f ∘ e.symm) hfe C
     fun z hz ↦ hC _ (subset_closure (e.mem_imageOpens.mp hz).2)
-  refine ⟨BergmanSpace.ofBounded B, fun x hx ↦ ?_⟩
+  refine ⟨Bergman.ofBounded B, fun x hx ↦ ?_⟩
   have hxe := hKe (subset_closure hx)
   have hex := e.map_mem_imageOpens hxe hx
-  rw [BergmanSpace.representative_ofBounded _ hex,
+  rw [Bergman.representative_ofBounded _ hex,
     BoundedHolomorphicFunctions.extend_apply _ ⟨e x, hex⟩,
     BoundedHolomorphicFunctions.of_apply, Function.comp_apply, e.left_inv hxe]
 
@@ -136,4 +137,4 @@ theorem exists_cocycle_representative_eq
 
 end ChartBergman
 
-end TauCeti.RiemannSurface
+end AWC

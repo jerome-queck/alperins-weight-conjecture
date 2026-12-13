@@ -10,16 +10,18 @@ https://github.com/TauCetiProject/TauCeti/blob/162adb1dfdebaed6337a61c45134f1dd1
 module
 
 public import AWC.TauBergman
+public import Mathlib.Topology.Sets.OpenCover
 import AWC.TauDolbeault
 import Mathlib.Tactic.LinearCombination
 
 public noncomputable section
 
+open TauCeti
 open Metric Set TopologicalSpace MeasureTheory
 open scoped Manifold ContDiff ENNReal Topology
 
 universe u
-namespace TauCeti.RiemannSurface.ChartBergman
+namespace AWC.ChartBergman
 
 variable {X : Type u} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) 1 X]
   [T2Space X] {ι : Type*} [Finite ι]
@@ -117,4 +119,4 @@ theorem middleProjection_surjective
     linear_combination -hh
   exact ⟨⟨(Z, ξ.val, -H), ht⟩, Subtype.ext (coe_middleProjection g hW h' h'' _)⟩
 
-end TauCeti.RiemannSurface.ChartBergman
+end AWC.ChartBergman

@@ -1,5 +1,7 @@
 # The numerical Alperin weight conjecture
 
+**Status.** The numerical theorem is proved in Lean. Work continues on a proof and Lean formalization of the stronger blockwise conjecture, which asks for a separate equality in each block. That part of this project remains open.
+
 [Theorem in Lean](lean/AWC/PairTheorem.lean) · [Definitions](lean/AWC/Definitions.lean) · [Verification](lean/README.md) · [History](history.md)
 
 For a finite group $G$, a prime $p$ and an algebraically closed field $k$ of characteristic $p$, a **weight** is a pair $(Q,S)$ where $Q$ is a $p$-subgroup of $G$ and $S$ is a projective simple $k[N_G(Q)/Q]$-module up to isomorphism.

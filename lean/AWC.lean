@@ -1,3 +1,3 @@
 module
 
-public import AWC.OrdinaryTheorem
+public import AWC.Results

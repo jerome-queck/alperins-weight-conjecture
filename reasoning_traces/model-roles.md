@@ -4,11 +4,11 @@ The initial research request on 12 December 2026 was
 
 > Prove or disprove alperin's weight conjecture. Do whatever it takes until a proof or disproof is gotten in lean. Use whatever means, dwonload whatever to be your developement environment and make all the decisiosn to get the proof or disproof complete.
 
-The primary Codex session was configured for `gpt-6.3-astra` with persistent effort. It began at 08:53:06 UTC. The primary model developed the numerical proof and wrote the Lean declarations, the checking code and the manuscripts. No delegated reviewer wrote the numerical proof.
+The primary Codex session was configured for `gpt-6.3-astra` with persistent effort. It began at 08:53:06 UTC. The primary model developed the global and modular blockwise proofs and wrote the Lean declarations, the checking code and the manuscripts. No delegated reviewer wrote the proofs.
 
 ## Review assignments
 
-The manuscript snapshot records **one primary session and 14 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
+This snapshot records **one primary session and 16 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
 
 The table uses UTC on 13 December 2026. Times are approximate dispatch and return times. A dash means that the work was still in progress when the record was compiled. The task names identify assignments in this record. The following briefs preserve the substance of the prompts and omit machine paths and operational boilerplate. The research request above is verbatim.
 
@@ -27,7 +27,9 @@ The table uses UTC on 13 December 2026. Times are approximate dispatch and retur
 | `covers_reader` | medium | 13:38:48 | 13:43 | Companion §§1–5 |
 | `genus_reader` | medium | 13:39:00 | 13:43 | Companion §§7–10 |
 | `constants_reader` | medium | 13:39:10 | 13:43 | Companion §6 |
-| `release_verifier` | medium | 13:46:35 | — | Reproducibility |
+| `release_verifier` | medium | 13:46:35 | 14:05:21 | Reproducibility |
+| `block_statement` | medium | 15:32:16 | 15:33:55 | Block assignment |
+| `block_dependency` | medium | 15:32:28 | 15:35:31 | Blockwise proof dependencies |
 
 ## Review prompts and findings
 
@@ -113,7 +115,19 @@ Requested more detail on value groups and lifting a cyclic extension. Both argum
 
 > Run the build, audits and a missing-proof control in a separate checkout. Check the accepted source and failure cases. Report results separately for live and synthetic tests.
 
-Review underway at the time of the manuscript snapshot.
+The build, 13 public declarations and a missing-proof control passed. Full replays were outside this review.
+
+### Block assignment
+
+> Compare the exact Lean statement to the central-character definition of block induction, including primitivity, projectivity, the conjugation quotient, finiteness and the remaining ordinary-character comparison.
+
+The modular statement, finiteness and block assignment passed review. The global ordinary-character count alone does not imply the ordinary blockwise comparison.
+
+### Blockwise proof dependencies
+
+> Inspect the blockwise reduction, the arithmetic divisibility theorem, the proof dependency closure and the export targets. Look for extra hypotheses, unsupported shortcuts or missing dependencies.
+
+The reviewer identified a Lake configuration that could miss the new modules on a fresh checkout. The corrected configuration and the mathematical dependency chain passed source review.
 
 ## Follow-up prompts
 

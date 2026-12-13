@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "The numerical Alperin weight conjecture"
+  name: "Alperin’s weight conjecture in Lean"
   description: "Lean proofs for finite groups, with a companion theorem on generating tuples."
   authors: ["OpenAI models (independent project by jerome-queck)"]
   license: "Apache-2.0"
@@ -18,11 +18,15 @@ sources:
     type: article
 
 status:
-  scope: "Numerical conjecture for every finite group and prime. Blockwise work is ongoing."
+  scope: "Global numerical count and a modular blockwise proof for every finite group and prime. Blockwise review and comparison with ordinary characters are ongoing."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
+    - declaration: AWC.blockwise_alperin_weight
+      file: Block/Theorem.lean
+    - declaration: AWC.central_idempotent_weight_card
+      file: Block/Theorem.lean
     - declaration: AWC.alperin_weight_pairs
       file: AWC/PairTheorem.lean
     - declaration: AWC.alperin_weight_sum

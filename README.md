@@ -1,16 +1,20 @@
-# The numerical Alperin weight conjecture
+# Alperin’s weight conjecture in Lean
 
-**[Read the paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Lean theorem](lean/AWC/PairTheorem.lean) · [Verify the proof](lean/README.md)
+**[Read the numerical paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Blockwise statement](lean/Block/Statement.lean) · [Lean theorem](lean/Block/Theorem.lean) · [Verify the proof](lean/README.md)
 
-The Lean proof covers the **numerical** conjecture for every finite group and every prime. **Work continues on the stronger blockwise conjecture.** We are still working toward a proof and Lean formalization of the equality for each block separately.
+The global count is formalized for all finite groups and primes. **The blockwise proof and formalization are still under review.** The first [modular blockwise proof](lean/Block/Theorem.lean) compiles in Lean. The comparison with ordinary characters within each block and an expanded manuscript are in progress. The original papers below treat the global count.
 
-## The theorem
+## The blockwise statement
 
-Let $G$ be a finite group and $k$ an algebraically closed field of prime characteristic $p$. A weight is a pair $(Q,S)$ consisting of a $p$-subgroup $Q$ and an isomorphism class $S$ of projective simple modules over the group algebra of $N_G(Q)/Q$.
+Let $G$ be a finite group, $p$ a prime and $k$ an algebraically closed field of characteristic $p$. A weight is a pair $(Q,S)$ consisting of a $p$-subgroup $Q$ and an isomorphism class of projective simple modules $S$ for $k[N_G(Q)/Q]$. Let $b$ be a primitive central idempotent of $kG$.
 
-**The number of simple $kG$-modules up to isomorphism equals the number of weights up to simultaneous conjugation by $G$.**
+**The number of simple modules in $b$ up to isomorphism equals the number of weights in $b$ up to simultaneous conjugation by $G$.**
 
-The [definitions](lean/AWC/Definitions.lean) use module projectivity. The [conjugacy relation](lean/AWC/WeightPairs.lean) transports the subgroup and the module together. The [ordinary formulation](lean/AWC/OrdinaryTheorem.lean) counts $p$-regular conjugacy classes and weights defined by complex irreducible characters of defect zero.
+A simple module belongs to $b$ when $b$ acts as the identity. A weight belongs to $b$ when the coefficient restriction of $b$ to the normalizer acts as the identity on the inflated module. [Two equivalent tests](lean/Block/Statement.lean) give this assignment by coefficient restriction and by the Brauer map. [The theorem](lean/Block/Theorem.lean) also covers sums of blocks. The bijection is existential.
+
+## The global count
+
+Taking all blocks gives [the modular count](lean/AWC/PairTheorem.lean). The [definitions](lean/AWC/Definitions.lean) use module projectivity. The [conjugacy relation](lean/AWC/WeightPairs.lean) transports the subgroup and the module together. The [global ordinary formulation](lean/AWC/OrdinaryTheorem.lean) counts $p$-regular conjugacy classes and weights defined by complex irreducible characters of defect zero.
 
 ## Reading the proof
 

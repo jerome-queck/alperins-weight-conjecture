@@ -1,4 +1,4 @@
-import AWC.OrdinaryTheorem
+import AWC.Results
 
 open AWC
 
@@ -33,3 +33,21 @@ example (p : ℕ) [Fact p.Prime] (G : Type) [Group G] [Finite G] :
 #print axioms AWC.alperin_weight_character_bijection
 #print axioms AWC.alperin_weight_ordinary
 #print axioms AWC.alperin_weight_complex
+
+open scoped MonoidAlgebra
+
+example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
+    [Group G] [Finite G] (E : k[G]) (h : Block.IsBlock E) :
+    Nat.card {X : SimpleClass k G // Block.Selected E X} =
+      Nat.card {X : Weight.Classes p k G // Block.weightSelected h.central X} :=
+  blockwise_alperin_weight p k G E h
+
+#check AWC.central_idempotent_weight_card
+#check AWC.blockwise_alperin_weight
+#check AWC.blockwise_alperin_weight_bijection
+#print axioms AWC.Block.weightSelected_iff_restriction
+#print axioms AWC.Block.weightSelected_iff_brauer
+#print axioms AWC.Block.Marked.criterion
+#print axioms AWC.central_idempotent_weight_card
+#print axioms AWC.blockwise_alperin_weight
+#print axioms AWC.blockwise_alperin_weight_bijection

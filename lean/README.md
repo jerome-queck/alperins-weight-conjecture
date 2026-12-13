@@ -10,7 +10,7 @@ lake env lean --trust=0 Audit.lean
 lake env lean --trust=0 Counting.lean
 ```
 
-[Audit.lean](Audit.lean) checks the type of the main theorem against an explicit statement. It prints the axiom dependencies of thirteen declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
+[Audit.lean](Audit.lean) checks explicit global and blockwise statements and prints the axiom dependencies of nineteen declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
 
 To replay the imported environment in a fresh Lean kernel, run the following command. This includes the imported parts of Mathlib and TauCeti.
 
@@ -28,11 +28,28 @@ With Python 3.9 or newer and the pinned Lean toolchain, run
 python3 -B check.py
 ```
 
-[check.py](check.py) builds the library, runs the reader audit, then uses `leanexport` to export the thirteen named results with their dependencies. It checks the list of theorem bodies and axioms and calls the Nanoda checker distributed with Lean. The first run must reject the same export with permission for `propext` removed. The second must accept it with the three axioms above. The two additional declarations from Counting.lean are checked separately in Lean.
+[check.py](check.py) builds the library, runs the reader audit, then uses `leanexport` to export the nineteen named results with their dependencies. It checks the list of theorem bodies and axioms and calls the Nanoda checker distributed with Lean. The first run must reject the same export with permission for `propext` removed. The second must accept it with the three axioms above. The two additional declarations from Counting.lean are checked separately in Lean.
 
 Allow several gigabytes of free space. To keep the export, pass `--keep /path/to/new-directory` with a new directory outside the checkout. The checker reads the exported terms. Checking that their statements express the intended mathematics still requires reading the definitions.
 
-## Where to start
+The retained export also supports replay in Lean’s kernel starting from an empty environment.
+
+```sh
+python3 -B check.py --keep ../../proof-export
+lake env leanchecker --from-export ../../proof-export/proof.jsonl
+```
+
+Choose a fresh output path for each run. This replay checks the dependency closure of the exported statements. The `--fresh` command above also checks unrelated declarations in imported modules.
+
+## Blockwise proof
+
+1. [Statement](Block/Statement.lean) specifies the block, the count and the two tests for membership. [Theorem](Block/Theorem.lean) proves the equality and existence of a bijection.
+2. [Weights](Block/Weights.lean) relates the quotient of pairs to a sum over subgroup representatives. [Induction](Block/Induction.lean) reduces the theorem to weighted divisibility.
+3. [Uniform](Block/Uniform.lean) compares a weighted tuple count to a rank by lifting coefficients to Witt vectors. [Criterion](Block/Criterion.lean) uses subgroup cancellation to extract the integer identity.
+4. [Orientation](Block/Orientation.lean) synchronizes local generators. [Formula](Block/Formula.lean) evaluates the weighted sum over maps of covers.
+5. [Divisor](Block/Divisor.lean) and [Divisibility](Block/Divisibility.lean) establish the required divisibility separately for each image with trivial normal $p$-core.
+
+## Global proof
 
 1. [Definitions](AWC/Definitions.lean) defines simple classes, projectivity and the normalizer quotient.
 2. [Weight pairs](AWC/WeightPairs.lean) defines simultaneous conjugation. [Weight orbits](AWC/WeightOrbits.lean) compares the quotient with a sum over representatives.

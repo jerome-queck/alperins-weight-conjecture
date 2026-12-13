@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the numerical weight theorems and replay the export with Nanoda."""
+"""Export the global and blockwise weight theorems and replay the export with Nanoda."""
 
 import argparse
 import hashlib
@@ -11,6 +11,12 @@ import tempfile
 
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 THEOREMS = {
+    "AWC.Block.weightSelected_iff_restriction",
+    "AWC.Block.weightSelected_iff_brauer",
+    "AWC.Block.Marked.criterion",
+    "AWC.central_idempotent_weight_card",
+    "AWC.blockwise_alperin_weight",
+    "AWC.blockwise_alperin_weight_bijection",
     "AWC.alperin_weight",
     "AWC.alperin_weight_card",
     "AWC.alperin_weight_bijection",
@@ -60,7 +66,7 @@ def replay(directory, checker):
     proof = directory / "proof.jsonl"
     with proof.open("xb") as output:
         subprocess.run(
-            ["lake", "env", "leanexport", "AWC.OrdinaryTheorem", "--", *sorted(THEOREMS)],
+            ["lake", "env", "leanexport", "AWC.Results", "--", *sorted(THEOREMS)],
             stdout=output, check=True,
         )
     inspect_export(proof)
@@ -102,7 +108,7 @@ def main():
     checker = Path(prefix) / "bin" / "nanoda_bin"
     if not checker.is_file():
         raise FileNotFoundError(checker)
-    subprocess.run(["lake", "build", "AWC.OrdinaryTheorem"], check=True)
+    subprocess.run(["lake", "build", "AWC.Results"], check=True)
     subprocess.run(["lake", "env", "lean", "--trust=0", "Audit.lean"], check=True)
     if directory:
         directory.mkdir()

@@ -2,7 +2,7 @@
 
 **[Read the main paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Lean statements](lean/Audit.lean) · [Verify the proof](lean/README.md) · [Manuscript map](CONTENTS.md)
 
-**14 December 2026 · Work on the blockwise proof and formalization is ongoing.** The current Lean development proves the numerical global and blockwise equalities for every finite group and prime. Mathematical review of the argument and its formalization continues.
+**The Lean formalization is complete.** For every finite group and prime, Lean proves the global and blockwise forms of Alperin’s weight conjecture. Both results hold for modular weights and ordinary characters.
 
 ## The blockwise result
 
@@ -32,7 +32,7 @@ Taking all blocks gives the [modular count](lean/AWC/PairTheorem.lean). The [con
 
 ## Verification
 
-A fresh build of [the proof library](https://github.com/jerome-queck/alperins-weight-conjecture/tree/52d67ffd208bd9c6b7177397cea69eff52bba4cf/lean) passed Lean 4.36.0 kernel replay. Lean and Nanoda accepted the export of 31 named results and their dependencies. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. Lean checks ten further declarations separately, covering generating tuples, positive block counts, radical subgroups and character sums.
+Lean 4.36.0 replayed [the proof library](https://github.com/jerome-queck/alperins-weight-conjecture/tree/52d67ffd208bd9c6b7177397cea69eff52bba4cf/lean) in a fresh kernel. A clean build of [the full set of Lean files](https://github.com/jerome-queck/alperins-weight-conjecture/tree/bf31c196ad2f95fbc72e11436ffb99b8a9233dd0/lean) passed all 41 axiom checks. Lean and Nanoda accepted the export of 31 named results and their dependencies. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. Lean checked the other ten declarations separately. They cover generating tuples, positive block counts, radical subgroups and character sums.
 
 [Reproduce the checks](lean/README.md) · [Verification record and digest](reasoning_traces/research-record.md#verification-of-the-public-statements)
 

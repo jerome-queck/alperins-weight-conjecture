@@ -2,7 +2,7 @@
 
 ## What the proof establishes
 
-For every finite group and every prime the [pair theorem](../lean/AWC/PairTheorem.lean) counts weights up to simultaneous conjugation. The [ordinary theorem](../lean/AWC/OrdinaryTheorem.lean) gives the version with complex characters. The initial proof counts all blocks together. [The extension](../lean/Block/Theorem.lean) tracks block membership for simple modules and modular weights. [The ordinary comparison](../lean/Block/Correspondence.lean) matches defect-zero characters and projective simples by their reduced central characters.
+The Lean formalization of the global and blockwise counts is complete. For every finite group and every prime, the [pair theorem](../lean/AWC/PairTheorem.lean) counts weights up to simultaneous conjugation. The [ordinary theorem](../lean/AWC/OrdinaryTheorem.lean) gives the version with complex characters. The initial proof counts all blocks together. [The extension](../lean/Block/Theorem.lean) tracks block membership for simple modules and modular weights. The [ordinary comparison](../lean/Block/Correspondence.lean) matches defect-zero characters and projective simples by their reduced central characters. The [ordinary blockwise theorem](../lean/Block/InductionTheorem.lean) counts the resulting weights by Brauer induction.
 
 ## Mathematical choices
 
@@ -48,6 +48,8 @@ Times are UTC. Source times record when a file was written in the original devel
 | 13 Dec 16:38 | Revised the geometric calculation and weighted comparison after review | [Papers and proof modules](../CONTENTS.md) |
 | 13 Dec 17:25 | Isolated the restriction maps from upstream definitions and checked their equality | [Restriction](../lean/AWC/TauRestriction.lean) and [cochains](../lean/AWC/TauCochains.lean) |
 | 13 Dec 17:30 | Rechecked the 31 exported declarations after changing the analytic dependency | [Proof sources](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a/lean) |
+| 13 Dec 18:53 | Clean build and 41 axiom reports. Nanoda accepted the 31 exported theorems and their dependencies. | [bf31c19](https://github.com/jerome-queck/alperins-weight-conjecture/tree/bf31c196ad2f95fbc72e11436ffb99b8a9233dd0) |
+| 13 Dec 18:55 | Lean replayed the same export from an empty environment | [Replay instructions](../lean/README.md) |
 
 ## Checks that affected the exposition
 
@@ -64,6 +66,8 @@ The proof of the [weighted criterion](../lean/Block/Divisibility.lean) uses one 
 Replaying a proof of restriction on spaces of square-integrable holomorphic functions proved expensive. If $V$ is contained in $U$, the restriction of volume to $V$ is dominated by that to $U$. This gives the [restriction map](../lean/AWC/TauRestriction.lean) directly. A first adaptation reused some names from TauCeti. Testing both import orders exposed the collision. The revised maps have their own namespaces.
 
 ## Verification of the public statements
+
+A clean build of [bf31c19](https://github.com/jerome-queck/alperins-weight-conjecture/tree/bf31c196ad2f95fbc72e11436ffb99b8a9233dd0) checked all 41 declarations with Lean 4.36.0. The export of 31 theorems and their dependencies matched the earlier export from `52d67ff` byte for byte. Nanoda accepted it with the three standard axioms. Lean then replayed the same proof terms from an empty environment. The remaining ten declarations were checked separately by Lean.
 
 An anonymous checkout of [52d67ff](https://github.com/jerome-queck/alperins-weight-conjecture/tree/52d67ffd208bd9c6b7177397cea69eff52bba4cf) was built with an empty home directory and package cache, using the installed Lean 4.36.0 toolchain. The build resolved ten pinned dependencies and completed 11,913 jobs. The export was 1,199,305,706 bytes and reproduced the digest below. Lean replayed the export from an empty environment in 135 seconds and replayed the library from scratch in 629 seconds. These are timings from one run.
 

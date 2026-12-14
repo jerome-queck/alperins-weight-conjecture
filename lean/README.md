@@ -1,5 +1,7 @@
 # Checking the proof
 
+The Lean formalization is complete. [Audit.lean](Audit.lean) states the global and blockwise equalities for modular weights and ordinary characters. The commands below reproduce the checks.
+
 Install [Elan](https://github.com/leanprover/elan). In this directory, run the commands below. Lake reads the Lean version from [lean-toolchain](lean-toolchain) and the dependency revisions from [lake-manifest.json](lake-manifest.json).
 
 ```sh

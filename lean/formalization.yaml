@@ -22,7 +22,7 @@ sources:
     type: article
 
 status:
-  scope: "The global and blockwise counts, in modular and ordinary-character form, for every finite group and prime. Verification and exposition of the blockwise results are ongoing."
+  scope: "Complete Lean formalization of the global and blockwise counts for every finite group and prime, in both the modular and ordinary character formulations."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]

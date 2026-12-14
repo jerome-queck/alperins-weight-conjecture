@@ -8,11 +8,11 @@ The primary Codex session was configured for `gpt-6.3-astra` with persistent eff
 
 ## Review assignments
 
-The [subsequent checks](#subsequent-checks) bring the total to one primary session and 36 distinct reviewers through 18:32 UTC.
+The [subsequent checks](#subsequent-checks) bring the total to one primary session and 37 distinct reviewers through 19:02 UTC on 13 December 2026.
 
 At the first reporting cutoff, 17:30 UTC on 13 December, the project had used **one primary session and 22 distinct review agents**, with two model identifiers in total. The reviewers were requested as `gpt-6.2-sol`. Rechecks by an existing reviewer count once in the agent total. These are recorded configurations and dispatch requests. They do not independently attest the provider’s execution or identify particular model weights.
 
-The table uses UTC on 13 December 2026. Times are approximate dispatch and return times. A dash means that the work was still in progress when the record was compiled. The task names identify assignments in this record. The following briefs preserve the substance of the prompts and omit machine paths and operational boilerplate. The research request above is verbatim.
+The table uses UTC on 13 December 2026. Times are approximate dispatch and return times. A dash marks a return time that was unavailable at the original cutoff. The task names identify assignments in this record. The following briefs preserve the substance of the prompts and omit machine paths and operational boilerplate. The research request above is verbatim.
 
 | Reviewer | Effort | Start | Return | Assignment |
 | --- | --- | --- | --- | --- |
@@ -190,7 +190,7 @@ The reviewers used the same model family. Their conclusions are checks by other 
 
 ## Subsequent checks
 
-Fourteen further reviewers brought the total to **36 distinct reviewers and one primary session through 18:32 UTC on 13 December 2026**. The same model configurations applied. These are assignment briefs. Times are approximate, in UTC.
+Fifteen more reviewers joined after 17:30 UTC on 13 December 2026. The assignments below include follow-up checks by earlier reviewers. Times are approximate, in UTC.
 
 | Reviewer | Time | Effort | Assignment and finding |
 | --- | --- | --- | --- |
@@ -211,5 +211,8 @@ Fourteen further reviewers brought the total to **36 distinct reviewers and one 
 | `class_edition_reader` | 18:26–18:27 | low | Review the comparison of the published file set and the checked source bytes. |
 | `class_receipt_reader` | 18:27 | low | Trace the checks on saved evidence after the extra declaration tests. |
 | `radical_verifier` | 18:29–18:32 | medium | Independently check the proof digest and logs. Changing a log or the proof failed. Restoration passed. |
+| `character_verifier` | 18:41–18:45 | medium | Check the normalized character sum on every representative, the choice of one simple module, proof removal and the published files. The count passed. The import rule needed clarification about the Lean prelude. |
+| `character_verifier` | 18:46–18:47 | medium | Check the corrected description of the prelude and compare the reader files again. Both checks passed. |
+| `character_verifier` | 19:00–19:02 | medium | Check the proof digest, exported declarations and verification logs. Altering a log or the proof caused rejection. Restoring the original files recovered the pass. |
 
 The two groups of six low-effort assignments above were source reviews. The primary session ran the corresponding tests. Repeated assignments to the same reviewer count once.

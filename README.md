@@ -2,7 +2,7 @@
 
 **[Read the main paper](alperins-weight-conjecture.pdf)** · [TeX](alperins-weight-conjecture.tex) · [Lean statements](lean/Audit.lean) · [Verify the proof](lean/README.md) · [Manuscript map](CONTENTS.md)
 
-**The Lean formalization is complete.** For every finite group and prime, Lean proves the global and blockwise forms of Alperin’s weight conjecture. Both results hold for modular weights and ordinary characters.
+**The Lean formalization is complete.** For every finite group and prime, Lean proves the global and blockwise forms of [Alperin’s weight conjecture](https://jerome-queck.github.io/alperins-weight-conjecture/). Both results hold for modular weights and ordinary characters.
 
 ## The blockwise result
 

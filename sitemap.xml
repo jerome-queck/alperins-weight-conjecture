@@ -1,9 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jerome-queck.github.io/alperins-weight-conjecture/</loc></url>
-  <url><loc>https://jerome-queck.github.io/alperins-weight-conjecture/alperins-weight-conjecture.pdf</loc></url>
-  <url><loc>https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/</loc></url>
-  <url><loc>https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/generating-tuples.pdf</loc></url>
-  <url><loc>https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/</loc></url>
-  <url><loc>https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/weighted-covers.pdf</loc></url>
+  <url>
+    <loc>https://jerome-queck.github.io/alperins-weight-conjecture/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://jerome-queck.github.io/alperins-weight-conjecture/alperins-weight-conjecture.pdf</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/generating-tuples.pdf</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/weighted-covers.pdf</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
 </urlset>

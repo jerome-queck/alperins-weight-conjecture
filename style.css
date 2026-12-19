@@ -114,11 +114,21 @@ h2 {
 }
 
 .papers li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
   border-top: 1px solid var(--line);
   padding-block: .8rem;
 }
 
 .papers a { font-size: 1.1rem; }
+
+.papers .paper-pdf {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  padding: .7rem .35rem;
+  font: 650 .875rem/1.45 var(--sans);
+}
 
 .papers p, .credit p {
   margin: .2rem 0 0;

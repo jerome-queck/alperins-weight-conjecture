@@ -72,7 +72,7 @@
         <p class="byline">OpenAI models <span aria-hidden="true">·</span> Independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time></p>
         <p>For every finite group and prime, this Lean 4 formalization proves the global and blockwise counts in Alperin’s weight conjecture.</p>
         <div class="actions">
-          <a class="primary" href="alperins-weight-conjecture.pdf">Read PDF</a>
+          <a class="primary" href="alperins-weight-conjecture.pdf" type="application/pdf" aria-label="Read PDF of The blockwise Alperin weight conjecture in Lean">Read PDF</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Audit.lean#L82-L92">Ordinary Lean statement</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Audit.lean#L39-L43">Modular Lean statement</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/README.md">Build and verify</a>
@@ -80,17 +80,25 @@
       </header>
       <section class="section" aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
-        <p>Let <i>G</i> be a finite group and <i>k</i> an algebraically closed field of prime characteristic <i>p</i>. In each block of <i>kG</i>, the number of simple modules up to isomorphism equals the number of conjugacy classes of weights belonging to that block. We formalize this equality in Lean 4 for both modular weights and ordinary characters of defect zero. Summing over blocks gives the global count. The proof uses the divisibility of weighted counts of generating tuples on a punctured torus.</p>
+        <p>We formalize in Lean the numerical blockwise Alperin weight conjecture. For each <i>p</i>-block of a finite group, we prove that the number of simple modules is the number of conjugacy classes of weights belonging to the block. We treat both projective simple modules of normalizer quotients and ordinary characters of defect zero. The proof uses the divisibility of weighted counts of generating tuples on a punctured torus.</p>
       </section>
       <section class="section" aria-labelledby="assignment">
         <h2 id="assignment">Block assignment</h2>
-        <p>For ordinary weights, the <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/CharacterSums.lean#L92-L118">class-sum test</a> is equivalent to the <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Block/BrauerInduction.lean#L25-L31">central-character criterion for block induction</a>.</p>
+        <p>Over an algebraically closed field of characteristic <i>p</i>, summing the counts over all blocks gives the global equality. For ordinary weights, the <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/CharacterSums.lean#L92-L118">class-sum test</a> is equivalent to the <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Block/BrauerInduction.lean#L25-L31">central-character criterion for block induction</a>.</p>
       </section>
       <section class="section" aria-labelledby="related">
         <h2 id="related">Companion papers</h2>
         <ul class="papers">
-          <li><a href="./generating-tuples/">Generating tuples and marked elliptic curves in Lean</a><p>The counting argument and its Lean formalization.</p></li>
-          <li><a href="./weighted-covers/">Weighted counts on marked elliptic covers</a><p>Compatible inertia generators and simultaneous subgroup divisibility.</p></li>
+          <li>
+            <a href="./generating-tuples/">Generating tuples and marked elliptic curves in Lean</a>
+            <a class="paper-pdf" href="./generating-tuples/generating-tuples.pdf" type="application/pdf" aria-label="PDF of Generating tuples and marked elliptic curves in Lean">PDF</a>
+            <p>The counting argument and its Lean formalization.</p>
+          </li>
+          <li>
+            <a href="./weighted-covers/">Weighted counts on marked elliptic covers</a>
+            <a class="paper-pdf" href="./weighted-covers/weighted-covers.pdf" type="application/pdf" aria-label="PDF of Weighted counts on marked elliptic covers">PDF</a>
+            <p>Compatible inertia generators and simultaneous subgroup divisibility.</p>
+          </li>
         </ul>
       </section>
     </article>

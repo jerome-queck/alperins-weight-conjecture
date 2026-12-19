@@ -58,7 +58,7 @@
         <h1>Weighted counts on marked elliptic covers</h1>
         <p class="byline">OpenAI models <span aria-hidden="true">·</span> Independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time></p>
         <div class="actions">
-          <a class="primary" href="weighted-covers.pdf">Read PDF</a>
+          <a class="primary" href="weighted-covers.pdf" type="application/pdf" aria-label="Read PDF of Weighted counts on marked elliptic covers">Read PDF</a>
           <a href="../">Main proof of Alperin’s weight conjecture</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Block/Divisibility.lean">Lean statement</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/README.md">Build and verify</a>
@@ -66,13 +66,21 @@
       </header>
       <section class="section" aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
-        <p>Fix a prime <i>p</i> and a class function on a finite group with values in an integral domain of characteristic zero. Suppose it vanishes on elements of order prime to <i>p</i>. We use this function to weight the local monodromies of a punctured torus. For any positive integer <i>b</i>, there are arbitrarily large integers <i>s</i> such that the weighted counts with <i>p</i><sup><i>s</i></sup> punctures are divisible by <i>p</i><sup><i>b</i></sup> simultaneously for all subgroups with trivial <i>p</i>-core. The proof uses compatible inertia generators to distinguish conjugacy classes.</p>
+        <p>Let <i>G</i> be a finite group and let <i>α</i> be a class function supported on the <i>p</i>-singular elements of <i>G</i>. We count generating tuples for a punctured torus, weighting each puncture by <i>α</i> of its local monodromy. Given <i>b</i> ≥ 1, for arbitrarily large <i>s</i> the sums with <i>p</i><sup><i>s</i></sup> punctures are divisible by <i>p</i><sup><i>b</i></sup> simultaneously for every subgroup with trivial <i>p</i>-core. The main point is to choose inertia elements whose images detect conjugacy classes and are compatible with a semilinear symmetry of the curve. We obtain such a choice from two-point characters on the sphere.</p>
       </section>
       <section class="section" aria-labelledby="related">
         <h2 id="related">Related papers</h2>
         <ul class="papers">
-          <li><a href="../">The blockwise Alperin weight conjecture in Lean</a><p>Blockwise and global counts in both character formulations.</p></li>
-          <li><a href="../generating-tuples/">Generating tuples and marked elliptic curves in Lean</a><p>The counting argument and its Lean formalization.</p></li>
+          <li>
+            <a href="../">The blockwise Alperin weight conjecture in Lean</a>
+            <a class="paper-pdf" href="../alperins-weight-conjecture.pdf" type="application/pdf" aria-label="PDF of The blockwise Alperin weight conjecture in Lean">PDF</a>
+            <p>Blockwise and global counts in both character formulations.</p>
+          </li>
+          <li>
+            <a href="../generating-tuples/">Generating tuples and marked elliptic curves in Lean</a>
+            <a class="paper-pdf" href="../generating-tuples/generating-tuples.pdf" type="application/pdf" aria-label="PDF of Generating tuples and marked elliptic curves in Lean">PDF</a>
+            <p>The counting argument and its Lean formalization.</p>
+          </li>
         </ul>
       </section>
     </article>

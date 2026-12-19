@@ -58,7 +58,7 @@
         <h1>Generating tuples and marked elliptic curves in Lean</h1>
         <p class="byline">OpenAI models <span aria-hidden="true">·</span> Independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time></p>
         <div class="actions">
-          <a class="primary" href="generating-tuples.pdf">Read PDF</a>
+          <a class="primary" href="generating-tuples.pdf" type="application/pdf" aria-label="Read PDF of Generating tuples and marked elliptic curves in Lean">Read PDF</a>
           <a href="../">Main proof of Alperin’s weight conjecture</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Counting.lean">Lean statement</a>
           <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/README.md">Build and verify</a>
@@ -66,13 +66,25 @@
       </header>
       <section class="section" aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
-        <p>Fix a prime <i>p</i> and a finite group with trivial <i>p</i>-core. We count generating tuples for a punctured torus with nonidentity local monodromies of <i>p</i>-power order. For any positive integer <i>b</i>, there are arbitrarily large integers <i>e</i> for which the count with <i>p</i><sup><i>e</i></sup> punctures is divisible by <i>p</i><sup><i>b</i></sup>. The Lean proof uses a double cover of the sphere and a translation on a marked elliptic curve. A comparison of spaces of sections in two characteristics rules out small orbits.</p>
+        <p>A numerical form of Alperin’s weight conjecture reduces to divisibility of a count of generating tuples for a punctured torus. We describe the formal proof of this divisibility. We compute the count using the two-sheeted map to a sphere, construct a finite arithmetic Galois group that realizes it and use a translation on an elliptic curve to constrain the stabilizers. A comparison of section spaces in two characteristics gives the obstruction to small orbits. We give the calculation of the inseparable error term, including the effect of enlarging the field of constants. Each stage is linked to its Lean proof.</p>
+      </section>
+      <section class="section" aria-labelledby="count">
+        <h2 id="count">The divisibility statement</h2>
+        <p>Fix a prime <i>p</i> and a finite group with trivial <i>p</i>-core. We count generating tuples for a punctured torus with nonidentity local monodromies of <i>p</i>-power order. For any positive integer <i>b</i>, there are arbitrarily large integers <i>e</i> for which the count with <i>p</i><sup><i>e</i></sup> punctures is divisible by <i>p</i><sup><i>b</i></sup>.</p>
       </section>
       <section class="section" aria-labelledby="related">
         <h2 id="related">Related papers</h2>
         <ul class="papers">
-          <li><a href="../">The blockwise Alperin weight conjecture in Lean</a><p>Blockwise and global counts in both character formulations.</p></li>
-          <li><a href="../weighted-covers/">Weighted counts on marked elliptic covers</a><p>Compatible inertia generators and simultaneous subgroup divisibility.</p></li>
+          <li>
+            <a href="../">The blockwise Alperin weight conjecture in Lean</a>
+            <a class="paper-pdf" href="../alperins-weight-conjecture.pdf" type="application/pdf" aria-label="PDF of The blockwise Alperin weight conjecture in Lean">PDF</a>
+            <p>Blockwise and global counts in both character formulations.</p>
+          </li>
+          <li>
+            <a href="../weighted-covers/">Weighted counts on marked elliptic covers</a>
+            <a class="paper-pdf" href="../weighted-covers/weighted-covers.pdf" type="application/pdf" aria-label="PDF of Weighted counts on marked elliptic covers">PDF</a>
+            <p>Compatible inertia generators and simultaneous subgroup divisibility.</p>
+          </li>
         </ul>
       </section>
     </article>

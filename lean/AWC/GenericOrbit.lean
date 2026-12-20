@@ -2,9 +2,6 @@
 module
 
 public import AWC.SeedPoint
-public import AWC.IndexDivisor
-public import AWC.ConstantValuation
-public import AWC.CurveMotion
 
 /-! # Translation forces a degree multiple over any finite field of definition -/
 

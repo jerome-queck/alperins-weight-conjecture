@@ -108,6 +108,12 @@ status:
     - declaration: AWC.generating_tuple_divisibility_at
       file: lean/Counting.lean
       literature_dependencies: []
+    - declaration: AWC.Ell.rigid_family_at
+      file: lean/AWC/RigidFamily.lean
+      literature_dependencies: []
+    - declaration: AWC.Curve.label_bound
+      file: lean/AWC/MarkedMap.lean
+      literature_dependencies: []
     - declaration: AWC.weighted_generating_tuple_divisibility
       file: lean/Block/Divisibility.lean
       literature_dependencies: []
@@ -146,7 +152,9 @@ fidelity:
   divergences: >-
     A direct character-sum reduction and a bounded holomorphic cocycle
     argument are used. The comparison with class sums uses one reduction
-    for all groups at a fixed prime. The multiset theorem keeps punctures
+    for all groups at a fixed prime. The proof gives an explicit threshold
+    by separating the inseparable degree from the total degree of the cover.
+    The multiset theorem keeps punctures
     ordered and factors out only simultaneous conjugation. There is no
     equivariance or inductive blockwise assertion.
 review:
@@ -169,6 +177,10 @@ alignment:
     declaration: AWC.blockwise_alperin_weight_brauer
   - statement: "Generating tuples, Theorem 1.1"
     declaration: AWC.generating_tuple_divisibility_at
+  - statement: "Generating tuples, Proposition 1.3, one marked curve for all admissible pairs"
+    declaration: AWC.Ell.rigid_family_at
+  - statement: "Generating tuples, inseparable degree estimate in the proof of Lemma 8.2"
+    declaration: AWC.Curve.label_bound
   - statement: "Weighted covers, Theorem 1.1"
     declaration: AWC.weighted_generating_tuple_divisibility
   - statement: "Weighted covers, Corollary 6.1 with an explicit threshold"

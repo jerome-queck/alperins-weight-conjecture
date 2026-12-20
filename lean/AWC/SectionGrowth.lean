@@ -3,6 +3,7 @@ module
 
 public import AWC.SectionComparison
 public import AWC.OrbitSections
+public import AWC.SeparateValuations
 
 /-!
 # Specialization of sections on a Galois cover

@@ -105,10 +105,10 @@ conjugates. Partition by the subgroup generated to obtain
                        A_H(n)=\sum_{T\le H}a_T(n).
 \end{equation}
 
-Write $|H|_p$ for the $p$-part of $|H|$. For $b\ge0$ and $d\ge1$,
+Write $|H|_p=p^{v_p(|H|)}$ for the $p$-part of $|H|$. For $b\ge0$ and $d\ge1$,
 put $b_*=\max\{b-1,0\}$ and
 \[
- h_p(b,d)=b_*+\lfloor\log_p(2d)\rfloor,\qquad
+ h_p(b,d)=b_*+v_p(d),\qquad
  T_p(b,d)=b_*+1+\lfloor\log_p((4+h_p(b,d))d)\rfloor .
 \]
 \begin{theorem}\label{thm:main}
@@ -531,8 +531,8 @@ automorphism $\theta$ acting by $\beta$ on constants and translating
 the generic point by $-P$. Thus it cycles $D$ on places. The rigidity
 property for this choice is the following.
 
-Let $K'/K$ be finite. Suppose $Y/K'(E)$ is Galois of degree at
-most $m$, its exact constants are $K'$, and its group has trivial
+Let $K'/K$ be finite. Suppose $Y/K'(E)$ is Galois of degree
+$d$ dividing $m$, its exact constants are $K'$, and its group has trivial
 $p$-core. Suppose it is unramified away from $D$ and its ramification
 indices above $D$ are divisible by $p$. If the symmetry given by
 $\sigma\in\Aut(K'/F)$ extending $\beta^j$ and translation by $jP$ on
@@ -540,16 +540,10 @@ points lifts to $Y$, then
 \begin{equation}\label{eq:rigid}
                             p^b\mid j[K':K].
 \end{equation}
-To see that the same data work for all degrees, use degree bound $m$
-when choosing the exponent in \cite[Section 6]{G}. The two strict
-inequalities there, with $h=h_p(b,m)$, are
-\[
-                   p^{b_*+t}>h,\qquad p^t>(4+h)m
-\]
-with $t=s-b_*$. Indeed $p^t>(4+h)m>h$ by the definition of
-$T_p$. Both inequalities hold with
-any smaller positive degree in place of $m$. The marked curve and
-its lift are chosen before the extension $Y$ enters the proof.
+Indeed, if $d\mid m$, then $d\le m$ and $v_p(d)\le v_p(m)$.
+Hence $T_p(b,d)\le T_p(b,m)\le s$. The marked curve of
+\cite[Proposition 1.3]{G} works for all these degrees at once.
+This covers each subgroup $H\le G$ since $|H|$ divides $m$.
 
 Choose $z$ in $F$ and use Proposition~\ref{prop:compare}. For $H\le G$
 put
@@ -662,7 +656,7 @@ Every generating tuple has orbit size six. Consequently
 \]
 Indeed $3^2-1=8$ and each doubling of $n$ introduces the factor
 $3^n+1\equiv2\pmod 8$.
-For instance, $T_2(1,6)=6$ guarantees an even count for $s\ge6$.
+For instance, $h_2(1,6)=1$ and $T_2(1,6)=5$ guarantee an even count for $s\ge5$.
 The formula shows that this sufficient bound need not be sharp.
 
 For $p=3$ we have $\Op(G)=A_3$. Each of the $2^n$ words in the

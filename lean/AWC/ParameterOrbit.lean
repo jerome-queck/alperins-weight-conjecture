@@ -2,6 +2,7 @@
 module
 
 public import AWC.LastReduction
+public import AWC.SphericalCardinal
 public import AWC.RationalDegree
 public import Mathlib.Algebra.MvPolynomial.Cardinal
 

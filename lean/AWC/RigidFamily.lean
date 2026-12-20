@@ -37,13 +37,6 @@ structure Rigid (p b d n : ℕ) (P : A.toAffine.Point) (β : Gal(K/F))
       Branches p Y (marks R P β X n) →
       ∀ (τ : Y ≃+* Y), Extends τ (shift σ (j • P)) → p^b ∣ j*finrank K R
 
-theorem Room.mono {e : ℕ} (h : Room p b d n) (he : e ≤ d) : Room p b e n := by
-  have : labelLoss p b e ≤ labelLoss p b d :=
-    Nat.add_le_add_left (Nat.log_mono_right (Nat.mul_le_mul_left 2 he)) (b-1)
-  obtain ⟨ha,z,hz,hb⟩ := h
-  refine ⟨by omega,z,hz,lt_of_le_of_lt ?_ hb⟩
-  exact Nat.mul_le_mul (by omega) he
-
 variable {κ T Γ : Type} [Field κ] [Field T] [Algebra κ T]
     [DecidableEq κ] [DecidableEq T] [LinearOrderedCommGroupWithZero Γ]
     {W : WeierstrassCurve κ} [W.IsElliptic] {Q : W.toAffine.Point}
@@ -53,19 +46,19 @@ variable {κ T Γ : Type} [Field κ] [Field T] [Algebra κ T]
     [IsAlgClosed κ] [IsAlgClosed L]
 
 set_option maxHeartbeats 1000000 in
-theorem Marking.rigid_up_to (H : Marking W T L Δ p n) (hm : Room p b d n)
+theorem Marking.rigid (H : Marking W T L Δ p n) {e : ℕ} (hn : n = p^e)
     (ha : Good a A W) (s : Special a A W) (o : Prolongation a q) (hv : Complete v)
     (h : Lifts q β.toRingEquiv H.δ.toRingEquiv) (hb : β^n = 1)
     (hp : addOrderOf P = n) (hq : addOrderOf Q = n)
     (he : s.hom P = Q) :
-    ∃ X, ∀ e ≤ d, Rigid p b e n P β X := by
+    ∃ X, ∀ b d, threshold p b d ≤ e → Rigid p b d n P β X := by
   have hg := ha.extend o
   obtain ⟨s'⟩ := hg.special
   obtain ⟨X,hx⟩ := hg.lift hv.spherical H.Q H.moving.ne H.moving.simple s'
   have hi := H.injective hq
   have hh (i : Fin n) : s'.hom (mark P β X i.val) = H.point Q i :=
     s.marks o s' h he hx _
-  refine ⟨X,fun e he' => ⟨Nat.zero_lt_of_lt hm.enough,hp,hb,?_,?_,?_⟩⟩
+  refine ⟨X,fun b d hd' => ⟨by rw [hn]; exact pow_pos (Fact.out : p.Prime).pos _,hp,hb,?_,?_,?_⟩⟩
   · intro i k e
     exact hi ((hh i).symm.trans ((congrArg s'.hom e).trans (hh k)))
   · intro i e
@@ -80,16 +73,7 @@ theorem Marking.rigid_up_to (H : Marking W T L Δ p n) (hm : Room p b d n)
   obtain ⟨ρ,hρ,hl⟩ := motion_over hv op h hσ
   rw [← heq]
   by_contra hj
-  exact H.obstruct (hd.symm ▸ hm.mono he') ha s o s' op hw h hq he hx hρ hl hj hc hy hr ht
-
-theorem Marking.rigid (H : Marking W T L Δ p n) (hm : Room p b d n)
-    (ha : Good a A W) (s : Special a A W) (o : Prolongation a q) (hv : Complete v)
-    (h : Lifts q β.toRingEquiv H.δ.toRingEquiv) (hb : β^n = 1)
-    (hp : addOrderOf P = n) (hq : addOrderOf Q = n)
-    (he : s.hom P = Q) :
-    ∃ X, Rigid p b d n P β X := by
-  obtain ⟨X,hX⟩ := H.rigid_up_to hm ha s o hv h hb hp hq he
-  exact ⟨X,hX d le_rfl⟩
+  exact H.obstruct hn (hd.symm ▸ hd') ha s o s' op hw h hq he hx hρ hl hj hc hy hr ht
 
 end
 
@@ -169,41 +153,41 @@ theorem good_torsion (a : Reduction t κ) (p s : ℕ) [Fact p.Prime] [CharP κ p
 
 theorem over_seed [Countable κ] [Countable Γ] [Countable F] [CharZero F] [IsAlgClosed κ]
     (a : Reduction t κ) (ho : Surjective t) (hp : t p < 1)
-    {l : ℕ} (hm : Room p b d (p^(l+1))) :
+    (l : ℕ) :
     ∃ (K : Type) (_ : Field K) (_ : DecidableEq K) (_ : Algebra F K)
       (A : WeierstrassCurve F) (_ : A.IsElliptic) (P : A.toAffine.Point)
       (β : Gal(K/F)) (X : (A⁄K).toAffine.Point),
-      CharZero K ∧ #K = 𝔠 ∧ ∀ e ≤ d, Rigid p b e (p^(l+1)) P β X := by
+      CharZero K ∧ #K = 𝔠 ∧ ∀ b d, threshold p b d ≤ l+1 → Rigid p b d (p^(l+1)) P β X := by
   obtain ⟨A,W,_,_,S,P,h,hP,hQ⟩ := good_torsion a p l
   obtain ⟨T,L,Δ,_,_,_,_,_,_,_,_,_,_,_,⟨H⟩⟩ := marking p (l+1) W
   obtain ⟨K,_,_,v,q,β,o,hv,hb,hl⟩ :=
-    lift_cyclic a ho hp H.δ (Nat.zero_lt_of_lt hm.enough) H.period
+    lift_cyclic a ho hp H.δ (pow_pos (Fact.out : p.Prime).pos _) H.period
   let _ := Classical.decEq K
-  obtain ⟨X,hX⟩ := H.rigid_up_to hm h S o hv hl hb hP hQ rfl
+  obtain ⟨X,hX⟩ := H.rigid (e:=l+1) rfl h S o hv hl hb hP hQ rfl
   exact ⟨K,inferInstance,inferInstance,inferInstance,A,inferInstance,P,β,X,hv.char,hv.card,hX⟩
 
 abbrev Numbers := AlgebraicClosure ℚ
 
-/-- One curve and one set of marks work for every degree up to d. -/
-theorem rigid_family_at (p b d s : ℕ) [Fact p.Prime] [DecidableEq Numbers]
-    (hs : threshold p b d ≤ s) :
+/-- The same marked curve works for all precisions and degrees meeting the bound. -/
+theorem rigid_family_at (p s : ℕ) [Fact p.Prime] [DecidableEq Numbers]
+    (hs : 0 < s) :
     ∃ (K : Type) (_ : Field K) (_ : DecidableEq K) (_ : Algebra Numbers K)
       (A : WeierstrassCurve Numbers) (_ : A.IsElliptic) (P : A.toAffine.Point)
       (β : Gal(K/Numbers)) (X : (A⁄K).toAffine.Point),
-      CharZero K ∧ #K = 𝔠 ∧ ∀ m ≤ d, Rigid p b m (p^s) P β X := by
-  obtain ⟨l,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (lt_of_lt_of_le (Nat.zero_lt_succ _) hs))
-  have hm := room hs
+      CharZero K ∧ #K = 𝔠 ∧ ∀ b d, threshold p b d ≤ s → Rigid p b d (p^s) P β X := by
+  obtain ⟨l,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
   obtain ⟨Γ,_,_,v,ho,_,hp,_,_,_⟩ := padic_seed p
   let _ := countable_algebraic ℚ Numbers
   let _ := Classical.decEq (Reduction.Residue v)
-  exact over_seed (Reduction.canonical v) ho hp hm
+  exact over_seed (Reduction.canonical v) ho hp l
 
 theorem rigid_family (p b d s : ℕ) [Fact p.Prime] [DecidableEq Numbers] :
     ∃ (e : ℕ) (_ : s ≤ e) (K : Type) (_ : Field K) (_ : DecidableEq K) (_ : Algebra Numbers K)
       (A : WeierstrassCurve Numbers) (_ : A.IsElliptic) (P : A.toAffine.Point)
       (β : Gal(K/Numbers)) (X : (A⁄K).toAffine.Point),
       CharZero K ∧ #K = 𝔠 ∧ Rigid p b d (p^e) P β X := by
-  obtain ⟨K,_,_,_,A,_,P,β,X,hk,hc,h⟩ := rigid_family_at p b d (max s _) (le_max_right _ _)
-  exact ⟨_,le_max_left _ _,K,_,_,_,A,_,P,β,X,hk,hc,h d le_rfl⟩
+  obtain ⟨K,_,_,_,A,_,P,β,X,hk,hc,h⟩ :=
+    rigid_family_at p (max s (threshold p b d)) (lt_of_lt_of_le (Nat.zero_lt_succ _) (le_max_right _ _))
+  exact ⟨_,le_max_left _ _,K,_,_,_,A,_,P,β,X,hk,hc,h b d (le_max_right _ _)⟩
 
 end AWC.Ell

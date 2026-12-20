@@ -644,9 +644,9 @@ subgroup, so
 \end{equation}
 There is no conjugation quotient in these sums.
 
-For $b\ge0$ and $d\ge1$, put $b_*=\max\{b-1,0\}$ and define
+Write $v_p(d)$ for the exponent of $p$ in $d\ge1$. For $b\ge0$ put $b_*=\max\{b-1,0\}$ and define
 \begin{equation}\label{eq:threshold}
- h_p(b,d)=b_*+\lfloor\log_p(2d)\rfloor,\qquad
+ h_p(b,d)=b_*+v_p(d),\qquad
  T_p(b,d)=b_*+1+\lfloor\log_p((4+h_p(b,d))d)\rfloor .
 \end{equation}
 
@@ -671,7 +671,7 @@ weighted refinement and explains how all subgroups are handled on
 one curve. Here are the steps that make the passage to weights possible.
 
 Choose an elliptic curve with a symmetry cycling $p^s$ marked points,
-with the rigidity property of \cite{G} for every degree at most $|G|$.
+with the rigidity property of \cite{G} for every degree dividing $|G|$.
 Write $K$ for the constant field and $B$ for the function
 field. Choose one finite Galois extension $U/B$ for all $H\le G$.
 Its geometric subgroup $\Gamma\le\Gal(U/B)$ fixes the algebraic

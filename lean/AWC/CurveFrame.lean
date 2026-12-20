@@ -2,6 +2,7 @@
 module
 
 public import AWC.LiftCyclic
+public import AWC.ExcludeSymmetry
 
 /-!
 # A criterion on the base of a Galois cover

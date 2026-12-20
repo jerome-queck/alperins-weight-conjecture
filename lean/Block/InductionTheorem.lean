@@ -2,6 +2,7 @@
 module
 
 public import Block.BrauerFunctions
+public import Block.NormalizerBlock
 public import Block.Theorem
 public import Block.TupleReduction
 

@@ -79,8 +79,9 @@ theorem separable [IsAlgClosed κ] [W.IsElliptic] (P : W.toAffine.Point) (S : Ty
 
 omit [DecidableEq L] in
 theorem bound [IsAlgClosed κ] [W.IsElliptic] (P : W.toAffine.Point) [FiniteDimensional T S]
-    {h d : ℕ} {x : E} (hx : Transcendental S x)
-    (hd : ∀ j : ℕ, p^j ∣ finrank T S * finrank S⟮x⟯ E * d → j ≤ h) :
+    {h d : ℕ} {x : E} [FiniteDimensional S⟮x⟯ E] [Algebra.IsSeparable S⟮x⟯ E]
+    (hx : Transcendental S x)
+    (hd : ∀ j : ℕ, p^j ∣ finrank T S * d → j ≤ h) :
     LabelBound κ x (H.labels P S) p h d :=
   label_bound T hx (H.separable P S x) hd
 

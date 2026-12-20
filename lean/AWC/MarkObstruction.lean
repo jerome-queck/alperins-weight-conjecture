@@ -10,7 +10,7 @@ public import AWC.PlaceCycles
 noncomputable section
 namespace AWC.Ell
 open WeierstrassCurve AWC.Valued AWC.Curve TauCeti
-open Module Function
+open Module Function IntermediateField
 open scoped WeierstrassCurve
 variable {F K R κ T S Γ : Type} [Field F] [Field K] [Field R] [Field κ] [Field T] [Field S]
     [LinearOrderedCommGroupWithZero Γ] [Algebra F K] [Algebra K R] [Algebra F R]
@@ -85,7 +85,7 @@ attribute [local instance 2000] Algebra.toSMul
 
 set_option maxHeartbeats 1600000 in
 theorem Marking.obstruct (H : Marking W T L Δ p n)
-    (hm : Room p b (finrank (FF A R) Y) n)
+    {e : ℕ} (hnn : n = p^e) (hs : threshold p b (finrank (FF A R) Y) ≤ e)
     (ha : Good a A W) (s : Special a A W) (o : Prolongation a q)
     (s' : Special q (A⁄K) (W⁄T)) (op : Prolongation q r) (hw : Complete w)
     (h : Lifts q β.toRingEquiv H.δ.toRingEquiv) (hq : addOrderOf Q = n)
@@ -107,8 +107,9 @@ theorem Marking.obstruct (H : Marking W T L Δ p n)
   have hg := ha.extend ho
   obtain ⟨z⟩ := hg.special
   obtain ⟨u,r',g⟩ := hg.gauss
-  obtain ⟨l,hn,hbig⟩ := hm.periods
-  have hv : 0 < n := Nat.zero_lt_of_lt hm.enough
+  obtain ⟨henough,l,hn,hbig⟩ := room finrank_pos hs
+  rw [← hnn] at henough hn
+  have hv := Nat.zero_lt_of_lt henough
   have hi := H.injective hq
   let f := IsScalarTower.toAlgHom κ T S
   let U := fun i : Fin n => moved R P β X i.val
@@ -118,12 +119,15 @@ theorem Marking.obstruct (H : Marking W T L Δ p n)
     rw [s'.change z op,s.marks o s' h he hx]
     rfl
   have ht' := g.shift ha ho s (P:=j • P) (Q:=j • Q) (by rw [map_nsmul,he]) hl
+  have _ : Algebra.IsSeparable S⟮(W⁄S).toAffine.genericX⟯ (FF W S) :=
+    Affine.isSeparable_adjoin_genericX (W⁄S).toAffine
+  have _ : FiniteDimensional S⟮(W⁄S).toAffine.genericX⟯ (FF W S) :=
+    Module.finite_of_finrank_pos (by rw [x_degree]; decide)
   have hd := H.bound Q (S:=S) (h:=labelLoss p b (finrank (FF A R) Y)) (d:=finrank (FF A R) Y)
-    (W⁄S).toAffine.transcendental_genericX (by
-      rw [x_degree]; intro i hi;exact exponent_bound finrank_pos hj hi)
+    (W⁄S).toAffine.transcendental_genericX (fun _ => exponent_bound finrank_pos hj)
   have hfinite := finite_shift_nsmul (finite_extension hρ hv H.period) hv hq j
   refine g.obstruction hw z (P:=U) (Q:=V) (κ:=κ) hc hy
-    (fun i => (powerDegree_finite T S p i).trans (H.degree _)) hd hm.enough
+    (fun i => (powerDegree_finite T S p i).trans (H.degree _)) hd henough
     ((change_inj f).comp hi) (fun i => (change_ne _).mpr (H.point_moving Q i).ne)
     (fun i => change_x _ _) hz hb' ht (shift_over _ _) ht' hfinite
     (by rw [hn,pow_add]; exact dvd_mul_left _ _) (stable_moved (X:=H.Q) hq hv H.period hρ) ?_ hbig

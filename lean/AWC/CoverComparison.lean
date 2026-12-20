@@ -35,8 +35,8 @@ theorem generating_tuple_divisibility_of_comparison
     (he : threshold p b (Nat.card G) ≤ e) :
     p^((Nat.card G).factorization p + b) ∣ generatingCount p (p^e) G := by
   let _ := Classical.decEq Numbers
-  obtain ⟨K,_,_,_,A,_,P,β,X,_,hk,ha⟩ := rigid_family_at p b (Nat.card G) e he
-  have a := ha _ le_rfl
+  obtain ⟨K,_,_,_,A,_,P,β,X,_,hk,ha⟩ := rigid_family_at p e (lt_of_lt_of_le (Nat.zero_lt_succ _) he)
+  have a := ha b _ he
   have hf := shift_finite (isOfFinOrder_iff_pow_eq_one.mpr ⟨_,a.positive,a.period⟩)
     a.positive a.order
   obtain ⟨U,_,_,_,_,_,_,τ,hτ,heq⟩ := h p (p^e) G K (A⁄K)

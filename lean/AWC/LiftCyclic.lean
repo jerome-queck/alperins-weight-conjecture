@@ -1,8 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.ExcludeSymmetry
-public import AWC.ExtendValuation
+public import AWC.SectionGrowth
 public import AWC.GaloisLift
 
 /-! # Constructing the compatible simultaneous reductions from a single extension -/

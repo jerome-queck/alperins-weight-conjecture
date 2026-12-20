@@ -26,9 +26,11 @@ theorem invariant_vector [Group G] [Fintype G] (τ : G → F ≃+* F) (h : Funct
   classical
   have ht : ∃ a : F, ∑ g, T g (a • x) ≠ 0 := by
     by_contra! he
-    obtain ⟨f,hf⟩ := Module.Projective.exists_dual_ne_zero F (show T 1 x ≠ 0 from fun e => hx ((T 1).injective (e.trans (map_zero _).symm)))
+    have hne : T 1 x ≠ 0 := fun e => hx ((T 1).injective (e.trans (map_zero _).symm))
+    obtain ⟨f,hf⟩ := Module.Projective.exists_dual_ne_zero F hne
     let φ (g : G) : F →* F := (τ g).toRingHom.toMonoidHom
-    have hi : Function.Injective φ := fun _ _ e => h (RingEquiv.ext (fun a => congrArg (fun f : F →* F => f a) e))
+    have hi : Function.Injective φ := fun _ _ e =>
+      h (RingEquiv.ext fun a => DFunLike.congr_fun e a)
     apply hf
     refine Fintype.linearIndependent_iff.mp ((linearIndependent_monoidHom F F).comp φ hi)
       (fun g => f (T g x)) ?_ 1

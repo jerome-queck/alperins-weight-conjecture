@@ -5,6 +5,7 @@ public import AWC.GenericOrbit
 public import AWC.MarkDegree
 public import AWC.GaussMotion
 public import AWC.LiftCyclic
+public import AWC.BranchIndex
 
 /-! # The unconditional place-period estimate for the special elliptic curve -/
 

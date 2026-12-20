@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import Mathlib.FieldTheory.PurelyInseparable.Tower
 public import AWC.ConstantTower
 public import TauCeti.FieldTheory.RatFunc.Transcendental
 
@@ -160,6 +161,30 @@ theorem degree_over_constant_subfield (F : Type*) [Field F]
 
 end
 
+/-- The separating coordinate contributes no inseparable degree. -/
+theorem inseparable_constants (F : Type*) [Field F]
+    [Algebra F S] [Algebra F E] [IsScalarTower F S E] [FiniteDimensional F S]
+    [FiniteDimensional S⟮x⟯ E] [Algebra.IsSeparable S⟮x⟯ E] (hx : Transcendental S x) :
+    Field.finInsepDegree F⟮x⟯ E ∣ finrank F S := by
+  have h : F⟮x⟯.toSubfield ≤ S⟮x⟯.toSubfield := by
+    apply adjoin_le_subfield
+    · rintro _ ⟨y,rfl⟩
+      rw [IsScalarTower.algebraMap_apply F S E]
+      exact S⟮x⟯.algebraMap_mem _
+    exact Set.singleton_subset_iff.mpr (mem_adjoin_simple_self S x)
+  let _ := ((algebraMap F⟮x⟯ E).codRestrict S⟮x⟯ fun z => h z.property).toAlgebra
+  let _ : IsScalarTower F⟮x⟯ S⟮x⟯ E := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let _ := Module.Free.of_divisionRing F⟮x⟯ S⟮x⟯
+  have he : finrank F⟮x⟯ S⟮x⟯ = finrank F S := by
+    apply Nat.eq_of_mul_eq_mul_right (show 0 < finrank S⟮x⟯ E from finrank_pos)
+    rw [finrank_mul_finrank,degree_over_constant_subfield F hx]
+  let _ : FiniteDimensional F⟮x⟯ S⟮x⟯ :=
+    Module.finite_of_finrank_pos (show 0 < finrank F⟮x⟯ S⟮x⟯ by rw [he]; exact finrank_pos)
+  rw [← Field.finInsepDegree_mul_finInsepDegree_of_isAlgebraic F⟮x⟯ S⟮x⟯ E,
+    Algebra.IsSeparable.finInsepDegree_eq S⟮x⟯ E,
+    mul_one,← he,← Field.finSepDegree_mul_finInsepDegree]
+  exact dvd_mul_left _ _
+
 /-! ## Separable label fields contribute no loss to the genus bound -/
 
 variable {κ J : Type*} [Field κ] [Algebra κ F] [Algebra κ E] [IsScalarTower κ F E]
@@ -167,9 +192,9 @@ variable {κ J : Type*} [Field κ] [Algebra κ F] [Algebra κ E] [IsScalarTower 
 
 theorem label_bound (F : Type*) [Field F] [Algebra F S] [Algebra F E] [Algebra κ F]
     [IsScalarTower κ F E] [IsScalarTower F S E] [FiniteDimensional F S]
-    {p h d : ℕ} (hx : Transcendental S x)
+    {p h d : ℕ} [FiniteDimensional S⟮x⟯ E] [Algebra.IsSeparable S⟮x⟯ E] (hx : Transcendental S x)
     (hs : ∀ y, IsSeparable (markedField κ x c) (algebraMap F E y))
-    (hd : ∀ j : ℕ, p^j ∣ finrank F S * finrank S⟮x⟯ E * d → j ≤ h) :
+    (hd : ∀ j : ℕ, p^j ∣ finrank F S * d → j ≤ h) :
     LabelBound κ x c p h d := by
   let B := markedField κ x c
   let M := (separableClosure B E).toSubfield
@@ -180,8 +205,12 @@ theorem label_bound (F : Type*) [Field F] [Algebra F S] [Algebra F E] [Algebra �
     · apply Set.singleton_subset_iff.mpr
       have hb : x ∈ B := subset_adjoin _ _ (Set.mem_insert _ _)
       exact (isSeparable_algebraMap (F := B) (K := E) (⟨x,hb⟩ : B))
-  refine ⟨F⟮x⟯.restrictScalars κ,fun y => hm y.property,?_⟩
-  change ∀ j, p^j ∣ finrank F⟮x⟯ E * d → j ≤ h
-  rwa [degree_over_constant_subfield F hx]
+  let _ := ((algebraMap F⟮x⟯ E).codRestrict (separableClosure B E) fun z => hm z.property).toAlgebra
+  let _ : IsScalarTower F⟮x⟯ (separableClosure B E) E := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let D := separableClosure F⟮x⟯ E
+  refine ⟨D.restrictScalars κ,fun y => ?_,fun j hj => hd j ?_⟩
+  · have ht : IsSeparable F⟮x⟯ y.val := y.property
+    exact IsSeparable.of_algebra_isSeparable_of_isSeparable B (ht.tower_top (separableClosure B E))
+  · exact hj.trans (Nat.mul_dvd_mul_right (inseparable_constants F hx) _)
 
 end AWC.Curve

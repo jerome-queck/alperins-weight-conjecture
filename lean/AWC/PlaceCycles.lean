@@ -127,34 +127,38 @@ theorem cancel_powers (hb : ¬ p^b ∣ a) (hd : p^(b-1+z) ∣ a*c) : p^z ∣ c :
   exact cancel_factor ha ((pow_dvd_pow p (Nat.add_le_add_right hv z)).trans hd)
 
 /-- At most this many labels need be omitted in the genus estimate. -/
-def labelLoss (p b d : ℕ) := b - 1 + Nat.log p (2*d)
+def labelLoss (p b d : ℕ) := b - 1 + d.factorization p
 
-theorem exponent_bound (hd' : 0 < d) (hb : ¬ p^b ∣ j*e) (hd : p^a ∣ e*2*d) :
+theorem exponent_bound (hd' : 0 < d) (hb : ¬ p^b ∣ j*e) (hd : p^a ∣ e*d) :
     a ≤ labelLoss p b d := by
+  have he : e ≠ 0 := fun h => hb (by simp [h])
+  have hv : e.factorization p < b :=
+    lt_of_not_ge fun h => hb (dvd_mul_of_dvd_right ((hp.out.pow_dvd_iff_le_factorization he).mpr h) _)
+  rw [hp.out.pow_dvd_iff_le_factorization (mul_ne_zero he hd'.ne'),
+    Nat.factorization_mul he hd'.ne',add_apply] at hd
   unfold labelLoss
-  by_contra! h
-  have hv : p^(b-1+(Nat.log p (2*d)+1)) ∣ j*e*(2*d) := by
-    rw [mul_assoc j,← mul_assoc e]
-    exact dvd_mul_of_dvd_right ((pow_dvd_pow p (by omega)).trans hd) _
-  exact (Nat.lt_pow_succ_log_self hp.out.one_lt _).not_ge
-    (Nat.le_of_dvd (by omega) (cancel_powers hb hv))
+  omega
 
-structure Room (p b d n : ℕ) : Prop where
-  enough : labelLoss p b d < n
-  periods : ∃ z : ℕ, n = p^(b-1+z) ∧ (4+labelLoss p b d)*d < p^z
-
-/-- A common exponent bound for all degrees at most d. -/
+/-- A common exponent bound for every degree dividing d. -/
 def threshold (p b d : ℕ) : ℕ :=
-  let h := labelLoss p b d
-  b - 1 + Nat.log p (max h ((4+h)*d)) + 1
+  b - 1 + Nat.log p ((4+labelLoss p b d)*d) + 1
 
-theorem room {s : ℕ} (h : threshold p b d ≤ s) : Room p b d (p^s) := by
+theorem room {s : ℕ} (hd : 0 < d) (h : threshold p b d ≤ s) :
+    labelLoss p b d < p^s ∧ ∃ z : ℕ, p^s = p^(b-1+z) ∧ (4+labelLoss p b d)*d < p^z := by
   let l := labelLoss p b d
-  change b - 1 + Nat.log p (max l ((4+l)*d)) + 1 ≤ s at h
+  change b - 1 + Nat.log p ((4+l)*d) + 1 ≤ s at h
   have he : b - 1 + (s-(b-1)) = s := by omega
-  have hz : max l ((4+l)*d) < p^(s-(b-1)) := Nat.lt_pow_of_log_lt hp.out.one_lt (by omega)
-  refine ⟨?_,s-(b-1),by rw [he],(le_max_right _ _).trans_lt hz⟩
-  exact ((le_max_left _ _).trans_lt hz).trans_le
-    (Nat.pow_le_pow_right hp.out.pos (Nat.sub_le _ _))
+  have hz : (4+l)*d < p^(s-(b-1)) := Nat.lt_pow_of_log_lt hp.out.one_lt (by omega)
+  refine ⟨?_,s-(b-1),by rw [he],hz⟩
+  have hle : l ≤ (4+l)*d := (Nat.le_add_left _ _).trans (Nat.le_mul_of_pos_right _ hd)
+  exact (hle.trans_lt hz).trans_le (Nat.pow_le_pow_right hp.out.pos (Nat.sub_le _ _))
+
+omit hp in
+theorem threshold_dvd (hd : 0 < d) (he : e ∣ d) : threshold p b e ≤ threshold p b d := by
+  have hu := Nat.le_of_dvd hd he
+  have hv : e.factorization p ≤ d.factorization p :=
+    (Nat.factorization_le_iff_dvd (Nat.pos_of_dvd_of_pos he hd).ne' hd.ne').mpr he p
+  unfold threshold labelLoss
+  exact Nat.succ_le_succ (Nat.add_le_add_left (Nat.log_mono_right (Nat.mul_le_mul (by omega) hu)) _)
 
 end AWC.Ell

@@ -35,8 +35,8 @@ theorem decompose_at (p : ℕ) [Fact p.Prime] (G R : Type u)
     (hr : threshold p b (Nat.card G) ≤ s) (H : Subgroup G) (hc : CoreFree p H) :
     (p : R)^((Nat.card H).factorization p + b) ∣ Tuples.total (p^s) w H := by
   let _ := Classical.decEq Numbers
-  obtain ⟨K,_,_,_,A,_,P,β,X,_,hk,h⟩ := rigid_family_at p b (Nat.card G) s hr
-  have a := h _ le_rfl
+  obtain ⟨K,_,_,_,A,_,P,β,X,_,hk,h⟩ := rigid_family_at p s (lt_of_lt_of_le (Nat.zero_lt_succ _) hr)
+  have a := h b _ hr
   have hf := shift_finite (isOfFinOrder_iff_pow_eq_one.mpr ⟨_,a.positive,a.period⟩)
     a.positive a.order
   obtain ⟨z,hz,hz'⟩ := fixed_root β (Nat.card G) Nat.card_pos.ne'
@@ -44,7 +44,8 @@ theorem decompose_at (p : ℕ) [Fact p.Prime] (G R : Type u)
     elliptic hk (fun i : Fin (p^s) => Ell.mark P β X i.val) a.distinct hf (shift_over β P)
       a.stable hz hz' hw hs
   rw [Tuples.exact_image hu.sum, image_onto]
-  exact divides (h _ (Nat.le_of_dvd Nat.card_pos H.card_subgroup_dvd_card)) hc hτ _ (hu.invariant H)
+  have hH := (threshold_dvd Nat.card_pos H.card_subgroup_dvd_card).trans hr
+  exact divides (h b _ hH) hc hτ _ (hu.invariant H)
 
 end AWC.Block.Marked
 

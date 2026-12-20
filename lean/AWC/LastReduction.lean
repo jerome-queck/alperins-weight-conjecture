@@ -2,7 +2,8 @@
 module
 
 public import AWC.MatchConjugates
-public import AWC.GaloisLift
+public import AWC.UnitTimes
+public import AWC.IndexDivisor
 
 /-! # Prolonging isometries to the algebraic closure -/
 

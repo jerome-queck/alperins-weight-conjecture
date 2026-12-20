@@ -29,7 +29,8 @@ The [optional comparison](lean/README.md#compare-with-openais-definitions) uses 
 | 1–2 | Descend a small orbit | [Stabilizer](lean/AWC/SmallStabilizer.lean), [rigid count](lean/AWC/RigidCount.lean) |
 | 3 | Complete a cover of the punctured sphere | [Filling](lean/AWC/FillingTheorem.lean), [prescribed pole](lean/AWC/PrescribedPole.lean) |
 | 4–5 | Count on two sheets and descend to the original field | [Assignments](lean/AWC/SheetBounds.lean), [comparison](lean/AWC/ComplexComparison.lean) |
-| 6–9 | Exclude short periods by specialization | [Degree](lean/AWC/DegreeComparison.lean), [genus](lean/AWC/InseparableGenus.lean), [obstruction](lean/AWC/MarkObstruction.lean) |
+| 6–7 | Compare degrees after specialization | [Degree](lean/AWC/DegreeComparison.lean), [periods](lean/AWC/PlaceCycles.lean) |
+| 8–9 | Bound the number of omitted labels and exclude short periods | [Inseparable degree](lean/AWC/MarkedMap.lean), [genus](lean/AWC/InseparableGenus.lean), [obstruction](lean/AWC/MarkObstruction.lean) |
 | 10 | Combine the two inputs | [Uniform bound](lean/AWC/RigidFamily.lean), [count](lean/Counting.lean) |
 
 **[Weighted counts on marked elliptic covers](preprints/weighted-covers/)** allows arbitrary $p$-singular elements, including those of mixed order. Sections 2–4 [orient the inertia generators](lean/Block/Orientation.lean) and [compare weights](lean/Block/Formula.lean). Sections 5–6 [count exact images](lean/Block/Images.lean) and [extract coefficients](lean/Block/TupleOrbits.lean).

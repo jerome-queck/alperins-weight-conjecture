@@ -1,7 +1,8 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.ConstantValuation
+public import AWC.EllipticAction
+public import AWC.IndexDivisor
 public import TauCeti.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Coprimality
 public import TauCeti.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Discriminant
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.FunctionField.Translation.Place

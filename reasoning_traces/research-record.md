@@ -34,13 +34,15 @@ The main strategy follows [OpenAI, The Blockwise Alperin Weight Conjecture](http
 
 **A smaller analytic argument.** [Bounded holomorphic cocycles](../lean/AWC/BoundedCocycles.lean) on nested charts replace a separate construction using square-integrable functions. Restriction to a smaller chart is compact. A finite-dimensional obstruction then suffices to [construct a meromorphic function with a single pole](../lean/AWC/PrescribedPole.lean).
 
+**A shorter period argument.** On the reduced curve, the same orbit calculation applies to the canonical divisor and to the points over the marks. Their degrees are both divisible by the period bound. Comparing their sum with the characteristic-zero count [removes a factor of two](../lean/AWC/FaithfulResidue.lean) from the required period. See [§§7–9 of the generating-tuples paper](../preprints/generating-tuples/generating-tuples.pdf).
+
 **One bound for both tuple counts.** [The descent argument](../lean/Block/Divisibility.lean) gives divisibility by $p^b|G|_p$ for the ordered count when $O_p(G)=1$. Each coefficient of an integral polynomial counts tuples with a prescribed multiset of classes. The extra factor $|G|_p$ covers the $p$-part of the orbit size $|G:Z(G)|$. Hence the same threshold works modulo $p^b$ after dividing. In the other direction, [the algebraic reduction](../lean/Block/TupleReduction.lean) takes uniform divisibility of orbit counts as its sole additional hypothesis at a fixed prime. This file has no dependency on the geometric proof.
 
 **Tests outside Lean.** The [GAP examples](../examples.g) use two block tests for each of 437 weights. One compares the reduced class sums. The other constructs each block idempotent from the ordinary character table, restricts to the normalizer and adds the coefficients in each coset of $Q$. They agree in all 85 group–prime cases. The script also checks the support of the Brauer map against containment in a conjugate of the defect group.
 
 For all 369 blocks the rank on regular classes agrees with the number of columns meeting the block in the decomposition matrix. All 361 blocks with abelian defect give equality with their correspondents. Five of the other eight give strict inequality, including a block of $S_4$ at $p=2$ with $l(B)=2$ and $l(b)=1$.
 
-For $p=2$, transpositions in $S_3$ give 16 generating orbits for two punctures and 160 for four. The general bound guarantees even counts from $2^7=128$ punctures. Here the exact formula $2(3^{2^s}-1)$ already gives an even count for $s\ge1$. At $p=3$, the nontrivial normal $3$-subgroup invalidates the hypothesis. The counts for lengths 1, 3 and 9 are 3, 12 and 768, all nonzero modulo 9. See the [weighted paper, §6](../preprints/weighted-covers/weighted-covers.pdf).
+For $p=2$, transpositions in $S_3$ give 16 generating orbits for two punctures and 160 for four. The general bound guarantees even counts from $2^6=64$ punctures. Here the exact formula $2(3^{2^s}-1)$ already gives an even count for $s\ge1$. At $p=3$, the nontrivial normal $3$-subgroup invalidates the hypothesis. The counts for lengths 1, 3 and 9 are 3, 12 and 768, all nonzero modulo 9. See the [weighted paper, §6](../preprints/weighted-covers/weighted-covers.pdf).
 
 ## Related work checked on 20 December
 

@@ -4,6 +4,7 @@ module
 public import AWC.GeometricInertia
 public import AWC.GeometricRestriction
 public import AWC.BranchIndex
+public import Mathlib.Data.FunLike.Fintype
 
 /-! # Counting covers after extending the constants -/
 
@@ -158,9 +159,8 @@ open Function Module IntermediateField TauCeti
 variable {K C B E U V : Type} [Field K] [Field C] [Field B] [Field E] [Field U] [Field V]
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem finite_homs (H G : Type*) [Group H] [Group G] [Finite H] [Finite G] :
-    Finite (H →* G) :=
-  Finite.of_injective (fun f : H →* G => (f : H → G)) DFunLike.coe_injective
+scoped instance finite_homs (H G : Type*) [Group H] [Group G] [Finite H] [Finite G] :
+    Finite (H →* G) := FunLike.finite _
 
 section
 variable [Algebra C E] [Algebra C V] [Algebra E V] [IsScalarTower C E V]
@@ -173,10 +173,6 @@ abbrev MapsWith (P : ℕ → Prop) (T : Finset (Place C E)) (V : Type) (G : Type
     [Algebra C V] [Algebra E V] [IsScalarTower C E V] [FiniteDimensional E V] [Group G] :=
   {φ : Gal(V/E) →* G // AcceptsOrders P T φ}
 
-instance finite_maps [Finite G] {T : Finset (Place C E)} {P : ℕ → Prop} : Finite (MapsWith P T V G) :=
-  let _ := finite_homs Gal(V/E) G
-  inferInstanceAs (Finite (Subtype _))
-
 def Qualifies (p : ℕ) (T : Finset (Place C E)) (φ : Gal(V/E) →* G) :=
   Surjective φ ∧ AcceptsOrders (powerOrder p) T φ
 
@@ -184,10 +180,12 @@ abbrev Covers (p : ℕ) (T : Finset (Place C E)) (V : Type) (G : Type*) [Field V
     [Algebra C V] [Algebra E V] [IsScalarTower C E V] [FiniteDimensional E V] [Group G] :=
   {φ : Gal(V/E) →* G // Qualifies p T φ}
 
-instance finite_covers [Finite G] (T : Finset (Place C E)) :
-    Finite (Covers p T V G) := by
-  let _ := finite_homs Gal(V/E) G
-  exact Subtype.finite
+/-- Every sufficiently large finite Galois extension gives the same count. -/
+def StableCount (p : ℕ) (G : Type*) [Group G] (D : Finset (Place C E)) (m : ℕ) : Prop :=
+  ∃ (L : Type) (_ : Field L) (_ : Algebra E L) (_ : FiniteDimensional E L),
+    ∀ (V : Type) [Field V] [Algebra E V] [Algebra C V] [IsScalarTower C E V]
+      [FiniteDimensional E V] [IsGalois E V] [Algebra L V] [IsScalarTower E L V],
+      Nat.card (Covers p D V G) = m
 
 end
 

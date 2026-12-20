@@ -71,13 +71,14 @@ theorem exclude [CharZero K] (hc : CoreFree p Gal(Y/B)) (hw : Function.Injective
     (j : J) (hr : ∀ Q : Place K Y, Place.restrict K B Q = t j → p ∣ Place.ramificationIdx B Q)
     (hj : Carries r D d {t j} {T j})
     (hj' : Carries r D d (unmark (labels t) (t j)) (unmark (labels T) (T j)))
-    {m : ℤ} (hm : m ∣ nu K K Y - (Fintype.card I : ℤ)*nu S C L)
-    (hm' : 2*(2*(finrank S⟮(x:E)⟯ E : ℤ) + h)*finrank B Y < m) : False := by
+    {m : ℤ} (hm : m ∣ (Fintype.card J : ℤ)) (hrm : m ∣ markedNu S (fibre C L (labels T)))
+    (hm' : (2*(finrank S⟮(x:E)⟯ E : ℤ) + h)*finrank B Y < m) : False := by
   have hu := H.lower (κ := κ) (c := c) hw he hg.ge hx hs hd hn T hi ho hp
   have hd' := H.degree_eq hw
   have ht := marked_charZero H.hB H.hY hB H.hy (labels t) ha
   rw [marked_elliptic hG hit hpt,mul_comm] at ht
-  obtain ⟨heq,hsub⟩ := H.no_gap hd' hb ht hu hm hm'
+  obtain ⟨heq,hsub⟩ := H.no_gap hd' hb ht hu
+    (dvd_sub (dvd_mul_of_dvd_left hm _) (dvd_mul_of_dvd_right hrm _)) hm'
   let _ := charP_of_injective_algebraMap (algebraMap S L).injective p
   exact H.not_galois hd' heq he hb (by rw [marked_elliptic hg hi hp,mul_comm]; exact ht)
     (mem_labels.mpr ⟨j,rfl⟩) (mem_labels.mpr ⟨j,rfl⟩) (hpt j) (hp j) hj hj' hr (H.galois hw hc)
@@ -138,70 +139,48 @@ theorem FixesPlace.restrict {P : Place C L} (h : FixesPlace τ P) (he : Extends 
   apply (pow_left_inj₀ zero_le zero_le (Place.ramificationIdx_pos E P).ne').mp
   rw [← Place.valuation_algebraMap_restrict,← Place.valuation_algebraMap_restrict,← he,h]
 
-theorem residual_index (h : Extends τ ρ) (hs : Extends ρ δ) (hf : IsOfFinOrder ρ)
-    (hL : IsFunctionField C L) (hl : IsIntegrallyClosedIn C L) {m : ℕ}
-    (hi : ∀ P : Place S E, ∀ i : ℕ, FixesPlace (ρ^i) P → m ∣ i * P.degree) :
-    (m:ℤ) ∣ nu S C L := by
-  obtain ⟨a,ha⟩ := constant_motion (h.trans hs) hL hl
-  apply genus_index ha (h.finite hf) hL hl (k := finrank S C)
-  intro P i hp
-  rw [Place.finrank_mul_degree_eq_relativeDegree_mul_degree_restrict S E P,
-    mul_left_comm]
-  exact dvd_mul_of_dvd_right (hi _ i (hp.restrict (h.pow i))) _
-
-end
-
-/-! ## Degrees on the generic fibre from periods of the branch points -/
-
-open Module TauCeti TauCeti.AlgebraicGeometry Function
-variable {C L : Type*} [Field C] [Field L] [Algebra C L]
-    {τ : L ≃+* L} {σ : C ≃+* C}
-
-variable {E : Type*} [Field E] [Algebra C E] [Algebra E L] [IsScalarTower C E L]
-    [FiniteDimensional E L] {ρ : E ≃+* E} {m : ℕ}
-
-theorem restrict_move (h : Extends τ ρ) (hs : Extends ρ σ) (P : Place C L) :
-    Place.restrict C E (Place.equivOfRingEquiv σ τ (h.trans hs) P) =
-      Place.equivOfRingEquiv σ ρ hs (Place.restrict C E P) := by
+omit [FiniteDimensional S C] in
+theorem restrict_move_over {a : C ≃+* C} (ha : Extends τ a)
+    (h : Extends τ ρ) (hs : Extends ρ δ) (P : Place C L) :
+    Place.restrict S E (Place.equivOfRingEquiv a τ ha P) =
+      Place.equivOfRingEquiv δ ρ hs (Place.restrict S E P) := by
   apply (Place.restrict_eq_iff_integers_le _ _ _ _).mpr
   intro x hx
   rw [Place.mem_integers_iff,Place.valuation_equivOfRingEquiv,h.symm,← Place.mem_integers_iff,
-    ← Place.mem_integers_restrict_iff C E P]
+    ← Place.mem_integers_restrict_iff S E P]
   rwa [Place.mem_integers_iff,Place.valuation_equivOfRingEquiv,← Place.mem_integers_iff] at hx
 
-def Cycles (hs : Extends ρ σ) (A : Finset (Place C E)) (m : ℕ) : Prop :=
-  (∀ x ∈ A, Place.equivOfRingEquiv σ ρ hs x ∈ A) ∧
-  ∀ x ∈ A, ∀ i : ℕ, FixesPlace (ρ^i) x → m ∣ i
+/-- The canonical degree and the reduced marked fibre degree obey the same period bound. -/
+theorem residual_index (h : Extends τ ρ) (hs : Extends ρ δ) (hf : IsOfFinOrder ρ)
+    (hL : IsFunctionField C L) (hl : IsIntegrallyClosedIn C L) {m : ℕ}
+    {A : Finset (Place S E)} (hm : ∀ P ∈ A, Place.equivOfRingEquiv δ ρ hs P ∈ A)
+    (hi : ∀ P : Place S E, ∀ i : ℕ, FixesPlace (ρ^i) P → m ∣ i * P.degree) :
+    (m:ℤ) ∣ markedNu S (fibre C L A) := by
+  obtain ⟨a,ha⟩ := constant_motion (h.trans hs) hL hl
+  have hd (P : Place C L) (i : ℕ) (hp : FixesPlace (τ^i) P) :
+      m ∣ i * (finrank S C * P.degree) := by
+    rw [Place.finrank_mul_degree_eq_relativeDegree_mul_degree_restrict S E P,mul_left_comm]
+    exact dvd_mul_of_dvd_right (hi _ i (hp.restrict (h.pow i))) _
+  apply dvd_add (genus_index ha (h.finite hf) hL hl hd)
+  rw [reducedDegree_sum]
+  refine orbit_divides (Place.equivOfRingEquiv a τ ha).injective _
+    (fun P => by simp only [Marks.f,Place.degree_equivOfRingEquiv]) ?_ ?_
+  · intro P _ i hp
+    exact_mod_cast hd P i (fixes_of_period ha P i hp)
+  intro P hp
+  rw [mem_fibre,restrict_move_over ha h hs]
+  exact hm _ (mem_fibre.mp hp)
 
-omit [Algebra C L] [Algebra E L] [IsScalarTower C E L] [FiniteDimensional E L] in
-theorem Cycles.degree {hs : Extends ρ σ} {A : Finset (Place C E)} (hc : Cycles hs A m) :
-    (m:ℤ) ∣ reducedDegree C A := by
-  rw [reducedDegree_self,WeilDivisor.ofFinset_eq_sum,map_sum]
-  simp only [Divisor.degree_ofPoint]
-  refine orbit_divides (Place.equivOfRingEquiv σ ρ hs).injective _
-    (fun P => by rw [Place.degree_equivOfRingEquiv]) ?_ hc.1
-  intro P hp j hj
-  exact dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr (hc.2 P hp j (fixes_of_period hs P j hj))) _
+end
 
-theorem Cycles.pull {hs : Extends ρ σ} {A : Finset (Place C E)}
-    (hc : Cycles hs A m) (h : Extends τ ρ) : Cycles (h.trans hs) (fibre C L A) m := by
-  constructor
-  · intro P hp
-    rw [mem_fibre,restrict_move h hs]
-    exact hc.1 _ (mem_fibre.mp hp)
-  · exact fun _ hp i hi => hc.2 _ (mem_fibre.mp hp) i (hi.restrict (h.pow i))
+open TauCeti TauCeti.AlgebraicGeometry
 
-theorem generic_index [Algebra.IsSeparable E L] [CharZero C]
-    (hL : IsFunctionField C L) (hl : IsIntegrallyClosedIn C L)
-    (hE : IsFunctionField C E) (he : IsIntegrallyClosedIn C E) (hg : genus C E = 1)
-    {hs : Extends ρ σ} {A : Finset (Place C E)}
-    (hc : Cycles hs A m) (h : Extends τ ρ)
-    (ha : ∀ Q : Place C L, Place.restrict C E Q ∉ A → Place.ramificationIdx E Q = 1) :
-    (m:ℤ) ∣ nu C C L := by
-  have ht := marked_charZero hE hL he hl A ha
-  have hn : nu C C E = 0 := by rw [nu,hg]; norm_num
-  rw [markedNu,markedNu,hn,zero_add] at ht
-  rw [eq_sub_of_add_eq ht]
-  exact dvd_sub (dvd_mul_of_dvd_right hc.degree _) (hc.pull h).degree
+theorem restrict_move {C E L : Type*} [Field C] [Field E] [Field L]
+    [Algebra C E] [Algebra C L] [Algebra E L] [IsScalarTower C E L] [FiniteDimensional E L]
+    {τ : L ≃+* L} {ρ : E ≃+* E} {σ : C ≃+* C}
+    (h : Extends τ ρ) (hs : Extends ρ σ) (P : Place C L) :
+    Place.restrict C E (Place.equivOfRingEquiv σ τ (h.trans hs) P) =
+      Place.equivOfRingEquiv σ ρ hs (Place.restrict C E P) :=
+  restrict_move_over (h.trans hs) h hs P
 
 end AWC.Curve

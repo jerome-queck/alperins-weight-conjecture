@@ -3,7 +3,8 @@ module
 
 public import TauCeti.Topology.Covering.PuncturedDisc
 public import TauCeti.Topology.IsLocalHomeomorph.Basic
-public import AWC.DeckExtend
+public import TauCeti.Analysis.Complex.RiemannSurface.Degree
+public import TauCeti.Topology.Covering.Proper
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 
 /-! # Each connected component over a punctured disc has a power parametrization -/
@@ -12,6 +13,36 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 noncomputable section
 namespace AWC.Surface
 open Function Set Filter Topology Metric TauCeti
+
+section
+open scoped Manifold
+local notation "B" => OnePoint ℂ
+variable {E : Type} [TopologicalSpace E]
+
+structure Projection (p : E → B) (Ω : Set B) : Prop where
+  missing : Ωᶜ.Finite
+  land : ∀ x, p x ∈ Ω
+  covering : IsCoveringMapOn p Ω
+  finite : ∀ y, (p ⁻¹' {y}).Finite
+
+variable {Ω : Set B} {p : E → B}
+
+theorem Projection.localHomeo (h : Projection p Ω) : IsLocalHomeomorph p :=
+  fun x => h.covering.isLocalHomeomorphOn x (h.land x)
+
+theorem Projection.cont (h : Projection p Ω) : Continuous p := h.localHomeo.continuous
+
+def Filled (p : E → B) (Ω : Set B) : Prop :=
+  ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : ChartedSpace ℂ Y) (_ : IsManifold 𝓘(ℂ) 1 Y)
+    (_ : T2Space Y) (_ : CompactSpace Y) (_ : ConnectedSpace Y)
+    (b : RiemannSurface.FiniteHolomorphicMap Y B) (i : E → Y), IsOpenEmbedding i ∧ DenseRange i ∧
+      (range i)ᶜ.Finite ∧ (∀ x, b (i x) = p x) ∧ ∀ y, b y ∈ Ω → y ∈ range i
+
+def Filling : Prop :=
+  ∀ {E : Type} [TopologicalSpace E] [T2Space E] [ConnectedSpace E]
+    {p : E → B} {Ω : Set B}, Projection p Ω → Filled p Ω
+
+end
 
 section
 section

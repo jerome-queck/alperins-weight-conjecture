@@ -2,6 +2,7 @@
 module
 
 public import AWC.GlueBundle
+public import Mathlib.Data.FunLike.Fintype
 
 /-! # Connectivity follows from generation by the transition labels -/
 
@@ -94,7 +95,7 @@ theorem universal_group (n : ℕ) (W : Type) [Group W] [Finite W] :
         map_mul' := fun x y => rfl
         map_one' := rfl }
     have hi : Injective e := fun u v h => funext fun i => DFunLike.congr_fun h (t i)
-    let _ := Arithmetic.finite_homs D W
+    let _ := FunLike.finite (D →* W)
     simpa only [Nat.card_fun,Nat.card_fin] using Nat.card_le_card_of_injective e hi
 
 theorem regular_large {n : ℕ} (s : Atlas n) (W : Type) [Group W] [Finite W] :

@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.PunctureBasis
+public import AWC.GlueBundle
 public import TauCeti.Analysis.Complex.RiemannSurface.Degree
 public import TauCeti.Geometry.Manifold.ChartedSpace
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -104,14 +104,6 @@ theorem extend_deck (hi : IsOpenEmbedding i) (hc : (range i)ᶜ.Finite)
   rw [he,he,he'] at h
   exact congrArg i (e.injOn hy hz h)
 
-structure Deck (p : E → B) (H : Type) [Group H] where
-  d : H → E → E
-  smooth : ∀ h, Continuous (d h)
-  one : ∀ x, d 1 x = x
-  mul : ∀ g h x, d (g*h) x = d h (d g x)
-  over : ∀ h x, p (d h x) = p x
-  free : ∀ x, Injective (fun g => d g x)
-
 theorem Deck.promote (a : Deck p H) (hi : IsOpenEmbedding i) (hc : (range i)ᶜ.Finite)
     (hd : DenseRange i) (hp : IsLocalHomeomorph p) (he : ∀ x, b (i x) = p x) :
     ∃ A : Action b H, ∀ x, Injective fun g => A.d g (i x) := by
@@ -128,37 +120,8 @@ theorem Deck.promote (a : Deck p H) (hi : IsOpenEmbedding i) (hc : (range i)ᶜ.
 
 end
 
-/-! ## A finite cover of the punctured sphere and its completion -/
-
 local notation "B" => OnePoint ℂ
-
-structure Projection (p : E → B) (Ω : Set B) : Prop where
-  missing : Ωᶜ.Finite
-  land : ∀ x, p x ∈ Ω
-  covering : IsCoveringMapOn p Ω
-  finite : ∀ y, (p ⁻¹' {y}).Finite
-
-variable {Ω : Set B} {p : E → B}
-
-theorem Projection.localHomeo (h : Projection p Ω) : IsLocalHomeomorph p :=
-  fun x => h.covering.isLocalHomeomorphOn x (h.land x)
-
-theorem Projection.cont (h : Projection p Ω) : Continuous p := h.localHomeo.continuous
-
-def Filled (p : E → B) (Ω : Set B) : Prop :=
-  ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : ChartedSpace ℂ Y) (_ : IsManifold 𝓘(ℂ) 1 Y)
-    (_ : T2Space Y) (_ : CompactSpace Y) (_ : ConnectedSpace Y)
-    (b : FiniteHolomorphicMap Y B) (i : E → Y), IsOpenEmbedding i ∧ DenseRange i ∧
-      (range i)ᶜ.Finite ∧ (∀ x, b (i x) = p x) ∧ ∀ y, b y ∈ Ω → y ∈ range i
-
-def Filling : Prop :=
-  ∀ {E : Type} [TopologicalSpace E] [T2Space E] [ConnectedSpace E]
-    {p : E → B} {Ω : Set B}, Projection p Ω → Filled p Ω
-
-def RegularCover (Ω : Set B) (H : Type) [Group H] : Prop :=
-  ∃ (E : Type) (_ : TopologicalSpace E) (_ : T2Space E) (_ : ConnectedSpace E)
-    (p : E → B), Projection p Ω ∧ Nonempty (Deck p H) ∧
-      ∀ y ∈ Ω, Nat.card (p ⁻¹' {y}) = Nat.card H
+variable {Ω : Set B}
 
 theorem RegularCover.realizes (h : RegularCover Ω H) (hf : Filling)
     (S : Finset (Place ℂ Base)) (hs : ∀ z : ℂ, point (some z) ∉ S → (z : B) ∈ Ω) :

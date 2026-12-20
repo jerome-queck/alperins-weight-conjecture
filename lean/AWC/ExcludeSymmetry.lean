@@ -51,18 +51,18 @@ theorem forbid [CharZero K] (hc : CoreFree p Gal(Y/B)) (hw : Function.Injective 
     (j : J) (hr : ∀ Q : Place K Y, Place.restrict K B Q = t j → p ∣ Place.ramificationIdx B Q)
     (hj : Carries r D d {t j} {T j})
     (hj' : Carries r D d (unmark (labels t) (t j)) (unmark (labels T) (T j)))
-    {m : ℕ} {τ : Y ≃+* Y} {σ : B ≃+* B} {ρ : E ≃+* E} {β : K ≃+* K} {δ : S ≃+* S}
-    (hext : Extends τ σ) (hσ : Extends σ β) (hρ : Extends ρ δ)
+    {m : ℕ} {τ : Y ≃+* Y} {σ : B ≃+* B} {ρ : E ≃+* E} {δ : S ≃+* S}
+    (hext : Extends τ σ) (hρ : Extends ρ δ)
     (hlift : Lifts r σ ρ) (hfin : IsOfFinOrder ρ)
-    (hcyc : Cycles hσ (labels t) m)
+    (hmn : m ∣ Fintype.card J)
+    (hstable : ∀ V ∈ labels T, Place.equivOfRingEquiv δ ρ hρ V ∈ labels T)
     (hper : ∀ Q : Place S E, ∀ i : ℕ, FixesPlace (ρ^i) Q → m ∣ i * Q.degree)
-    (hm : 2*(2*finrank S⟮(x:E)⟯ E + h)*finrank B Y < m) : False := by
+    (hm : (2*finrank S⟮(x:E)⟯ E + h)*finrank B Y < m) : False := by
   let i := Classical.arbitrary I
   obtain ⟨a,ha'⟩ := (H.compat.prolong i).exists_extension (H.compat.onto H.onto) hext hlift
-  have h₁ := generic_index H.hY H.hy H.hB hB hG hcyc hext ha
-  have h₂ := residual_index ha' hρ hfin H.hL H.hl hper
+  have hrm := residual_index ha' hρ hfin H.hL H.hl hstable hper
   exact H.exclude (κ := κ) (c := c) hc hw he hg hx hs hd hn T hi ho hp hB hG t hit hpt ha
-    hb j hr hj hj' (dvd_sub h₁ (dvd_mul_of_dvd_right h₂ _)) (by exact_mod_cast hm)
+    hb j hr hj hj' (Int.natCast_dvd_natCast.mpr hmn) hrm (by exact_mod_cast hm)
 
 end Specialization
 end AWC.Curve

@@ -2,6 +2,7 @@
 module
 
 public import AWC.SphereExistence
+public import AWC.ComplexComparison
 public import TauCeti.FieldTheory.FunctionField.RiemannRoch.RatFunc
 public import Mathlib.Algebra.Group.Shrink
 
@@ -22,7 +23,6 @@ theorem Arithmetic.LargeCovers.transfer {G H : Type*} [Group G] [Group H]
   refine ⟨T,M,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,hs,hu,?_⟩
   rw [← Nat.card_congr e.toEquiv]
-  let _ := finite_homs Gal(M/RatFunc ℂ) H
   apply hc.trans
   apply Nat.card_le_card_of_injective (fun φ : Gal(M/RatFunc ℂ) →* G => e.toMonoidHom.comp φ)
   exact fun φ ψ h => MonoidHom.ext fun x => e.injective (DFunLike.congr_fun h x)

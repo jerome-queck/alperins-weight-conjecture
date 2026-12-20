@@ -2,6 +2,7 @@
 module
 
 public import Block.Frames
+public import AWC.RigidCount
 
 /-! # Summing an invariant weight over its level sets -/
 
@@ -55,10 +56,8 @@ variable {U : Type} [Field U] [Algebra K U] [Algebra (FF A K) U] [IsScalarTower 
 theorem divides (a : Rigid p b (Nat.card G) n P β X) (hc : CoreFree p G)
     (hτ : Extends τ (Ell.shift β P)) (v : (geometric K (FF A K) U →* G) → S)
     (hi : InvariantValue p (Ell.shift β P) β.toRingEquiv (branchSet P β X n) v) :
-    let _ := finite_homs (geometric K (FF A K) U) G
     (p : S)^((Nat.card G).factorization p + b) ∣ tally (fun φ : {φ : geometric K (FF A K) U →* G //
       Onto p (branchSet P β X n) φ} => v φ.val) := by
-  let _ := finite_homs (geometric K (FF A K) U) G
   rw [← Nat.cast_pow]
   exact tally_dvd _ v fun y => a.dvd_card hc hτ (hi y) fun _ h => h.1
 

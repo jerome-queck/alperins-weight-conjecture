@@ -2,7 +2,7 @@
 module
 
 public import AWC.SphereGenerators
-public import AWC.DeckExtend
+public import AWC.LocalDiscs
 
 /-! # Gluing a cover with deck transformations -/
 
@@ -12,6 +12,25 @@ namespace AWC.Surface
 open Function Set Filter Topology AWC.Sphere
 open scoped Classical
 variable {n : ℕ} {H : Type} [Group H]
+
+section
+local notation "B" => OnePoint ℂ
+variable {E : Type} [TopologicalSpace E]
+
+structure Deck (p : E → B) (H : Type) [Group H] where
+  d : H → E → E
+  smooth : ∀ h, Continuous (d h)
+  one : ∀ x, d 1 x = x
+  mul : ∀ g h x, d (g*h) x = d h (d g x)
+  over : ∀ h x, p (d h x) = p x
+  free : ∀ x, Injective (fun g => d g x)
+
+def RegularCover (Ω : Set B) (H : Type) [Group H] : Prop :=
+  ∃ (E : Type) (_ : TopologicalSpace E) (_ : T2Space E) (_ : ConnectedSpace E)
+    (p : E → B), Projection p Ω ∧ Nonempty (Deck p H) ∧
+      ∀ y ∈ Ω, Nat.card (p ⁻¹' {y}) = Nat.card H
+
+end
 
 /-! ## A bundle of sheets glued across the strips by left multiplication -/
 

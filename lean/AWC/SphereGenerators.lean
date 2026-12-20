@@ -2,7 +2,6 @@
 module
 
 public import AWC.FiniteSlits
-public import AWC.SphereComparison
 
 /-! # Generating the monodromy by planar cuts -/
 
@@ -254,7 +253,5 @@ theorem atlases : HasAtlases := by
   intro T ht
   obtain ⟨n,L,rfl⟩ := layout_exists T ht
   exact ⟨n,L.atlas,fun _ hz => L.q_range.mpr hz⟩
-
-theorem systems : Arithmetic.Systems ℂ Base := atlases.systems
 
 end AWC.Sphere

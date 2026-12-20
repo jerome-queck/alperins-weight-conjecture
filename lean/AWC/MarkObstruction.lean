@@ -57,12 +57,12 @@ theorem step_moved (he : Extends σ.toRingEquiv (β^j).toRingEquiv)
     act σ (moved R P β X i) + base R (j • P) = moved R P β X (i+j) := by
   rw [moved,moved,commute _ _ _ he,← mark_add,map_add,change_base]
 
-theorem cycles_moved (hp : addOrderOf P = n) (hn : 0 < n) (hb : β^n = 1)
-    (hi : Injective (fun i : Fin n => mark P β X i.val))
-    (he : Extends σ.toRingEquiv (β^j).toRingEquiv) {m : ℕ} (hm : ∀ i, n ∣ j*i → m ∣ i) :
-    Cycles (shift_over σ (j • P)) (marks R P β X n) m :=
-  cycles_by_shift _ _ hn (moved R P β X) (fun i => congrArg (change (IsScalarTower.toAlgHom F K R)) (mark_period hp hb X i))
-    ((change_inj _).comp hi) (step_moved he P X) hm
+theorem stable_moved (hp : addOrderOf P = n) (hn : 0 < n) (hb : β^n = 1)
+    (he : Extends σ.toRingEquiv (β^j).toRingEquiv) :
+    ∀ V ∈ marks R P β X n, Place.equivOfRingEquiv _ _ (shift_over σ (j • P)) V ∈ marks R P β X n :=
+  stable_by_shift _ _ hn (moved R P β X)
+    (fun i => congrArg (change (IsScalarTower.toAlgHom F K R)) (mark_period hp hb X i))
+    (step_moved he P X)
 
 theorem finite_shift_nsmul (hδ : IsOfFinOrder β) (hn : 0 < n) (hp : addOrderOf P = n)
     (i : ℕ) : IsOfFinOrder (shift β (i • P)) := by
@@ -88,10 +88,8 @@ theorem Marking.obstruct (H : Marking W T L Δ p n)
     (hm : Room p b (finrank (FF A R) Y) n)
     (ha : Good a A W) (s : Special a A W) (o : Prolongation a q)
     (s' : Special q (A⁄K) (W⁄T)) (op : Prolongation q r) (hw : Complete w)
-    (h : Lifts q β.toRingEquiv H.δ.toRingEquiv) (hb : β^n = 1)
-    (hp : addOrderOf P = n) (hq : addOrderOf Q = n)
+    (h : Lifts q β.toRingEquiv H.δ.toRingEquiv) (hq : addOrderOf Q = n)
     (he : s.hom P = Q) (hx : s'.hom X = H.Q)
-    (hσ : Extends σ.toRingEquiv (β^j).toRingEquiv)
     (hρ : Extends ρ.toRingEquiv (H.δ^j).toRingEquiv)
     (hl : Lifts r σ.toRingEquiv ρ.toRingEquiv)
     (hj : ¬ p^b ∣ j*finrank T S)
@@ -112,12 +110,6 @@ theorem Marking.obstruct (H : Marking W T L Δ p n)
   obtain ⟨l,hn,hbig⟩ := hm.periods
   have hv : 0 < n := Nat.zero_lt_of_lt hm.enough
   have hi := H.injective hq
-  have hi' : Injective fun i : Fin n => mark P β X i.val := by
-    intro i k e
-    change mark P β X i.val = mark P β X k.val at e
-    apply hi
-    change mark Q H.δ H.Q i.val = mark Q H.δ H.Q k.val
-    rw [← s.marks o s' h he hx,← s.marks o s' h he hx,e]
   let f := IsScalarTower.toAlgHom κ T S
   let U := fun i : Fin n => moved R P β X i.val
   let V := fun i : Fin n => change f (H.point Q i)
@@ -133,12 +125,8 @@ theorem Marking.obstruct (H : Marking W T L Δ p n)
   refine g.obstruction hw z (P:=U) (Q:=V) (κ:=κ) hc hy
     (fun i => (powerDegree_finite T S p i).trans (H.degree _)) hd hm.enough
     ((change_inj f).comp hi) (fun i => (change_ne _).mpr (H.point_moving Q i).ne)
-    (fun i => change_x _ _) hz hb' ht (shift_over _ _) (shift_over _ _) ht' hfinite
-    (cycles_moved hp hv hb hi' hσ ?_) ?_ hbig
-  · intro i hd'
-    apply cancel_powers hj
-    rw [← hn,mul_right_comm]
-    exact dvd_mul_of_dvd_left hd' _
+    (fun i => change_x _ _) hz hb' ht (shift_over _ _) ht' hfinite
+    (by rw [hn,pow_add]; exact dvd_mul_left _ _) (stable_moved (X:=H.Q) hq hv H.period hρ) ?_ hbig
   intro V i he'
   apply cancel_powers hj
   rw [← hn]

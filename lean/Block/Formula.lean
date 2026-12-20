@@ -199,11 +199,6 @@ variable {F : Type} [Field F] [Algebra C F] [Algebra F E] [Algebra F L]
     {p r : ℕ} {u : Place K B → geometric K B U}
     {v : Fin r → Place C L} {a : Fin r → Gal(L/F)}
 
-instance finite_permitted :
-    Finite {φ : geometric K B U →* G // Permitted p T φ} :=
-  let _ := finite_homs (geometric K B U) G
-  Subtype.finite
-
 set_option maxHeartbeats 800000 in
 theorem arithmetic_formula (hf : IsFunctionField C E)
     (he : constantCompositum B C E = ⊤) (hv : constantCompositum U C V = ⊤)

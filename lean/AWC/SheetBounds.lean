@@ -51,7 +51,7 @@ theorem induce_surj {ψ : J →* Double G} (hψ : ∀ g, (ψ g).s = χ g) :
     rw [s.induce_coord,label,mul_assoc]
     exact inv_mul_eq_iff_eq_mul.mpr h
   refine ⟨φ,c,MonoidHom.ext fun g => ?_⟩
-  exact same (hcoord g plain) (hcoord g cross) (hψ g).symm
+  exact Double.ext (hcoord g plain) (hcoord g cross) (hψ g).symm
 
 variable {L : G → Prop}
 
@@ -267,7 +267,7 @@ def Double.embed (H : Subgroup G) : Double H →* Double G where
     cases t <;> rfl
 
 theorem Double.embed_inj (H : Subgroup G) : Injective (embed H) :=
-  fun _ _ e => same (Subtype.ext (congrArg l e)) (Subtype.ext (congrArg r e)) (congrArg (fun z : Double G => z.s) e)
+  fun _ _ e => Double.ext (Subtype.ext (congrArg l e)) (Subtype.ext (congrArg r e)) (congrArg (fun z : Double G => z.s) e)
 
 theorem Realizes.subgroup (h : Realizes a (Double G)) (ha : Loops a) (H : Subgroup G) :
     Realizes a (Double H) :=

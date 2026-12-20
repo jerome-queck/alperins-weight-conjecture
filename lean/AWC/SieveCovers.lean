@@ -84,11 +84,9 @@ theorem sieve_covers (p : ℕ) (T : Finset (Place C F)) (V : Type) (G : Type*)
     [Group G] [Finite G] [Field V] [Algebra C V] [Algebra F V] [IsScalarTower C F V]
     [FiniteDimensional F V] :
     sieve (fun H : Subgroup G => (Nat.card (Maps p T V H) : ℤ)) = Nat.card (Covers p T V G) := by
-  let _ := finite_homs Gal(V/F) G
   have hh (H : Subgroup G) :
       (Nat.card (Maps p T V H) : ℤ) =
       Nat.card {φ : Gal(V/F) →* G // AcceptsOrders (powerOrder p) T φ ∧ φ.range ≤ H} := by
-    let _ := finite_homs Gal(V/F) H
     apply restrict_count _ _ _ _ (fun f => H.subtype.comp f)
     · intro f g e
       exact MonoidHom.ext fun x => Subtype.ext (DFunLike.congr_fun e x)

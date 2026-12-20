@@ -55,7 +55,7 @@ theorem point_eq (hw : ∀ x, ¬ L x → w.coeff x = 0) (d : Profile) :
     rw [of_apply,single_mul_single,mul_one]
     change single (⟨x.val*y,y⁻¹,cross⟩ : Double G) (value w m (x.val*y*y⁻¹)) = _
     rw [mul_inv_cancel_right]
-    exact congrArg (fun a => single a _) (same rfl (one_mul _).symm rfl)
+    exact congrArg (fun a => single a _) (Double.ext rfl (one_mul _).symm rfl)
 
 theorem factors_mul (a b c d e f : ℕ) :
     factors w a b c * factors w d e f = factors w (a+d) (b+e) (c+f) := by

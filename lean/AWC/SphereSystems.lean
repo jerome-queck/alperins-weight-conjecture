@@ -3,7 +3,7 @@ module
 
 public import AWC.SphereRecords
 public import AWC.SheetBounds
-public import AWC.ComplexComparison
+public import AWC.Generate
 
 /-! # Bounding counts above and below using covers of the sphere -/
 

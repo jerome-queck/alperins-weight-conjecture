@@ -167,7 +167,6 @@ omit [Algebra C F] [Algebra C E] [Algebra C L] [Algebra C M] [IsScalarTower C F 
 theorem hom_increase (L : Type) [Field L] [Algebra F L] [Algebra M L] [IsScalarTower F M L]
     [FiniteDimensional F L] [IsGalois F L] (G : Type*) [Group G] [Finite G] :
     Nat.card (Gal(M/F) →* G) ≤ Nat.card (Gal(L/F) →* G) := by
-  let _ := finite_homs Gal(L/F) G
   refine Nat.card_le_card_of_injective (fun ψ : Gal(M/F) →* G => ψ.comp (res F M L)) ?_
   intro ψ φ h
   apply MonoidHom.ext

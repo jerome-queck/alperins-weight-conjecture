@@ -155,13 +155,6 @@ end
 
 variable {G : Type*} [Group G] {p m : ℕ} [Algebra C E]
 
-/-- Every sufficiently large finite Galois extension gives the same count. -/
-def StableCount (p : ℕ) (G : Type*) [Group G] (D : Finset (Place C E)) (m : ℕ) : Prop :=
-  ∃ (L : Type) (_ : Field L) (_ : Algebra E L) (_ : FiniteDimensional E L),
-    ∀ (V : Type) [Field V] [Algebra E V] [Algebra C V] [IsScalarTower C E V]
-      [FiniteDimensional E V] [IsGalois E V] [Algebra L V] [IsScalarTower E L V],
-      Nat.card (Covers p D V G) = m
-
 variable [Algebra K B] [Algebra K C] [Algebra K E] [Algebra B E]
     [IsScalarTower K B E] [IsScalarTower K C E]
     [IsAlgClosed C] [CharZero K] [Algebra.IsAlgebraic K C] [Algebra.IsIntegral B E]

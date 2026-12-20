@@ -191,8 +191,8 @@ theorem Rigid.stable {d : ℕ} (a : Rigid p b d n P β X) (i : ℕ) (V : Place K
   rw [shift_pow,ring_pow]
   intro h
   refine mem_iff_of_stable _ _ ?_ V
-  exact (cycles_by_shift (β^i) (i • P) a.positive (mark P β X) (mark_period a.order a.period X)
-    a.distinct (fun j => mark_add P β X j i) (m:=1) (fun _ _ => one_dvd _)).1
+  exact stable_by_shift (β^i) (i • P) a.positive (mark P β X) (mark_period a.order a.period X)
+    (fun j => mark_add P β X j i)
 
 variable [Algebra (FF A K) (FF A R)] [Algebra K (FF A R)] [IsScalarTower K R (FF A R)]
     [IsScalarTower K (FF A K) (FF A R)]
@@ -301,7 +301,6 @@ theorem Rigid.dvd_card (a : Rigid p b (Nat.card G) n P β X) (hc : CoreFree p G)
     (hs : Stable (shift β P) β.toRingEquiv S)
     (ho : ∀ φ, S φ → Onto p (branchSet P β X n) φ) :
     p^((Nat.card G).factorization p + b) ∣ Nat.card (Subtype S) := by
-  let _ := finite_homs (geometric K (FF A K) U) G
   have hf := shift_finite (isOfFinOrder_iff_pow_eq_one.mpr ⟨n,a.positive,a.period⟩)
     a.positive a.order
   by_contra hd

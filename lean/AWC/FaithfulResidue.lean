@@ -13,11 +13,12 @@ noncomputable section
 namespace AWC.Curve
 
 /-!
-## Bounding and eliminating the difference of Euler characteristics
+## Comparing the marked Euler characteristics
 
-Use only two section comparisons. No selection by relative ramification
-indices is needed. Vanishing at all the marks gives the upper bound, and
-the unmarked comparison gives nonnegativity.
+The marked difference is an integer multiple of the period. Its upper
+bound comes from Hurwitz. The two section comparisons show that if the
+unmarked difference is positive, so is the marked difference.
+
 -/
 
 section
@@ -44,28 +45,22 @@ variable (H : Specialization P r C D d)
 
 include H
 
-theorem gap_bound (hm : finrank B Y = Fintype.card I * finrank E L) (hb : Carries r D d A a)
-    {n err : ℤ} (hg : markedNu K (fibre K Y A) = n*finrank B Y)
-    (hs : n*finrank E L ≤ markedNu S (fibre C L a) + err*finrank E L) :
-    nu K K Y - (Fintype.card I:ℤ)*nu S C L ≤ 2*err*finrank B Y := by
-  have hv := H.constant_le hm hb
-  have hh := mul_le_mul_of_nonneg_left hs (Int.natCast_nonneg (Fintype.card I))
-  rw [markedNu,hm,Nat.cast_mul] at hg
-  rw [markedNu] at hh
-  rw [hm,Nat.cast_mul]
-  linarith only [hv,hg,hh]
-
 theorem no_gap (hm : finrank B Y = Fintype.card I * finrank E L) (hb : Carries r D d A a)
     {n err index : ℤ} (hg : markedNu K (fibre K Y A) = n*finrank B Y)
     (hs : n*finrank E L ≤ markedNu S (fibre C L a) + err*finrank E L)
-    (hi : index ∣ nu K K Y - (Fintype.card I:ℤ)*nu S C L)
-    (hn : 2*err*finrank B Y < index) :
+    (hi : index ∣ n*finrank B Y - (Fintype.card I:ℤ)*markedNu S (fibre C L a))
+    (hn : err*finrank B Y < index) :
     (Fintype.card I:ℤ)*nu S C L = nu K K Y ∧ Subsingleton I := by
-  have hu := H.nu_le hm
-  have he := H.gap_bound hm hb hg hs
   have hz : (Fintype.card I:ℤ)*nu S C L = nu K K Y := by
     by_contra h
-    exact (he.trans_lt hn).not_ge (Int.le_of_dvd (sub_pos.mpr (lt_of_le_of_ne hu h)) hi)
+    have hp := lt_of_le_of_ne (H.nu_le hm) h
+    have hv := H.constant_le hm hb
+    have hu := Int.le_of_dvd (by
+      rw [markedNu] at hg ⊢
+      linarith only [hp,hv,hg]) hi
+    have hh := mul_le_mul_of_nonneg_left hs (Int.natCast_nonneg (Fintype.card I))
+    rw [hm,Nat.cast_mul] at hu hn
+    linarith only [hu,hh,hn]
   exact ⟨hz,H.connected hm hz⟩
 
 theorem fibre_le [Subsingleton I] (hm : finrank B Y = Fintype.card I * finrank E L)

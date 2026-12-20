@@ -2,12 +2,21 @@
 module
 
 public import AWC.UniversalDeck
+public import AWC.SphereAtlas
+public import AWC.SphereComparison
+public import AWC.DeckExtend
 public import AWC.FillingTheorem
 
 /-! # Existence of sufficiently large covers, reduced to filling punctures -/
 
 @[expose] public section
 noncomputable section
+namespace AWC.Sphere
+
+theorem systems : Arithmetic.Systems ℂ Base := atlases.systems
+
+end AWC.Sphere
+
 namespace AWC.Surface
 open Set Function AWC.Sphere TauCeti
 

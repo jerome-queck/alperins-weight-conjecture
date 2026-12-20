@@ -66,24 +66,19 @@ theorem product_cut (w : R[G]) (H : Subgroup G) (T : Finset (Place K B))
 
 def imageMass (p : ℕ) (w : R[G]) (T : Finset (Place K B))
     (u : Place K B → geometric K B U) (J : Subgroup G) : R :=
-  let _ := finite_homs (geometric K B U) G
   tally (fun φ : {φ : geometric K B U →* G // Permitted p T φ ∧ φ.range = J} =>
     product w T u φ.val)
 
 theorem Models.sum [Fintype (Subgroup G)] (h : Models p n θ β T w u) (H : Subgroup G) :
     moment n (cut H w) = ∑ J, if J ≤ H then imageMass p w T u J else 0 := by
-  let _ := finite_homs (geometric K B U) G
   rw [← h.total H]
   refine Eq.trans ?_ (tally_by_image (Permitted p T) MonoidHom.range (product w T u) H)
   exact tally_equiv (restrictMaps p T U H) _ _ fun φ => product_cut w H T u φ.val
 
 theorem image_onto (p : ℕ) (w : R[G]) (T : Finset (Place K B))
     (u : Place K B → geometric K B U) (H : Subgroup G) :
-    let _ := finite_homs (geometric K B U) H
     imageMass p w T u H =
       tally (fun φ : {φ : geometric K B U →* H // Onto p T φ} => product (cut H w) T u φ.val) := by
-  let _ := finite_homs (geometric K B U) H
-  let _ := finite_homs (geometric K B U) G
   exact (tally_equiv (ontoMaps p T U H) _ _ fun φ => product_cut w H T u φ.val).symm
 
 end AWC.Block.Marked

@@ -109,7 +109,7 @@ Write $|H|_p$ for the $p$-part of $|H|$. For $b\ge0$ and $d\ge1$,
 put $b_*=\max\{b-1,0\}$ and
 \[
  h_p(b,d)=b_*+\lfloor\log_p(2d)\rfloor,\qquad
- T_p(b,d)=b_*+1+\lfloor\log_p(2(4+h_p(b,d))d)\rfloor .
+ T_p(b,d)=b_*+1+\lfloor\log_p((4+h_p(b,d))d)\rfloor .
 \]
 \begin{theorem}\label{thm:main}
 For every $b\ge0$ and every $s\ge T_p(b,m)$,
@@ -544,9 +544,9 @@ To see that the same data work for all degrees, use degree bound $m$
 when choosing the exponent in \cite[Section 6]{G}. The two strict
 inequalities there, with $h=h_p(b,m)$, are
 \[
-                   p^{b_*+t}>h,\qquad p^t>2(4+h)m
+                   p^{b_*+t}>h,\qquad p^t>(4+h)m
 \]
-with $t=s-b_*$. Indeed $p^t>2(4+h)m>h$ by the definition of
+with $t=s-b_*$. Indeed $p^t>(4+h)m>h$ by the definition of
 $T_p$. Both inequalities hold with
 any smaller positive degree in place of $m$. The marked curve and
 its lift are chosen before the extension $Y$ enters the proof.
@@ -662,7 +662,7 @@ Every generating tuple has orbit size six. Consequently
 \]
 Indeed $3^2-1=8$ and each doubling of $n$ introduces the factor
 $3^n+1\equiv2\pmod 8$.
-For instance, $T_2(1,6)=7$ guarantees an even count for $s\ge7$.
+For instance, $T_2(1,6)=6$ guarantees an even count for $s\ge6$.
 The formula shows that this sufficient bound need not be sharp.
 
 For $p=3$ we have $\Op(G)=A_3$. Each of the $2^n$ words in the

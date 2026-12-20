@@ -191,16 +191,6 @@ end
 
 /-! ## The generating system associated to a simply connected cut atlas -/
 
-structure Atlas (n : ℕ) extends Cuts n where
-  scU : SimplyConnectedSpace U
-  scD : SimplyConnectedSpace D
-  openStrip : ∀ i, IsOpen (strip i)
-  connectedStrip : ∀ i, IsPreconnected (strip i)
-  unique : ∀ {z i j}, z ∈ strip i → z ∈ strip j → i = j
-
-def HasAtlases : Prop :=
-  ∀ T : Set ℂ, T.Finite → ∃ (n : ℕ) (s : Atlas n), ∀ z ∈ T, some z ∈ range s.q
-
 theorem exists_models (V : Type) [Field V] [Algebra Base V] [FiniteDimensional Base V]
     [Algebra.IsSeparable Base V] :
     ∃ T : Set ℂ, T.Finite ∧ ∀ U : Set ℂ, IsOpen U → SimplyConnectedSpace U → Disjoint U T →

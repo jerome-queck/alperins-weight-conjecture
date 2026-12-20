@@ -80,7 +80,7 @@ theorem Marking.rigid_up_to (H : Marking W T L Δ p n) (hm : Room p b d n)
   obtain ⟨ρ,hρ,hl⟩ := motion_over hv op h hσ
   rw [← heq]
   by_contra hj
-  exact H.obstruct (hd.symm ▸ hm.mono he') ha s o s' op hw h hb hp hq he hx hσ hρ hl hj hc hy hr ht
+  exact H.obstruct (hd.symm ▸ hm.mono he') ha s o s' op hw h hq he hx hρ hl hj hc hy hr ht
 
 theorem Marking.rigid (H : Marking W T L Δ p n) (hm : Room p b d n)
     (ha : Good a A W) (s : Special a A W) (o : Prolongation a q) (hv : Complete v)

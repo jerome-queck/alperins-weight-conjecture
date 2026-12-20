@@ -43,12 +43,13 @@ theorem Gauss.obstruction (g : Gauss q A B r) (hv : Complete v) (s : Special q A
     (hx : ∀ i, (Q i).xCoord = c i) (he : ∀ i, s.hom (P i) = Q i)
     (ha : Branches p Y (labels (place ∘ P)))
     {τ : Y ≃+* Y} {σ : A.toAffine.FunctionField ≃+* A.toAffine.FunctionField}
-    {ρ : B.toAffine.FunctionField ≃+* B.toAffine.FunctionField} {β : K ≃+* K} {δ : S ≃+* S}
-    (hext : Extends τ σ) (hσ : Extends σ β) (hρ : Extends ρ δ)
+    {ρ : B.toAffine.FunctionField ≃+* B.toAffine.FunctionField} {δ : S ≃+* S}
+    (hext : Extends τ σ) (hρ : Extends ρ δ)
     (hlift : Lifts r σ ρ) (hfin : IsOfFinOrder ρ)
-    (hcyc : Cycles hσ (labels (place ∘ P)) m)
+    (hmn : m ∣ n)
+    (hstable : ∀ V ∈ labels (place ∘ Q), Place.equivOfRingEquiv δ ρ hρ V ∈ labels (place ∘ Q))
     (hper : ∀ V : Place S B.toAffine.FunctionField, ∀ i : ℕ, FixesPlace (ρ^i) V → m ∣ i * V.degree)
-    (hm : 2*(4+h)*finrank A.toAffine.FunctionField Y < m) : False := by
+    (hm : (4+h)*finrank A.toAffine.FunctionField Y < m) : False := by
   let _ := hv.char
   have _ : Algebra.IsSeparable S⟮(xUnit B : B.toAffine.FunctionField)⟯ B.toAffine.FunctionField :=
     Affine.isSeparable_adjoin_genericX B.toAffine
@@ -63,14 +64,14 @@ theorem Gauss.obstruction (g : Gauss q A B r) (hv : Complete v) (s : Special q A
     A.toAffine.isIntegrallyClosedIn_functionField A.toAffine.genus_functionField
     (place ∘ P) (place_inj.comp hit) (fun i => degree_place _) ha.outside
     (H.carries g) j (fun V e => ha.inside _ (mem_labels.mpr ⟨j,e.symm⟩)) (H'.carries g)
-    ((H.erase (he j)).carries g) hext hσ hρ hlift hfin hcyc hper ?_
-  change 2*(2*finrank S⟮B.toAffine.genericX⟯ B.toAffine.FunctionField+h)*
+    ((H.erase (he j)).carries g) hext hρ hlift hfin (by simpa using hmn) hstable hper ?_
+  change (2*finrank S⟮B.toAffine.genericX⟯ B.toAffine.FunctionField+h)*
     finrank A.toAffine.FunctionField Y < m
   rw [x_degree];exact hm
 
 end
 
-/-! ## Turning a cyclic list of places into a period condition on its support -/
+/-! ## Translation preserves the set of marked places -/
 
 section
 open WeierstrassCurve AWC.Valued AWC.Curve TauCeti
@@ -79,9 +80,7 @@ variable {κ T : Type} [Field κ] [Field T] [Algebra κ T]
     [DecidableEq κ] [DecidableEq T] {W : WeierstrassCurve κ} [W.IsElliptic]
     {n : ℕ} {δ : Gal(T/κ)} {P : W.toAffine.Point}
 
-open Function
-variable {S E : Type} [Field S] [Field E] [Algebra S E]
-    {σ : S ≃+* S} {ρ : E ≃+* E} {j m : ℕ}
+variable {j : ℕ}
 
 theorem periodic_mod {X : Type*} {f : ℕ → X} (hp : ∀ i, f (i+n) = f i) (i : ℕ) :
     f (i%n) = f i := by
@@ -91,48 +90,21 @@ theorem periodic_mod {X : Type*} {f : ℕ → X} (hp : ∀ i, f (i+n) = f i) (i 
     | succ k ih => rw [Nat.mul_succ,← add_assoc,hp,ih]
   exact (h (i%n) (i/n)).symm.trans (congrArg _ (Nat.mod_add_div i n))
 
-theorem place_cycles (he : Extends ρ σ) (hn : 0 < n) (f : ℕ → Place S E)
-    (hp : ∀ i, f (i+n) = f i) (hi : Injective fun i : Fin n => f i.val)
-    (hs : ∀ i, Place.equivOfRingEquiv σ ρ he (f i) = f (i+j))
-    (hm : ∀ i, n ∣ j*i → m ∣ i) :
-    Cycles he (labels (fun i : Fin n => f i.val)) m := by
-  have hv (a i : ℕ) (x : E) : (f (a+j*i)).valuation ((ρ^i) x) = (f a).valuation x := by
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      rw [Nat.mul_succ,← add_assoc,← hs,Place.valuation_equivOfRingEquiv,pow_succ',
-        RingAut.mul_apply,ρ.symm_apply_apply,ih]
-  constructor
-  · intro V hV
-    obtain ⟨a,rfl⟩ := mem_labels.mp hV
-    rw [hs,mem_labels]
-    exact ⟨⟨_,Nat.mod_lt _ hn⟩,periodic_mod hp _⟩
-  intro V hV i he'
-  obtain ⟨a,rfl⟩ := mem_labels.mp hV
-  have eq : f (a.val+j*i) = f a.val := by
-    ext z
-    obtain ⟨x,rfl⟩ := (ρ^i).surjective z
-    rw [hv,he']
-  have hf : (⟨_,Nat.mod_lt (a.val+j*i) hn⟩ : Fin n) = a := hi ((periodic_mod hp _).trans eq)
-  have h : a.val + j*i ≡ a.val + 0 [MOD n] := by
-    rw [Nat.ModEq,add_zero,Nat.mod_eq_of_lt a.isLt]
-    exact congrArg Fin.val hf
-  exact hm _ (Nat.modEq_zero_iff_dvd.mp (Nat.ModEq.add_left_cancel' _ h))
-
 omit [W.IsElliptic] in
 theorem mark_add (P : W.toAffine.Point) (δ : Gal(T/κ)) (Q : (W⁄T).toAffine.Point) (i j : ℕ) :
     act (δ^j) (mark P δ Q i) + base T (j • P) = mark P δ Q (i+j) := by
   rw [mark,mark,map_add,map_nsmul,act_base,map_nsmul,add_assoc,← add_nsmul,← act_mul,
     ← pow_add,add_comm j i]
 
-theorem cycles_by_shift (δ : Gal(T/κ)) (P : W.toAffine.Point)
-    (hn : 0 < n) (f : ℕ → (W⁄T).toAffine.Point)
-    (hp : ∀ i, f (i+n) = f i) (hi : Injective fun i : Fin n => f i.val)
-    (hs : ∀ i, act δ (f i) + base T P = f (i+j))
-    (hm : ∀ i, n ∣ j*i → m ∣ i) :
-    Cycles (shift_over δ P) (labels (fun i : Fin n => place (f i.val))) m :=
-  place_cycles _ hn (fun i => place (f i)) (fun i => congrArg _ (hp i))
-    (place_inj.comp hi) (fun i => (shift_place _ _ _).trans (congrArg _ (hs i))) hm
+theorem stable_by_shift (δ : Gal(T/κ)) (P : W.toAffine.Point)
+    (hn : 0 < n) (f : ℕ → (W⁄T).toAffine.Point) (hp : ∀ i, f (i+n) = f i)
+    (hs : ∀ i, act δ (f i) + base T P = f (i+j)) :
+    ∀ V ∈ labels (fun i : Fin n => place (f i.val)),
+      Place.equivOfRingEquiv _ _ (shift_over δ P) V ∈ labels (fun i : Fin n => place (f i.val)) := by
+  intro V hV
+  obtain ⟨a,rfl⟩ := mem_labels.mp hV
+  rw [shift_place,hs,mem_labels]
+  exact ⟨⟨_,Nat.mod_lt _ hn⟩,congrArg place (periodic_mod hp _)⟩
 
 end
 
@@ -169,18 +141,18 @@ theorem exponent_bound (hd' : 0 < d) (hb : ¬ p^b ∣ j*e) (hd : p^a ∣ e*2*d) 
 
 structure Room (p b d n : ℕ) : Prop where
   enough : labelLoss p b d < n
-  periods : ∃ z : ℕ, n = p^(b-1+z) ∧ 2*(4+labelLoss p b d)*d < p^z
+  periods : ∃ z : ℕ, n = p^(b-1+z) ∧ (4+labelLoss p b d)*d < p^z
 
 /-- A common exponent bound for all degrees at most d. -/
 def threshold (p b d : ℕ) : ℕ :=
   let h := labelLoss p b d
-  b - 1 + Nat.log p (max h (2*(4+h)*d)) + 1
+  b - 1 + Nat.log p (max h ((4+h)*d)) + 1
 
 theorem room {s : ℕ} (h : threshold p b d ≤ s) : Room p b d (p^s) := by
   let l := labelLoss p b d
-  change b - 1 + Nat.log p (max l (2*(4+l)*d)) + 1 ≤ s at h
+  change b - 1 + Nat.log p (max l ((4+l)*d)) + 1 ≤ s at h
   have he : b - 1 + (s-(b-1)) = s := by omega
-  have hz : max l (2*(4+l)*d) < p^(s-(b-1)) := Nat.lt_pow_of_log_lt hp.out.one_lt (by omega)
+  have hz : max l ((4+l)*d) < p^(s-(b-1)) := Nat.lt_pow_of_log_lt hp.out.one_lt (by omega)
   refine ⟨?_,s-(b-1),by rw [he],(le_max_right _ _).trans_lt hz⟩
   exact ((le_max_left _ _).trans_lt hz).trans_le
     (Nat.pow_le_pow_right hp.out.pos (Nat.sub_le _ _))

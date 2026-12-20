@@ -1,7 +1,9 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.Moment
+public import Mathlib.Algebra.Group.Hom.Basic
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.Group
 
 /-! # The two-sheet wreath product -/
@@ -16,11 +18,9 @@ section
 inductive Side where
   | plain
   | cross
-  deriving DecidableEq
+  deriving DecidableEq, Fintype
 
 open Side
-
-instance : Fintype Side := ⟨{plain,cross},by intro x; cases x <;> simp⟩
 
 def Side.times : Side → Side → Side
   | plain, s => s
@@ -48,16 +48,9 @@ instance : CommGroup Side where
   l : G
   r : G
   s : Side
-
-instance [Fintype G] : Fintype (Double G) :=
-  Fintype.ofEquiv (G × G × Side)
-    ⟨fun x => ⟨x.1,x.2.1,x.2.2⟩,fun y => (y.l,y.r,y.s),fun _ => rfl,fun _ => rfl⟩
+  deriving Fintype
 
 namespace Double
-
-omit [Group G] in
-theorem same {x y : Double G} (hl : x.l = y.l) (hr : x.r = y.r) (hs : x.s = y.s) : x = y := by
-  cases x; cases y; simp_all
 
 def coord (x : Double G) : Side → G
   | plain => x.l
@@ -105,27 +98,27 @@ theorem mul_l (x y : Double G) : (x*y).l = x.l * y.coord x.s := rfl
 theorem mul_r (x y : Double G) : (x*y).r = x.r * y.coord (cross*x.s) := rfl
 theorem eq_one (x : Double G) :
     x = 1 ↔ x.l = 1 ∧ x.r = 1 ∧ x.s = plain := by
-  exact ⟨by rintro rfl;exact ⟨rfl,rfl,rfl⟩,fun h => same h.1 h.2.1 h.2.2⟩
+  exact ⟨by rintro rfl;exact ⟨rfl,rfl,rfl⟩,fun h => Double.ext h.1 h.2.1 h.2.2⟩
 
 def sign : Double G →* Side := ⟨⟨Double.s,rfl⟩,fun _ _ => rfl⟩
 
 def first : G →* Double G where
   toFun a := ⟨a,1,plain⟩
   map_one' := rfl
-  map_mul' _ _ := same rfl (one_mul _).symm rfl
+  map_mul' _ _ := Double.ext rfl (one_mul _).symm rfl
 
 def second : G →* Double G where
   toFun a := ⟨1,a,plain⟩
   map_one' := rfl
-  map_mul' _ _ := same (one_mul _).symm rfl rfl
+  map_mul' _ _ := Double.ext (one_mul _).symm rfl rfl
 
 def flip (a : G) : Double G := ⟨a,a⁻¹,cross⟩
 
 theorem first_second (a b : G) : first a * second b = ⟨a,b,plain⟩ :=
-  same (mul_one _) (one_mul _) rfl
+  Double.ext (mul_one _) (one_mul _) rfl
 
 theorem second_first (a b : G) : second a * first b = ⟨b,a,plain⟩ :=
-  same (one_mul _) (mul_one _) rfl
+  Double.ext (one_mul _) (mul_one _) rfl
 
 end Double
 
@@ -200,7 +193,7 @@ def induce (φ : H →* G) (c : G) : J →* Double G where
   toFun g := ⟨s.label φ c g plain,s.label φ c g cross,χ g⟩
   map_one' := by simp [label,s.step_one];rfl
   map_mul' g k := by
-    apply same
+    apply Double.ext
     · rw [mul_l]
       have h (i : Side) : (Double.mk (s.label φ c k plain) (s.label φ c k cross) (χ k)).coord i =
           s.label φ c k i := by cases i <;> rfl

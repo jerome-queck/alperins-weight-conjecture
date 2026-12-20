@@ -2,6 +2,7 @@
 module
 
 public import AWC.Double
+public import AWC.Transfer
 
 /-! # Allowed labels at a point of a quadratic cover -/
 
@@ -71,7 +72,7 @@ def splitLabel (L : G → Prop) (a b : Prop) :
   toFun x := ⟨⟨x.1,x.2,plain⟩,rfl,x.1.property,x.2.property⟩
   invFun y := (⟨y.val.l,y.property.2.1⟩,⟨y.val.r,y.property.2.2⟩)
   left_inv _ := rfl
-  right_inv y := Subtype.ext (same rfl rfl y.property.1.symm)
+  right_inv y := Subtype.ext (Double.ext rfl rfl y.property.1.symm)
 
 def turnLabel (L : G → Prop) (m : Prop) :
     Letter L m × G ≃ Label L (.ramified m) where
@@ -81,7 +82,7 @@ def turnLabel (L : G → Prop) (m : Prop) :
     exact x.1.property⟩
   invFun y := (⟨y.val.l*y.val.r,y.property.2⟩,y.val.r⁻¹)
   left_inv x := Prod.ext (Subtype.ext (mul_inv_cancel_right _ _)) (inv_inv _)
-  right_inv y := Subtype.ext (same (mul_inv_cancel_right _ _) (inv_inv _) y.property.1.symm)
+  right_inv y := Subtype.ext (Double.ext (mul_inv_cancel_right _ _) (inv_inv _) y.property.1.symm)
 
 end
 
@@ -151,7 +152,7 @@ theorem first_turn (x : G) : Commute (of R (Double G) (first x)) (turns R G) := 
   rw [← map_mul,← map_mul]
   apply congrArg
   change first x * Double.flip a = Double.flip (x*a) * first x
-  apply same
+  apply Double.ext
   · exact (mul_one _).symm
   · change 1*a⁻¹ = (x*a)⁻¹*x
     simp [mul_assoc]
@@ -164,7 +165,7 @@ theorem second_turn (x : G) : Commute (of R (Double G) (second x)) (turns R G) :
   rw [← map_mul,← map_mul]
   apply congrArg
   change second x * Double.flip a = Double.flip (a*x⁻¹) * second x
-  apply same
+  apply Double.ext
   · change 1*a = a*x⁻¹*x
     simp
   · change x*a⁻¹ = (a*x⁻¹)⁻¹*1
@@ -193,7 +194,7 @@ theorem change_side (hc : Central d) : right d * turns R G = left d * turns R G 
   apply congrArg
   apply congrArg
   change second b * Double.flip a = Double.flip a * first (a*b*a⁻¹)
-  apply same
+  apply Double.ext
   · change 1*a = a*1
     simp
   · change b*a⁻¹ = a⁻¹*(a*b*a⁻¹)

@@ -4,56 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The blockwise Alperin weight conjecture in Lean</title>
-  <meta name="description" content="A Lean 4 formalization of Alperin’s weight conjecture for every finite group and prime, in its global and blockwise numerical forms.">
   <link rel="canonical" href="https://jerome-queck.github.io/alperins-weight-conjecture/">
+  <link rel="stylesheet" href="./style.css">
+  <meta name="description" content="A Lean proof of Alperin’s weight conjecture for every finite group and prime, counting irreducible Brauer characters and weights in each block.">
   <meta name="citation_title" content="The blockwise Alperin weight conjecture in Lean">
-  <meta name="citation_author" content="OpenAI models">
+  <meta name="citation_author" content="Jerome Queck">
   <meta name="citation_publication_date" content="2026/12/14">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/">
   <meta name="citation_pdf_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/alperins-weight-conjecture.pdf">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Alperin’s weight conjecture in Lean">
   <meta property="og:title" content="The blockwise Alperin weight conjecture in Lean">
-  <meta property="og:description" content="A Lean 4 formalization of Alperin’s weight conjecture for every finite group and prime, in its global and blockwise numerical forms.">
+  <meta property="og:description" content="A Lean proof of Alperin’s weight conjecture for every finite group and prime, counting irreducible Brauer characters and weights in each block.">
   <meta property="og:url" content="https://jerome-queck.github.io/alperins-weight-conjecture/">
-  <meta property="og:locale" content="en_US">
-  <link rel="stylesheet" href="./style.css">
-  <meta name="citation_language" content="en">
-  <meta name="citation_abstract_html_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/">
   <meta name="twitter:card" content="summary">
   <meta name="google-site-verification" content="YsvH64TVtJV_xmDWPqe4SA5sAe2YrEJOXZQqipCm_LY">
   <meta name="msvalidate.01" content="1AA7F816CED193F4CC2324072EAF570B">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ScholarlyArticle",
-      "@id": "https://jerome-queck.github.io/alperins-weight-conjecture/#paper",
-      "url": "https://jerome-queck.github.io/alperins-weight-conjecture/",
-      "name": "The blockwise Alperin weight conjecture in Lean",
-      "headline": "The blockwise Alperin weight conjecture in Lean",
-      "description": "A Lean 4 formalization of Alperin’s weight conjecture for every finite group and prime, in its global and blockwise numerical forms.",
-      "datePublished": "2026-12-14",
-      "inLanguage": "en",
-      "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/main/LICENSE",
-      "encoding": {
-        "@type": "MediaObject",
-        "contentUrl": "https://jerome-queck.github.io/alperins-weight-conjecture/alperins-weight-conjecture.pdf",
-        "encodingFormat": "application/pdf"
-      }
-    },
-    {
-      "@type": "SoftwareSourceCode",
-      "name": "Alperin’s weight conjecture in Lean",
-      "codeRepository": "https://github.com/jerome-queck/alperins-weight-conjecture",
-      "programmingLanguage": "Lean 4",
-      "runtimePlatform": "Lean 4.36.0",
-      "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/main/LICENSE",
-      "subjectOf": {
-        "@id": "https://jerome-queck.github.io/alperins-weight-conjecture/#paper"
-      }
-    }
-  ]
+  "@type": "ScholarlyArticle",
+  "url": "https://jerome-queck.github.io/alperins-weight-conjecture/",
+  "name": "The blockwise Alperin weight conjecture in Lean",
+  "headline": "The blockwise Alperin weight conjecture in Lean",
+  "description": "A Lean proof of Alperin’s weight conjecture for every finite group and prime, counting irreducible Brauer characters and weights in each block.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-20",
+  "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/LICENSE",
+  "author": {
+    "@type": "Person",
+    "name": "Jerome Queck",
+    "url": "https://github.com/jerome-queck"
+  },
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://jerome-queck.github.io/alperins-weight-conjecture/alperins-weight-conjecture.pdf",
+    "encodingFormat": "application/pdf"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Alperin’s weight conjecture in Lean",
+    "codeRepository": "https://github.com/jerome-queck/alperins-weight-conjecture",
+    "programmingLanguage": "Lean 4",
+    "runtimePlatform": "Lean 4.37.1"
+  }
 }
   </script>
 </head>
@@ -69,41 +65,37 @@
       <header class="paper-header">
         <p class="paper-type">Main paper</p>
         <h1>The blockwise Alperin weight conjecture in Lean</h1>
-        <p class="byline">OpenAI models <span aria-hidden="true">·</span> Independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time></p>
-        <p>For every finite group and prime, this Lean 4 formalization proves the global and blockwise counts in Alperin’s weight conjecture.</p>
+        <p class="byline"><a rel="author" href="https://github.com/jerome-queck">Jerome Queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time> <span aria-hidden="true">·</span> Revised <time datetime="2026-12-20">December 20, 2026</time></p>
         <div class="actions">
           <a class="primary" href="alperins-weight-conjecture.pdf" type="application/pdf" aria-label="Read PDF of The blockwise Alperin weight conjecture in Lean">Read PDF</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Audit.lean#L82-L92">Ordinary Lean statement</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Audit.lean#L39-L43">Modular Lean statement</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/README.md">Build and verify</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/CharacterSums.lean#L172">Lean theorem</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/README.md">Check the proof</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/alperins-weight-conjecture.tex">TeX source</a>
         </div>
       </header>
       <section class="section" aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
-        <p>We formalize in Lean the numerical blockwise Alperin weight conjecture. For each <i>p</i>-block of a finite group, we prove that the number of simple modules is the number of conjugacy classes of weights belonging to the block. We treat both projective simple modules of normalizer quotients and ordinary characters of defect zero. The proof uses the divisibility of weighted counts of generating tuples on a punctured torus.</p>
+        <p>We formalize in Lean the numerical blockwise Alperin weight conjecture. For each <i>p</i>-block of a finite group, we prove that the number of simple modules is the number of conjugacy classes of weights belonging to the block. We treat both projective simple modules of normalizer quotients and ordinary characters of defect zero. With any one reduction of the algebraic integers we count irreducible Brauer characters on one side and test the local characters on class sums on the other. We follow OpenAI's proof by counting covers of a punctured torus.</p>
       </section>
-      <section class="section" aria-labelledby="assignment">
-        <h2 id="assignment">Block assignment</h2>
-        <p>Over an algebraically closed field of characteristic <i>p</i>, summing the counts over all blocks gives the global equality. For ordinary weights, the <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/CharacterSums.lean#L92-L118">class-sum test</a> is equivalent to the <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Block/BrauerInduction.lean#L25-L31">central-character criterion for block induction</a>.</p>
+      <section class="section" aria-labelledby="argument">
+        <h2 id="argument">Which weights belong to a block?</h2>
+        <p>For each conjugacy class, sum the local character over its intersection with the normalizer. Divide by the degree before reducing modulo the prime. The <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/Challenge.lean">statement</a> uses this test. The <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/Block/InductionTheorem.lean">block induction theorem</a> gives the count with normalizer blocks. A separate <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/CompareOpenAI.lean">comparison</a> proves the equality using OpenAI’s definitions.</p>
       </section>
       <section class="section" aria-labelledby="related">
         <h2 id="related">Companion papers</h2>
         <ul class="papers">
-          <li>
-            <a href="./generating-tuples/">Generating tuples and marked elliptic curves in Lean</a>
+          <li><a href="./generating-tuples/">Generating tuples and marked elliptic curves in Lean</a>
             <a class="paper-pdf" href="./generating-tuples/generating-tuples.pdf" type="application/pdf" aria-label="PDF of Generating tuples and marked elliptic curves in Lean">PDF</a>
-            <p>The counting argument and its Lean formalization.</p>
-          </li>
-          <li>
-            <a href="./weighted-covers/">Weighted counts on marked elliptic covers</a>
+            <p>A divisibility bound for ordered generating tuples on a punctured torus with local monodromy of prime-power order.</p></li>
+          <li><a href="./weighted-covers/">Weighted counts on marked elliptic covers</a>
             <a class="paper-pdf" href="./weighted-covers/weighted-covers.pdf" type="application/pdf" aria-label="PDF of Weighted counts on marked elliptic covers">PDF</a>
-            <p>Compatible inertia generators and simultaneous subgroup divisibility.</p>
-          </li>
+            <p>Weighted generating tuples, uniform divisibility and orbit counts with prescribed conjugacy classes.</p></li>
         </ul>
       </section>
     </article>
     <footer class="credit">
-      <p>An independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> using OpenAI models in Codex. The mathematical strategy draws on <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf">OpenAI’s September 2026 preprint</a>. <a href="sitemap.xml">Sitemap</a></p>
+      <p>Jerome Queck initiated and maintains this project. OpenAI models in Codex developed the arguments, wrote the Lean proofs and drafted the papers, following the strategy of <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf">OpenAI’s September preprint</a>. Independent human review remains open.</p>
+      <p><a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/reasoning_traces/README.md">Sources and AI roles</a> · <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/CITATION.cff">Cite this edition</a> · <a href="./sitemap.xml">Sitemap</a></p>
     </footer>
   </main>
 </body>

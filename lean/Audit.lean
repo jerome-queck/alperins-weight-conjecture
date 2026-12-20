@@ -5,7 +5,7 @@ open AWC
 
 universe u
 
-example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
+private theorem modular_pairs (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
     [Group G] [Finite G] :
     Nat.card (SimpleClass k G) = Nat.card (Weight.Classes p k G) :=
   alperin_weight_pairs p k G
@@ -22,7 +22,7 @@ example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClos
 #print axioms AWC.alperin_weight_pair_bijection
 #print axioms AWC.alperin_weight_regular
 
-example (p : ℕ) [Fact p.Prime] (G : Type) [Group G] [Finite G] :
+private theorem ordinary_classes (p : ℕ) [Fact p.Prime] (G : Type) [Group G] [Finite G] :
     Nat.card (Regular p G) = Nat.card (Ordinary.Classes p ℂ G) :=
   alperin_weight_complex p G
 
@@ -37,7 +37,7 @@ example (p : ℕ) [Fact p.Prime] (G : Type) [Group G] [Finite G] :
 
 open scoped MonoidAlgebra
 
-example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
+private theorem block_pairs (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
     [Group G] [Finite G] (E : k[G]) (h : Block.IsBlock E) :
     Nat.card {X : SimpleClass k G // Block.Selected E X} =
       Nat.card {X : Weight.Classes p k G // Block.weightSelected h.central X} :=
@@ -53,7 +53,7 @@ example (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClos
 #print axioms AWC.blockwise_alperin_weight
 #print axioms AWC.blockwise_alperin_weight_bijection
 
-example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed k]
+private theorem block_characters (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed k]
     [Group G] [Finite G] (σ : Block.Character.Integers ℂ →+* k)
     (E : k[G]) (h : Block.IsBlock E) :
     Nat.card {X : SimpleClass k G // Block.Selected E X} =
@@ -80,7 +80,7 @@ example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed
 
 open AWC.Block.Character
 
-example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed k]
+private theorem central_action (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed k]
     [Group G] [Finite G] (σ : Integers ℂ →+* k) (E : k[G]) (h : Block.IsBlock E) :
     Nat.card {X : SimpleClass k G // act X E = 1} =
       Nat.card {c : Ordinary.Classes p ℂ G //
@@ -95,7 +95,7 @@ example (p : ℕ) [Fact p.Prime] (k G : Type) [Field k] [CharP k p] [IsAlgClosed
 /- Test the character form against TauCeti's block and induction predicates.
 The radical condition is equality inside the normalizer. -/
 
-example (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p] [IsAlgClosed k] :
+private theorem brauer_induction (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p] [IsAlgClosed k] :
     ∃ σ : Integers ℂ →+* k, ∀ (G : Type) [Group G] [Finite G]
       (E : Subalgebra.center k k[G]), TauCeti.IsBlockIdempotent E →
       0 < Nat.card (IBr p σ E.val) ∧

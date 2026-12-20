@@ -10,7 +10,7 @@ The specification imports one project file, which uses Mathlib. The proof identi
 
 ## Run the checks
 
-Install [Elan](https://github.com/leanprover/elan), Git and Python 3. From this directory, with several gigabytes of free space for dependencies and proof exports, run
+Install [Elan](https://github.com/leanprover/elan), Git and Python 3. Allow space for the dependencies and over 1 GB per retained proof export. From this directory run
 
 ```sh
 ulimit -s 64000
@@ -20,7 +20,9 @@ for file in Audit Counting BlockCounts CharacterSums
 do
   lake env lean --trust=0 "$file.lean" || exit 1
 done
-python3 -B check.py
+work=$(mktemp -d)
+python3 -B check.py --keep "$work/reader" || exit 1
+lake env leanchecker --from-export "$work/reader/proof.jsonl"
 ```
 
 | File | Reports | Coverage |
@@ -30,14 +32,16 @@ python3 -B check.py
 | [BlockCounts](BlockCounts.lean) | 9 | Finiteness, positivity, radical subgroups and normalizer bounds |
 | [CharacterSums](CharacterSums.lean) | 6 | Integrality, class tests and the character statement |
 
-The 80 reports may use only `propext`, `Classical.choice` and `Quot.sound`. [check.py](check.py) exports all 80 results with their dependencies. It requires Nanoda to reject the export with `propext` disallowed, then accept it with the three permitted axioms. Add `--keep /path/to/new-directory` to retain the export.
+The 80 reports may use only `propext`, `Classical.choice` and `Quot.sound`. [check.py](check.py) exports the proofs and their dependencies. Nanoda must reject the export with `propext` disallowed, then accept it with all three axioms allowed. The last command replays the same file in an empty Lean kernel.
 
-For a fresh Lean kernel replay after the build, run `lake env leanchecker --fresh -v AWC`. This can take considerably longer than the declaration audit.
+The optional `lake env leanchecker --fresh -v AWC` also checks unused imports. On Lean 4.37.1 a run reached 25 GiB while checking an imported winding number theorem outside the exported proofs.
 
 ## Compare with OpenAI’s definitions
 
 ```sh
-python3 -B check.py --openai
+work=$(mktemp -d)
+python3 -B check.py --openai --keep "$work/comparison" || exit 1
+lake env leanchecker --from-export "$work/comparison/proof.jsonl"
 ```
 
 This adds one theorem to the export. [CompareOpenAI.lean](CompareOpenAI.lean) proves `0 < l B ∧ l B = Nat.card (W p B)` using OpenAI’s [block, simple module and weight definitions](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/RepresentationTheory/AlperinWeights/Brauer.lean). It matches the quotient relations, the character degree test and the assignment to a block, then uses OpenAI’s choice of reduction.

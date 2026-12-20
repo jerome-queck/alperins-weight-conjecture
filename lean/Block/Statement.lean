@@ -1,6 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.Invariant
+public import Block.Projection
 public import Block.Weights
 
 /-! # The modular blockwise Alperin weight conjecture -/
@@ -12,13 +13,6 @@ open Function MonoidAlgebra Subgroup
 open scoped MonoidAlgebra Classical
 universe u
 variable {p : ℕ} {k G : Type u} [Field k] [Group G]
-
-/-- A nonzero primitive idempotent in the centre of the group algebra. -/
-structure IsBlock (E : k[G]) : Prop where
-  central : Central E
-  idempotent : IsIdempotentElem E
-  nonzero : E ≠ 0
-  primitive : ∀ F : k[G], Central F → IsIdempotentElem F → F * E = F → F = 0 ∨ F = E
 
 variable [Finite G] {E : k[G]}
 

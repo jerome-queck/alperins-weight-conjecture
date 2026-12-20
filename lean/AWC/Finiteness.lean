@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.Definitions
@@ -44,35 +45,29 @@ theorem head_contains (M : Type u) [AddCommGroup M] [Module R M] [IsSimpleModule
   change (1 : R) • x = (0 : M) at hx'
   exact hx (by simpa using hx')
 
-theorem head_component (M : Type u) [AddCommGroup M] [Module R M] [IsSimpleModule R M] :
-    isotypicComponent R (Head R) M ∈ isotypicComponents R (Head R) := by
-  obtain ⟨U, ⟨e⟩⟩ := head_contains R M
-  exact ⟨U, IsSimpleModule.congr e.symm, e.isotypicComponent_eq⟩
-
-theorem equiv_of_component_eq (M N : Type u) [AddCommGroup M] [AddCommGroup N]
-    [Module R M] [Module R N] [IsSimpleModule R M] [IsSimpleModule R N]
-    (h : isotypicComponent R (Head R) M = isotypicComponent R (Head R) N) :
-    Nonempty (M ≃ₗ[R] N) := by
-  obtain ⟨U, ⟨e⟩⟩ := head_contains R M
-  have := IsSimpleModule.congr e.symm
-  have le : U ≤ isotypicComponent R (Head R) N :=
-    h ▸ (show U ≤ isotypicComponent R (Head R) M from le_sSup ⟨e.symm⟩)
-  obtain ⟨f⟩ := isIsotypicOfType_submodule_iff.mp
-    (IsIsotypicOfType.isotypicComponent R (Head R) N) U le
-  exact ⟨e.trans f⟩
 end Head
 
+/-- A simple occurs in the head of the regular module. Its isotypic
+component there determines its class, and there are only finitely many. -/
 instance simpleClassFinite [Finite G] : Finite (SimpleClass k G) := by
   have := IsArtinianRing.of_finite k k[G]
   have := IsNoetherianRing.of_finite k k[G]
-  let f : SimpleClass k G → isotypicComponents k[G] (Head k[G]) :=
-    fun x => ⟨_, head_component k[G] x.out.ρ.asModule⟩
-  refine Finite.of_injective f ?_
-  intro x y h
-  obtain ⟨e⟩ := equiv_of_component_eq k[G] x.out.ρ.asModule y.out.ρ.asModule
-    (congrArg Subtype.val h)
-  have eq := Irrep.cls_eq_of_linearEquiv (S := x.out) (T := y.out) e
-  exact (Quotient.out_eq x).symm.trans (eq.trans (Quotient.out_eq y))
+  let H := Head k[G]
+  let f (X : SimpleClass k G) := isotypicComponent k[G] H X.out.ρ.asModule
+  have hf (X : SimpleClass k G) : f X ∈ isotypicComponents k[G] H := by
+    obtain ⟨U,⟨e⟩⟩ := head_contains k[G] X.out.ρ.asModule
+    exact ⟨U, IsSimpleModule.congr e.symm, e.isotypicComponent_eq⟩
+  refine Finite.of_injective (fun X => (⟨f X,hf X⟩ : isotypicComponents k[G] H)) ?_
+  intro X Y h
+  obtain ⟨U,⟨e⟩⟩ := head_contains k[G] X.out.ρ.asModule
+  have := IsSimpleModule.congr e.symm
+  have hu : U ≤ f Y := by
+    rw [← show f X = f Y from congrArg Subtype.val h]
+    exact le_sSup ⟨e.symm⟩
+  obtain ⟨g⟩ := isIsotypicOfType_submodule_iff.mp
+    (IsIsotypicOfType.isotypicComponent k[G] H Y.out.ρ.asModule) _ hu
+  have eq := Irrep.cls_eq_of_linearEquiv (S := X.out) (T := Y.out) (e.trans g)
+  exact (Quotient.out_eq X).symm.trans (eq.trans (Quotient.out_eq Y))
 
 instance projectiveClassesFinite [Finite G] : Finite (ProjectiveClasses k G) :=
   inferInstanceAs (Finite {c : SimpleClass k G // c ∈ ProjectiveClasses k G})

@@ -1,16 +1,22 @@
 cff-version: 1.2.0
-message: "If you use this Lean formalization, please cite it using this metadata."
+message: "Please cite this version for the Lean formalization. Cite the original mathematical sources for their results."
 type: software
 title: "Alperin’s weight conjecture in Lean"
 authors:
-  - name: "OpenAI models (independent project by jerome-queck)"
-date-released: 2026-12-14
-commit: 87c63cf8bcf376755f344580df9ee26c23e398ec
+  - family-names: Queck
+    given-names: Jerome
+version: "2026.12.20"
+date-released: 2026-12-20
 license: Apache-2.0
 repository-code: https://github.com/jerome-queck/alperins-weight-conjecture
 url: https://jerome-queck.github.io/alperins-weight-conjecture/
+abstract: >-
+  An AI-assisted Lean formalization of the numerical global and blockwise
+  Alperin weight equalities and the geometric tuple-counting argument.
+  The research record describes the mathematical sources, human role,
+  model contributions and verification limits.
 keywords:
   - Alperin’s weight conjecture
   - Lean
-  - formal verification
   - modular representation theory
+  - finite groups

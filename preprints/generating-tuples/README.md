@@ -1,13 +1,9 @@
 # Generating tuples and marked elliptic curves in Lean
 
-[Paper](generating-tuples.pdf) · [Source](generating-tuples.tex) · [Lean statement](../../lean/Counting.lean) · [Main paper](../../alperins-weight-conjecture.pdf)
+Jerome Queck · 20 December 2026
 
-Theorem 1.1 counts generating tuples with nonidentity local entries of $p$-power order. The sphere comparison and Proposition 1.3 on rigidity also enter the [weighted companion](../weighted-covers/weighted-covers.pdf).
+[Paper](generating-tuples.pdf) · [TeX](generating-tuples.tex) · [Lean](../../lean/Counting.lean) · [Build](../../CONTENTS.md#building-the-papers)
 
-## Build
+For a group $G$ with trivial $p$-core, take $p^s$ ordered punctures with nonidentity $p$-power monodromy. Theorem 1.1 gives an explicit threshold for $s$ beyond which the generating count is divisible by $p^b|G|_p$, where $|G|_p$ is the $p$-part of the group order. Sections 3–5 realize the count on covers. Sections 6–9 rule out small orbits.
 
-Run `latexmk -pdf -interaction=nonstopmode -halt-on-error generating-tuples.tex` here. See the [TeX requirements](../../CONTENTS.md#building-the-papers) and the [Lean proof guide](../../lean/README.md).
-
-## Citation
-
-OpenAI models. *Generating tuples and marked elliptic curves in Lean*. Independent project maintained by jerome-queck, 14 December 2026. [Source repository](https://github.com/jerome-queck/alperins-weight-conjecture).
+[Weighted covers](../weighted-covers/) uses the same rigidity result for elements of mixed order. See the [research record](../../reasoning_traces/) for sources and AI contributions.

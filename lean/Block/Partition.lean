@@ -1,7 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.BrauerInduction
-public import Block.UniqueBlock
+public import Block.Assignment
 
 /-! # The block partitions of the global and local sets -/
 
@@ -14,29 +14,25 @@ universe u
 variable {k G : Type u} [Field k] [IsAlgClosed k] [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] [CharP k p]
 
-theorem simple_unique_block (X : SimpleClass k G) : ∃! E : k[G], IsBlock E ∧ Selected E X :=
-  unique_block (act X).toAddMonoidHom (map_one (act X))
-    (fun _ _ _ _ => map_mul (act X) _ _) (fun _ he hi => selected_or_zero he hi X)
-
 omit [IsAlgClosed k] in
-theorem atSubgroup_one (Q : Subgroup G) : atSubgroup Q (1 : k[G]) = 1 := by
-  have h : (⟨1,(N Q).one_mem⟩ : N Q) = 1 := rfl
-  rw [← map_one (of k G),atSubgroup_mem Q (N Q).one_mem,h,map_one,map_one]
+/-- A character of the centre selects a unique primitive summand. -/
+private theorem unique_block (φ : Center k G →ₐ[k] k) (P : k[G] → Prop)
+    (hp : ∀ z : Center k G, P z.val ↔ φ z = 1) :
+    ∃! E : k[G], IsBlock E ∧ P E := by
+  obtain ⟨b, ⟨hb, hφ⟩, hu⟩ := TauCeti.existsUnique_isBlockIdempotent_apply_eq_one φ
+  refine ⟨b.val, ⟨(isBlock_iff b).mpr hb, (hp b).mpr hφ⟩, fun a ha => ?_⟩
+  exact congrArg Subtype.val (hu (inCenter ha.1.central)
+    ⟨(isBlock_iff _).mp ha.1, (hp _).mp ha.2⟩)
+
+theorem simple_unique_block (X : SimpleClass k G) : ∃! E : k[G], IsBlock E ∧ Selected E X := by
+  obtain ⟨φ, hφ⟩ := scalarCharacter X
+  exact unique_block φ _ (selected_iff_scalar hφ)
 
 theorem weight_unique_block (W : Weight.Pair p k G) :
     ∃! E : k[G], IsBlock E ∧ belongs E W := by
-  let Q := W.1.val
-  let Y := W.2.val
-  let L := (act Y).toAddMonoidHom.comp (atSubgroup Q).toAddMonoidHom
-  apply unique_block L
-  · change act Y (atSubgroup Q 1) = 1
-    rw [atSubgroup_one,map_one]
-  · intro a b ha hb
-    change act Y (atSubgroup Q (a*b)) = act Y (atSubgroup Q a) * act Y (atSubgroup Q b)
-    rw [atSubgroup_mul W.1.property ha hb,map_mul]
-  · intro a ha hi
-    exact selected_or_zero (atSubgroup_central W.1.property ha)
-      (atSubgroup_idem W.1.property ha hi) Y
+  obtain ⟨φ, hφ⟩ := scalarCharacter W.2.val
+  exact unique_block (φ.comp (atCenter W.1.property)) _
+    (fun z => selected_iff_scalar hφ (atCenter W.1.property z))
 
 namespace Character
 variable {F : Type u} [Field F] [IsAlgClosed F] [CharZero F]

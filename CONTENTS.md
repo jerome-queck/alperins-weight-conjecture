@@ -1,58 +1,49 @@
-# Manuscript map
+# Guide to the proofs
 
-[Check the proof](lean/README.md) · [Read the statements](lean/Audit.lean) · [Research record](reasoning_traces/README.md)
+[Main paper](alperins-weight-conjecture.pdf) · [Main TeX source](alperins-weight-conjecture.tex) · [Run Lean](lean/README.md) · [Sources and credits](reasoning_traces/)
 
-## [The blockwise Alperin weight conjecture in Lean](alperins-weight-conjecture.pdf)
+## The blockwise Alperin weight conjecture in Lean
 
-[TeX source](alperins-weight-conjecture.tex) · [Modular theorem](lean/Block/Theorem.lean) · [Ordinary theorem](lean/Block/InductionTheorem.lean)
+For a short first reading, start with the two blocks of $S_3$ in §9. Then compare the [specification](lean/Challenge.lean) with the [definitions](lean/AWC/CharacterStatement.lean). Every reduction in the theorem is fixed before the group and block are chosen.
 
-| Section | Argument | Lean entry points |
+| Section | Question | Lean files |
 | --- | --- | --- |
-| 1 | Modular and ordinary statements | [Statement](lean/Block/Statement.lean), [OrdinaryTheorem](lean/Block/OrdinaryTheorem.lean) |
-| 2 | Coefficient restriction and normal subgroups | [Projection](lean/Block/Projection.lean), [Reduction](lean/AWC/Reduction.lean) |
-| 3 | Transfer and the projectivity test | [Brauer](lean/AWC/Brauer.lean), [Detector](lean/AWC/Detector.lean), [Root](lean/Block/Root.lean) |
-| 4 | Decomposition by sections and the uniform rank | [Sections](lean/Block/Sections.lean), [Rank](lean/Block/Rank.lean), [Uniform](lean/Block/Uniform.lean) |
-| 5 | Cancellation on chains and the weight sum | [Chain](lean/Block/Chain.lean), [Vanishing](lean/Block/Vanishing.lean), [Weights](lean/Block/Weights.lean) |
-| 6 | Weighted count and trace congruence | [Divisibility](lean/Block/Divisibility.lean), [TraceLift](lean/Block/TraceLift.lean), [Uniform](lean/Block/Uniform.lean) |
-| 7 | Induction and the modular count | [Criterion](lean/Block/Criterion.lean), [Induction](lean/Block/Induction.lean), [Theorem](lean/Block/Theorem.lean) |
-| 8 | Defect zero and Brauer induction | [DefectCount](lean/AWC/DefectCount.lean), [Correspondence](lean/Block/Correspondence.lean), [BrauerInduction](lean/Block/BrauerInduction.lean), [Partition](lean/Block/Partition.lean) |
-| 9 | Worked example and formal statements | [Statement audit](lean/Audit.lean), [Block counts](lean/BlockCounts.lean), [Character sums](lean/CharacterSums.lean), [Proof guide](lean/README.md) |
+| 1–2 | Which weights belong to a block? | [Membership](lean/Block/Statement.lean), [Brauer map](lean/Block/Projection.lean) |
+| 3–4 | Which ranks detect projective simples? | [Transfer](lean/AWC/TransferScalar.lean), [cocenter](lean/AWC/Cocenter.lean), [sections](lean/Block/Rank.lean) |
+| 5 | Which terms cancel on subgroup chains? | [Cancellation](lean/Block/Cancellation.lean), [weight sum](lean/Block/MassChain.lean) |
+| 6 | How do tuple counts control traces? | [Exact images](lean/Block/WeightedTuples.lean), [multisets](lean/Block/TupleOrbits.lean), [trace congruence](lean/Block/Uniform.lean) |
+| 6–7 | Why does the uniform count alone suffice? | [Conditional reduction](lean/Block/TupleReduction.lean), [induction](lean/Block/Induction.lean) |
+| 7 | Where is the hypothesis proved? | [Weighted divisibility](lean/Block/Divisibility.lean), [unconditional count](lean/Block/Theorem.lean) |
+| 7.1 | When do the block and its Brauer correspondent have equal counts? | [Normalizer bounds](lean/Block/Defect.lean), [unique correspondent](lean/BlockCounts.lean) |
+| 8 | How do ordinary weights and Brauer characters enter? | [Defect zero](lean/Block/Correspondence.lean), [normalizer block](lean/Block/NormalizerBlock.lean), [Brauer values](lean/Block/BrauerFunctions.lean) |
+| 9 | How are the two counts checked? | [Class sums](lean/CharacterSums.lean), [comparison](lean/CompareOpenAI.lean), [GAP examples](examples.g) |
 
-The first companion proves the geometric inputs. The second applies them to Theorem 6.1 of the main paper.
+The [optional comparison](lean/README.md#compare-with-openais-definitions) uses the counts in OpenAI’s definition file. This edition covers the numerical equality, the tuple theorem and the normalizer bounds. OpenAI’s principal-block bounds and later applications are outside its scope.
 
-## [Generating tuples and marked elliptic curves in Lean](preprints/generating-tuples/generating-tuples.pdf)
+## Geometric companions
 
-[TeX source](preprints/generating-tuples/generating-tuples.tex) · [Standalone theorem](lean/Counting.lean)
+**[Generating tuples and marked elliptic curves](preprints/generating-tuples/)** proves divisibility for nonidentity elements of $p$-power order.
 
-| Sections | Argument | Lean entry points |
+| Sections | Argument | Lean files |
 | --- | --- | --- |
-| 1–2 | Stabilizers and descent of the geometric quotient | [SmallStabilizer](lean/AWC/SmallStabilizer.lean), [RigidCount](lean/AWC/RigidCount.lean) |
-| 3 | Inertia generators and existence of sphere covers | [SphereGenerators](lean/AWC/SphereGenerators.lean), [FillingTheorem](lean/AWC/FillingTheorem.lean) |
-| 4–5 | Counting on two sheets and changing the field of constants | [FlipCoefficient](lean/AWC/FlipCoefficient.lean), [SphereComparison](lean/AWC/SphereComparison.lean), [ComplexComparison](lean/AWC/ComplexComparison.lean) |
-| 6 | Torsion, marks and periods | [LiftTorsion](lean/AWC/LiftTorsion.lean), [PlacePeriods](lean/AWC/PlacePeriods.lean), [MarkObstruction](lean/AWC/MarkObstruction.lean) |
-| 7 | Specialization and the period divisor | [FaithfulResidue](lean/AWC/FaithfulResidue.lean), [MovingConstants](lean/AWC/MovingConstants.lean) |
-| 8 | The inseparable genus bound | [InseparableGenus](lean/AWC/InseparableGenus.lean), [MixedHurwitz](lean/AWC/MixedHurwitz.lean) |
-| 9–10 | Connectedness, ramification and conclusion | [GeometricConnected](lean/AWC/GeometricConnected.lean), [ExcludeCover](lean/AWC/ExcludeCover.lean), [RigidFamily](lean/AWC/RigidFamily.lean) |
+| 1–2 | Descend a small orbit | [Stabilizer](lean/AWC/SmallStabilizer.lean), [rigid count](lean/AWC/RigidCount.lean) |
+| 3 | Complete a cover of the punctured sphere | [Filling](lean/AWC/FillingTheorem.lean), [prescribed pole](lean/AWC/PrescribedPole.lean) |
+| 4–5 | Count on two sheets and descend to the original field | [Assignments](lean/AWC/SheetBounds.lean), [comparison](lean/AWC/ComplexComparison.lean) |
+| 6–9 | Exclude short periods by specialization | [Degree](lean/AWC/DegreeComparison.lean), [genus](lean/AWC/InseparableGenus.lean), [obstruction](lean/AWC/MarkObstruction.lean) |
+| 10 | Combine the two inputs | [Uniform bound](lean/AWC/RigidFamily.lean), [count](lean/Counting.lean) |
 
-## [Weighted counts on marked elliptic covers](preprints/weighted-covers/weighted-covers.pdf)
-
-[TeX source](preprints/weighted-covers/weighted-covers.tex) · [Weighted divisibility theorem](lean/Block/Divisibility.lean)
-
-| Sections | Argument | Lean entry points |
-| --- | --- | --- |
-| 1–2 | Moments and the two-sheeted count | [Moment](lean/Block/Moment.lean), [Record](lean/Block/Record.lean), [Saturation](lean/Block/Saturation.lean) |
-| 3 | Common normalization of inertia generators | [Orientation](lean/Block/Orientation.lean), [Torus](lean/Block/Torus.lean) |
-| 4 | Compatible choices and passage to the field of definition | [Powers](lean/Block/Powers.lean), [Formula](lean/Block/Formula.lean), [Elliptic](lean/Block/Elliptic.lean) |
-| 5–6 | Orbit sizes for each image and the Lean statement | [Divisor](lean/Block/Divisor.lean), [Family](lean/Block/Family.lean), [ImageMass](lean/Block/ImageMass.lean), [Criterion](lean/Block/Criterion.lean) |
+**[Weighted counts on marked elliptic covers](preprints/weighted-covers/)** allows arbitrary $p$-singular elements, including those of mixed order. Sections 2–4 [orient the inertia generators](lean/Block/Orientation.lean) and [compare weights](lean/Block/Formula.lean). Sections 5–6 [count exact images](lean/Block/Images.lean) and [extract coefficients](lean/Block/TupleOrbits.lean).
 
 ## Building the papers
 
-Use TeX Live with `latexmk`, pdfLaTeX, AMS-LaTeX, Latin Modern, microtype, mathtools, mathrsfs, booktabs, enumitem, needspace, geometry, hyperref and bookmark. From the repository root, run
+With TeX Live, `latexmk` and pdfLaTeX installed, run at the repository root
 
 ```sh
-latexmk -pdf -interaction=nonstopmode -halt-on-error alperins-weight-conjecture.tex
-(cd preprints/generating-tuples && latexmk -pdf -interaction=nonstopmode -halt-on-error generating-tuples.tex)
-(cd preprints/weighted-covers && latexmk -pdf -interaction=nonstopmode -halt-on-error weighted-covers.tex)
+export TZ=UTC SOURCE_DATE_EPOCH=1797724800 FORCE_SOURCE_DATE=1
+for paper in alperins-weight-conjecture.tex preprints/*/*.tex
+do
+  latexmk -norc -cd -pdf -interaction=nonstopmode -halt-on-error "$paper" || exit 1
+done
 ```
 
-Each source includes its bibliography. The papers link their proof modules at [revision 4d7b8aa](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a/lean) and one another at the current public URLs. Their layout follows the [December release](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/history.md) of openai/math, including its [AMS article style](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex).
+Each source includes its bibliography. PDF bytes can vary across TeX installations. Links to Lean files target [this edition](https://github.com/jerome-queck/alperins-weight-conjecture/tree/v2026.12.20/lean). The layout draws on the [AMS article style in OpenAI’s December release](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex).

@@ -1,7 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.PointReduction
-public import AWC.SimpleLift
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.Point.Basic
 
 /-! # Good reduction in fixed coordinates on both curves -/

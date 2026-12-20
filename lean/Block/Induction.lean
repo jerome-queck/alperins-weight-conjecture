@@ -1,6 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.Criterion
+public import Block.MassChain
 
 /-! # Reduction of blockwise Alperin to weighted image divisibility -/
 
@@ -21,7 +22,7 @@ theorem holds_root_iff (E : k[G]) : Holds p (mark ⊥ ⊤ E) ↔ Holds p E := by
   rw [holds_iff_of_pKernel (topEquiv (G := G)).toMonoidHom topEquiv.surjective hk,mark_bot,
     push_coeff topEquiv (cut ⊤ E) E (fun x => cut_coeff ⊤ E x)]
 
-theorem holds_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : Criterion.{u})
+theorem holds_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : CriterionAt.{u} p)
     (he : Central E) (hi : IsIdempotentElem E) : Holds p E := by
   induction hn : Nat.card G using Nat.strong_induction_on generalizing G with
   | ind n ih =>
@@ -52,12 +53,12 @@ theorem holds_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : Criterion.{
         (Nat.card_pos (α := G ⧸ P))
     exact ih _ hlt (push_central f (QuotientGroup.mk'_surjective P) he) (hi.map (push f)) rfl
 
-theorem blockwise_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : Criterion.{u})
+theorem blockwise_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : CriterionAt.{u} p)
     (he : Central E) (hi : IsIdempotentElem E) :
     simpleCount E = Nat.card (WeightClasses p he) :=
   (holds_iff_card p he).mp (holds_of_criterion p c he hi)
 
-theorem bijection_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : Criterion.{u})
+theorem bijection_of_criterion (p : ℕ) [Fact p.Prime] [CharP k p] (c : CriterionAt.{u} p)
     (he : Central E) (hi : IsIdempotentElem E) :
     Nonempty ({X : SimpleClass k G // Selected E X} ≃ WeightClasses p he) :=
   (holds_iff_bijection p he).mp (holds_of_criterion p c he hi)

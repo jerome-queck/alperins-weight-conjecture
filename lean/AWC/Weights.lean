@@ -1,8 +1,9 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.Reduction
+public import AWC.Normalizer
 
-/-! The weighted sum and the ordinary count of weight classes agree. -/
+/-! Orbit sums and the action of the normalizer on weights. -/
 
 @[expose] public section
 noncomputable section
@@ -11,14 +12,6 @@ open Subgroup MulAction
 open scoped Pointwise MonoidAlgebra
 universe u
 variable {p : ℕ} {k G : Type u} [Field k] [Group G]
-
-/-- Conjugation action on the p-subgroups. -/
-instance : MulAction G (PSub p G) where
-  smul g Q := ⟨MulAut.conj g • Q.val, Q.property.map _⟩
-  one_smul Q := Subtype.ext (show MulAut.conj (1 : G) • Q.val = Q.val by simp)
-  mul_smul g h Q := Subtype.ext
-    (show MulAut.conj (g*h) • Q.val = MulAut.conj g • MulAut.conj h • Q.val by
-      rw [map_mul, mul_smul])
 
 theorem val_smul (Q : PSub p G) (g : G) :
     (g • Q).val = Q.val.map (MulAut.conj g).toMonoidHom := rfl
@@ -55,17 +48,6 @@ over its normalizer quotient. The remaining stabilizer acts trivially by inner c
 abbrev WeightClass (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :=
   Σ o : orbitRel.Quotient G (PSub p G), ProjectiveClasses k (Local o.out.val)
 
-theorem weight_term_smul (k : Type u) [Field k] (Q : PSub p G) (g : G) :
-    Nat.card (normalizer ((g • Q).val : Set G)) * z k (Local (g • Q).val) =
-      Nat.card (normalizer (Q.val : Set G)) * z k (Local Q.val) := by
-  let e := MulAut.conj g
-  have hq : (g • Q).val = Q.val.comap e.symm.toMonoidHom := by
-    rw [val_smul]; exact map_equiv_eq_comap_symm e Q.val
-  apply congrArg₂ Nat.mul
-  · rw [val_smul, ← map_equiv_normalizer_eq, card_map_of_injective (MulAut.conj g).injective]
-  · exact (congrArg (fun R : Subgroup G => z k (Local R)) hq).trans
-      (z_congr k (localComapEquiv e.symm.toMonoidHom e.symm.surjective Q.val))
-
 omit [Finite G] in
 /-- Orbit-stabilizer formula with an invariant factor, over the natural numbers. -/
 theorem orbit_sum {X : Type*} [Finite X] [MulAction G X] [Fintype X]
@@ -83,28 +65,5 @@ theorem orbit_sum {X : Type*} [Finite X] [MulAction G X] [Fintype X]
       obtain ⟨g, hg⟩ := mem_orbit_iff.mp x.property
       rw [← hg, hw]
     _ = _ := by simp [Nat.card_eq_fintype_card]
-
-theorem mass_eq_weight_card (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :
-    mass p k G = Nat.card G * Nat.card (WeightClass p k G) := by
-  classical
-  let _ := Fintype.ofFinite (PSub p G)
-  let _ := Fintype.ofFinite (orbitRel.Quotient G (PSub p G))
-  unfold mass WeightClass
-  rw [Nat.card_sigma, Finset.mul_sum, orbit_sum (G := G) _ (weight_term_smul k)]
-  refine Finset.sum_congr rfl fun o _ => ?_
-  have h : Nat.card (orbit G o.out) * Nat.card (normalizer (o.out.val : Set G)) = Nat.card G := by
-    rw [← stabilizer_eq, Nat.card_congr (orbitEquivQuotientStabilizer G o.out)]
-    exact (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
-  rw [← Nat.mul_assoc, h]
-  rfl
-
-theorem holds_iff_card (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :
-    Holds p k G ↔ Nat.card (SimpleClass k G) = Nat.card (WeightClass p k G) := by
-  rw [Holds, mass_eq_weight_card, Nat.mul_right_inj (Nat.card_pos (α := G)).ne']
-  rfl
-
-theorem holds_iff_bijection (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :
-    Holds p k G ↔ Nonempty (SimpleClass k G ≃ WeightClass p k G) := by
-  rw [holds_iff_card, Finite.card_eq]
 
 end AWC

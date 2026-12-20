@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.SphereExistence
@@ -61,9 +62,5 @@ theorem complex_of_sphere (h : Systems ℂ (RatFunc ℂ)) (hl : SphereExistence)
   have hs := h.stable (p:=p) (D:=D) d (hl.large (Double G))
   rw [hc] at hs
   exact hs
-
-theorem alperin_of_sphere (h : Systems ℂ (RatFunc ℂ)) (hl : SphereExistence) :
-    AlperinWeight.{u} :=
-  alperin_of_complex (complex_of_sphere h hl)
 
 end AWC

@@ -1,6 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.Models
+public import Block.Formula
 
 /-! # Partition by the exact image of a homomorphism -/
 
@@ -10,21 +11,8 @@ namespace AWC.Block.Marked
 open Function Module IntermediateField TauCeti Subgroup AWC.Arithmetic AWC.Curve
 open scoped Classical
 universe u
-variable {X Y : Type*} {R : Type*} [Finite X] [Fintype Y] [PartialOrder Y] [CommRing R]
 
-theorem sum_images (P : X → Prop) (im : X → Y) (v : X → R) (H : Y) :
-    tally (fun x : {x // P x ∧ im x ≤ H} => v x.val) =
-      ∑ J, if J ≤ H then tally (fun x : {x // P x ∧ im x = J} => v x.val) else 0 := by
-  let _ := Fintype.ofFinite X
-  simp_rw [tally_subtype (f:=v),tally_sum]
-  rw [← Finset.sum_filter,Finset.sum_comm]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  by_cases h : P x
-  · simp only [h,true_and]
-    rw [Finset.sum_ite_eq]
-    simp
-  simp [h]
-
+section
 variable {K B U : Type} [Field K] [Field B] [Field U] [Algebra K B] [Algebra K U]
     [Algebra B U] [IsScalarTower K B U] [FiniteDimensional B U]
     {θ : B ≃+* B} {β : K ≃+* K} {τ : U ≃+* U}
@@ -55,5 +43,47 @@ def ontoMaps (p : ℕ) (T : Finset (Place K B)) (U : Type) [Field U] [Algebra K 
     exact ⟨x,Subtype.ext hx⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
+end
+
+/-! ## The weighted contribution of a subgroup is its surjective count -/
+
+open scoped MonoidAlgebra
+variable {K B U : Type} [Field K] [Field B] [Field U] [Algebra K B] [Algebra K U]
+    [Algebra B U] [IsScalarTower K B U] [FiniteDimensional B U]
+    {θ : B ≃+* B} {β : K ≃+* K} {τ : U ≃+* U}
+    {m p n : ℕ} {z : K} {c : ℤ} {P : Place K B} {g : geometric K B U}
+    {T : Finset (Place K B)} {G : Type u} [Group G]
+variable [Finite G] {R : Type u} [CommRing R] {w : R[G]}
+    {u : Place K B → geometric K B U}
+
+omit [IsScalarTower K B U] [FiniteDimensional B U] [Finite G] in
+theorem product_cut (w : R[G]) (H : Subgroup G) (T : Finset (Place K B))
+    (u : Place K B → geometric K B U) (φ : geometric K B U →* H) :
+    product (cut H w) T u φ = product w T u (H.subtype.comp φ) := by
+  apply Finset.prod_congr rfl
+  exact fun _ _ => cut_coeff _ _ _
+
+def imageMass (p : ℕ) (w : R[G]) (T : Finset (Place K B))
+    (u : Place K B → geometric K B U) (J : Subgroup G) : R :=
+  let _ := finite_homs (geometric K B U) G
+  tally (fun φ : {φ : geometric K B U →* G // Permitted p T φ ∧ φ.range = J} =>
+    product w T u φ.val)
+
+theorem Models.sum [Fintype (Subgroup G)] (h : Models p n θ β T w u) (H : Subgroup G) :
+    moment n (cut H w) = ∑ J, if J ≤ H then imageMass p w T u J else 0 := by
+  let _ := finite_homs (geometric K B U) G
+  rw [← h.total H]
+  refine Eq.trans ?_ (tally_by_image (Permitted p T) MonoidHom.range (product w T u) H)
+  exact tally_equiv (restrictMaps p T U H) _ _ fun φ => product_cut w H T u φ.val
+
+theorem image_onto (p : ℕ) (w : R[G]) (T : Finset (Place K B))
+    (u : Place K B → geometric K B U) (H : Subgroup G) :
+    let _ := finite_homs (geometric K B U) H
+    imageMass p w T u H =
+      tally (fun φ : {φ : geometric K B U →* H // Onto p T φ} => product (cut H w) T u φ.val) := by
+  let _ := finite_homs (geometric K B U) H
+  let _ := finite_homs (geometric K B U) G
+  exact (tally_equiv (ontoMaps p T U H) _ _ fun φ => product_cut w H T u φ.val).symm
 
 end AWC.Block.Marked

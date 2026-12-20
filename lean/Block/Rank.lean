@@ -1,8 +1,10 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import Block.Diagonal
+public import TauCeti.GroupTheory.Subgroup.Centralizer
 
-/-! # Brauer’s section formula over the residue field -/
+/-! # Ranks and Brauer’s section formula -/
 
 @[expose] public section
 noncomputable section
@@ -10,6 +12,10 @@ namespace AWC.Block
 open Function MonoidAlgebra Subgroup
 open scoped MonoidAlgebra Classical
 universe u
+
+/-! ## Brauer’s section formula over the residue field -/
+
+section
 open Module LinearMap
 variable {p : ℕ} {k G : Type u} [Field k] [Group G] [Finite G] {E : k[G]}
 
@@ -98,5 +104,90 @@ theorem sections (he : Central E) (hi : IsIdempotentElem E) [Fintype (PClass p G
   rw [K,rank_diagonal (hits E) _ (diagonal p) (diagonal_action he hi),Nat.card_congr e,
     Nat.card_sigma]
   rfl
+
+end
+
+/-! ## Transporting central elements and selected simples -/
+
+section
+variable {p : ℕ} {k G H : Type u} [Field k] [Group G] [Group H] [Finite G]
+
+theorem simpleCount_coeff (p : ℕ) [Fact p.Prime] [CharP k p] (e : G ≃* H) (a : k[G]) (b : k[H])
+    (h : ∀ x, a.coeff x = b.coeff (e x)) : simpleCount a = simpleCount b := by
+  have hk : IsPGroup p e.toMonoidHom.ker := by
+    rw [MonoidHom.ker_eq_bot _ e.injective]
+    exact IsPGroup.of_bot
+  rw [simpleCount_push e.toMonoidHom e.surjective hk,push_coeff e a b h]
+
+def centEquiv {x y : G} (g : G) (h : g*x*g⁻¹ = y) : Z x ≃* Z y :=
+  (MulAut.conj g).centralizerMap (by rw [Set.image_singleton]; exact congrArg singleton h)
+
+theorem simpleCount_conjugate (p : ℕ) [Fact p.Prime] [CharP k p] {E : k[G]} (he : Central E)
+    {x y : G} (h : ConjClasses.mk x = ConjClasses.mk y) :
+    simpleCount (cut (Z x) E) = simpleCount (cut (Z y) E) := by
+  obtain ⟨g,hg⟩ := isConj_iff.mp (ConjClasses.mk_eq_mk_iff_isConj.mp h)
+  apply simpleCount_coeff p (centEquiv g hg)
+  intro t
+  rw [cut_coeff,cut_coeff,centEquiv,MulEquiv.centralizerMap_apply_coe]
+  exact (conj_coeff he g t.val).symm
+
+theorem simpleCount_top (p : ℕ) [Fact p.Prime] [CharP k p] (E : k[G]) :
+    simpleCount (cut ⊤ E) = simpleCount E := by
+  exact simpleCount_coeff p Subgroup.topEquiv _ _ fun x => cut_coeff _ _ _
+
+theorem sum_restrict {ι R : Type*} [Fintype ι] [AddCommMonoid R] (P : ι → Prop) [DecidablePred P]
+    [Fintype {x // P x}] (f : ι → R) :
+    ∑ x : {x // P x}, f x.val = ∑ x : ι, if P x then f x else 0 := by
+  apply Fintype.sum_of_injective _ (Subtype.val_injective (p:=P))
+  · exact fun x h => ite_eq_right fun hx => h ⟨⟨x,hx⟩,rfl⟩
+  · exact fun x => (ite_eq_left x.property).symm
+
+end
+
+/-! ## Section formula summed over elements -/
+
+variable {p : ℕ} {k G : Type u} [Field k] [Group G] [Finite G] {E : k[G]}
+
+def singular (p : ℕ) (E : k[G]) (x : G) : ℕ :=
+  if PElem p x ∧ x ≠ 1 then Nat.card (Z x) * simpleCount (cut (Z x) E) else 0
+
+omit [Finite G] in
+theorem Z_one : Z (1 : G) = ⊤ := by
+  ext x
+  rw [Z,mem_centralizer_singleton_iff]
+  exact iff_of_true (Commute.one_right _) (mem_top _)
+
+variable [Fact p.Prime] [CharP k p] [IsAlgClosed k]
+
+theorem section_mass (p : ℕ) [Fact p.Prime] [CharP k p] [Fintype G]
+    (he : Central E) (hi : IsIdempotentElem E) :
+    Nat.card G * K E = Nat.card G * simpleCount E + ∑ x : G, singular p E x := by
+  let _ := Fintype.ofFinite (ConjClasses G)
+  let _ := Fintype.ofFinite (PClass p G)
+  let f (c : ConjClasses G) := simpleCount (cut (Z (rep c)) E)
+  let v (c : ConjClasses G) := if PElem p (rep c) then f c else 0
+  have hk : K E = ∑ c, v c := by
+    rw [sections (p:=p) he hi]
+    exact sum_restrict (fun c : ConjClasses G => PElem p (rep c)) f
+  have h : Nat.card G * K E = ∑ x : G, Nat.card (Z x) * v (ConjClasses.mk x) := by
+    rw [hk]
+    apply Nat.cast_injective (R:=ℤ)
+    simp only [Nat.cast_mul,Nat.cast_sum]
+    exact weighted_classes (fun c => (v c : ℤ))
+  have ht (x : G) : Nat.card (Z x) * v (ConjClasses.mk x) =
+      (if x = 1 then Nat.card G * simpleCount E else 0) + singular p E x := by
+    unfold v f singular
+    rw [pelem_congr (mk_rep _),simpleCount_conjugate p he (mk_rep _)]
+    by_cases hx : x = 1
+    · subst x
+      rw [ite_eq_left pelem_one,ite_eq_left rfl,ite_eq_right (by simp),Z_one,card_top,
+        simpleCount_top p,add_zero]
+    rw [ite_eq_right hx,zero_add]
+    by_cases hu : PElem p x
+    · rw [ite_eq_left hu,ite_eq_left ⟨hu,hx⟩]
+    · rw [ite_eq_right hu,ite_eq_right (fun h => hu h.1),mul_zero]
+  rw [h]
+  simp only [ht,Finset.sum_add_distrib]
+  simp
 
 end AWC.Block

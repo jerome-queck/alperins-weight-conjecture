@@ -1,6 +1,8 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.MarkedQuotients
+public import AWC.CoverCount
+public import AWC.PlaceCycles
 
 /-! # The inertia images before and after descending the constants agree -/
 
@@ -55,5 +57,53 @@ theorem Enlarges.ramification [CharZero R] [IsGalois E U]
     Place.ramificationIdx E (V.restrict R (fixedField ψ.ker)) =
       Nat.card ((localGroup B (V.restrict K U)).map φ) := by
   rw [inertia_quotient V ψ,d.same_image V]
+
+/-! ## Ramification of the descended regular cover -/
+
+variable [FiniteDimensional B E] [Algebra K E] [IsScalarTower K B E] [IsScalarTower K R E]
+    [CharZero R] [IsGalois E U] {T : Finset (Place K B)} {D : Finset (Place R E)}
+
+theorem Enlarges.branches (d : Enlarges (forget B E U) M φ ψ)
+    (hE : IsFunctionField R E) (ha : Onto p T φ)
+    (hD : ∀ V : Place R E, V ∈ D ↔ V.restrict K B ∈ T) :
+    Ell.Branches p (fixedField ψ.ker) D := by
+  let Y := fixedField ψ.ker
+  let _ : IsScalarTower R Y U := IsScalarTower.to₁₃₄ R E Y U
+  have hU : IsFunctionField R U := hE.finite_extension
+  have hh (W : Place R Y) :
+      inertiaTest (p ∣ ·) (W.restrict R E ∈ D) (Place.ramificationIdx E W) := by
+    obtain ⟨V,rfl⟩ := Place.restrict_surjective (k:=R) (F:=Y) hU W
+    rw [d.ramification,Place.restrict_restrict,hD,Place.restrict_restrict]
+    have ht := ha.2 (V.restrict K U)
+    rw [Place.restrict_restrict] at ht
+    exact ht
+  exact ⟨fun W => (hh W).2,fun W => (hh W).1⟩
+
+theorem descended [IsGalois B U] [FiniteDimensional K R]
+    [FiniteDimensional K (algebraicClosure K U)] (hE : IsFunctionField R E)
+    (hD : ∀ V : Place R E, V ∈ D ↔ V.restrict K B ∈ T)
+    (hc : CoreFree p G) (ha : Onto p T φ)
+    {h : Extends τ θ} {ht : Extends τ β} (hs : Chosen p M φ h ht)
+    (a : Constants M K R) (hg : Generated B R E U)
+    {ρ : E ≃+* E} (hr : Extends τ ρ) :
+    Nat.card G * finrank B E ∣ M.index ∧
+    ∃ (Y : Type) (_ : Field Y) (_ : Algebra R Y) (_ : Algebra E Y)
+        (_ : IsScalarTower R E Y) (_ : FiniteDimensional E Y) (_ : IsGalois E Y) (η : Y ≃+* Y),
+      finrank E Y = Nat.card G ∧ CoreFree p Gal(Y/E) ∧ IsIntegrallyClosedIn R Y ∧
+      Ell.Branches p Y D ∧ Extends η ρ := by
+  have hf := a.full hg
+  obtain ⟨ψ,d⟩ := enlarge hf hs.stable ha.1 hc hs.p_group
+  have ho := d.onto ha.1
+  obtain ⟨η,hη⟩ := (d.preserves hs hr).motion
+  refine ⟨?_,fixedField ψ.ker,inferInstance,inferInstance,inferInstance,inferInstance,
+    inferInstance,inferInstance,η,quotient_degree ho,core_congr (quotientAut ho) hc,
+    d.exact_constants a,d.branches hE ha hD,lower_motion hr hη⟩
+  -- The descended surjection kills M. Its kernel has index |G| in the range.
+  have hl : M ≤ (forget B E U).range := hf.symm ▸ le_sup_right
+  have hk : M.comap (forget B E U) ≤ ψ.ker := fun g hm => d.kills g hm
+  have hv := index_dvd_of_le hk
+  rw [index_comap,index_ker,MonoidHom.range_eq_top.mpr ho,card_top] at hv
+  rw [← index_forget (U:=U),← relIndex_mul_index hl]
+  exact mul_dvd_mul_right hv _
 
 end AWC.Arithmetic

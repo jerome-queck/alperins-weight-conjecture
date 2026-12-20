@@ -1,8 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.FillingReduction
-public import AWC.FillingTheorem
-public import AWC.Weights
+public import Block.Theorem
 
 /-!
 # Alperin's numerical weight conjecture
@@ -21,20 +20,26 @@ noncomputable section
 namespace AWC
 universe u
 
-/-- Existence of sphere covers with the required number of homomorphisms. -/
-theorem sphere_existence : SphereExistence := Surface.existence_of_filling Surface.filling
-
-/-- Alperin's weight conjecture in its global, numerical form. -/
-theorem alperin_weight : AlperinWeight.{u} :=
-  alperin_of_existence sphere_existence
+open scoped MonoidAlgebra
 
 variable (p : ℕ) [Fact p.Prime] (k G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
   [Group G] [Finite G]
 
+/-- The number of simple kG-module classes equals the number of weights
+modulo simultaneous conjugation of the subgroup and projective simple class. -/
+theorem alperin_weight_pairs :
+    Nat.card (SimpleClass k G) = Nat.card (Weight.Classes p k G) := by
+  rw [← Block.simpleCount_one, ← Nat.card_congr (Block.weights_one p k G)]
+  exact central_idempotent_weight_card p k G 1 central_one .one
+
 /-- Equality of the two finite cardinalities. -/
 theorem alperin_weight_card :
     Nat.card (SimpleClass k G) = Nat.card (WeightClass p k G) :=
-  (holds_iff_card p k G).mp (alperin_weight p k G)
+  (alperin_weight_pairs p k G).trans (Nat.card_congr (Weight.orbitEquiv p k G).symm)
+
+/-- Alperin's weight conjecture in its global, numerical form. -/
+theorem alperin_weight : AlperinWeight.{u} :=
+  fun p _ k G _ _ _ _ _ => (holds_iff_card p k G).mpr (alperin_weight_card p k G)
 
 /-- An equivalent formulation as existence of a bijection. -/
 theorem alperin_weight_bijection :
@@ -49,5 +54,14 @@ theorem alperin_weight_sum :
         Nat.card (ProjectiveClasses k (Local o.out.val)) := by
   let := Fintype.ofFinite (MulAction.orbitRel.Quotient G (PSub p G))
   rw [alperin_weight_card p k G,WeightClass,Nat.card_sigma]
+
+theorem alperin_weight_pair_bijection :
+    Nonempty (SimpleClass k G ≃ Weight.Classes p k G) :=
+  (alperin_weight_bijection p k G).map fun e => e.trans (Weight.orbitEquiv p k G)
+
+/-- The equivalent version counting conjugacy classes of p-regular elements. -/
+theorem alperin_weight_regular :
+    Nat.card (Regular p G) = Nat.card (Weight.Classes p k G) :=
+  (brauer p k G).symm.trans (alperin_weight_pairs p k G)
 
 end AWC

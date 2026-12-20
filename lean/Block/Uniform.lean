@@ -1,15 +1,47 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import Mathlib.RingTheory.WittVector.DiscreteValuationRing
+public import Mathlib.RingTheory.WittVector.Complete
 public import Block.Matrix
-public import Block.SectionMass
-public import Block.Witt
-public import AWC.Generate
+public import Block.Root
+public import Block.Rank
 
-/-! # A common trace bound for all subgroup chains -/
+/-! # Detecting integer identities with Witt vectors -/
 
 @[expose] public section
 noncomputable section
 namespace AWC.Block
+
+section
+open WittVector
+variable {p : ℕ} [hp : Fact p.Prime] {k : Type*} [Field k] [CharP k p] [PerfectRing k p]
+
+omit [PerfectRing k p] in
+theorem witt_charZero : CharZero (WittVector p k) := by
+  apply (CharZero.charZero_iff_forall_prime_ne_zero _).mpr
+  intro q hq he
+  have h : (q : k) = 0 := by
+    simpa only [map_natCast,map_zero] using congrArg (constantCoeff (p := p) (R := k)) he
+  have heq := (Nat.prime_dvd_prime_iff_eq hp.out hq).mp ((CharP.cast_eq_zero_iff k p q).mp h)
+  exact WittVector.p_ne_zero p k (by rwa [← heq] at he)
+
+theorem witt_separated {x : WittVector p k}
+    (h : ∀ n : ℕ, (p : WittVector p k) ^ (n+1) ∣ x) : x = 0 := by
+  ext n
+  have hx := (mem_span_p_pow_iff_le_coeff_eq_zero x (n+1)).mp
+    (Ideal.mem_span_singleton.mpr (h n)) n (Nat.lt_succ_self _)
+  simpa using hx
+
+theorem eq_of_witt_dvd (p : ℕ) [Fact p.Prime] (k : Type*) [Field k] [CharP k p] [PerfectRing k p]
+    {x y : ℕ} (h : ∀ n : ℕ, (p : WittVector p k) ^ (n+1) ∣ x - (y : WittVector p k)) : x = y := by
+  let _ := witt_charZero (p := p) (k := k)
+  exact Nat.cast_injective (R := WittVector p k) (sub_eq_zero.mp (witt_separated h))
+
+end
+
+/-! ## A common trace bound for all subgroup chains -/
+
 open Function MonoidAlgebra Subgroup
 open scoped MonoidAlgebra Classical
 universe u
@@ -34,20 +66,21 @@ omit [Finite G] in
 theorem root_state : State p (⊥ : Subgroup G) ⊤ :=
   ⟨IsPGroup.of_bot,bot_le,le_top,by rw [N,normalizer_eq_top]⟩
 
+omit [Finite G] in
 theorem mark_bot (H : Subgroup G) (E : k[G]) : mark ⊥ H E = cut H E := by
   ext x
   rw [mark_coeff,cut_coeff,C_bot,ite_eq_left (mem_top _)]
 
 theorem cut_detector_top (E : k[G]) :
     cut ⊤ (detector p E) = detector p (cut ⊤ E) := by
-  have h1 : cut ⊤ (1 : k[G]) = 1 := by
-    have hz := cut_of_mem (R:=k) (⊤ : Subgroup G) (mem_top (1 : G))
-    change cut ⊤ (of k G 1) = of k (⊤ : Subgroup G) 1 at hz
-    rwa [map_one (of k G),map_one (of k (⊤ : Subgroup G))] at hz
-  have h2 : cut ⊤ (pSum p k G) = pSum p k (⊤ : Subgroup G) := by
+  let e := (topEquiv (G := G)).symm
+  have h (a : k[G]) : push e.toMonoidHom a = cut ⊤ a :=
+    push_coeff e a _ fun x => (cut_coeff ⊤ a (e x)).symm
+  have hs : push e.toMonoidHom (pSum p k G) = pSum p k (⊤ : Subgroup G) := by
+    rw [h]
     ext x
     rw [cut_coeff,pSum,pSum,coeff_fromCoeffs,coeff_fromCoeffs,pelem_coe]
-  rw [detector,cut_mul (fun x hx => (hx (mem_top _)).elim),map_sub,h1,h2]
+  rw [← h, ← h, detector, map_mul, map_sub, map_one, hs]
   rfl
 
 def rootCorrection (E : k[G]) (P H : Subgroup G) : ℕ :=
@@ -62,7 +95,7 @@ theorem uniform_rank (p : ℕ) [Fact p.Prime] [CharP k p] (he : Central E)
       finrank k (LinearMap.range (classOp (cut H (detector p E)) ^ (p^j))) +
         rootCorrection E P H = K (mark P H E) := by
   choose n hn using cut_bound p k G
-  obtain ⟨m,hm⟩ := Finite.bddAbove_range n
+  obtain ⟨m,hm⟩ := (Set.finite_range n).bddAbove
   let j := max 2 m
   refine ⟨j,fun P H h => ?_⟩
   have hc := mark_central h.upper he
@@ -93,9 +126,10 @@ theorem lifted_central (he : Central E) : Central (lifted p E) := by
   rw [lifted,coeff_fromCoeffs,coeff_fromCoeffs,(detector_central he).coeff h]
 
 omit [CharP k p] [IsAlgClosed k] in
-theorem reduces_lifted (E : k[G]) : Reduces constantCoeff (lifted p E) (detector p E) := by
-  intro x
-  rw [lifted,coeff_fromCoeffs,constantCoeff_apply,teichmuller_coeff_zero]
+theorem reduces_lifted (E : k[G]) :
+    mapRingHom G constantCoeff (lifted p E) = detector p E := by
+  ext x
+  rw [coeff_mapRingHom, lifted,coeff_fromCoeffs,constantCoeff_apply,teichmuller_coeff_zero]
 
 omit [IsAlgClosed k] in
 theorem lifted_support (he : Central E) (hi : IsIdempotentElem E) {x : G}
@@ -111,7 +145,8 @@ theorem uniform_trace (p : ℕ) [Fact p.Prime] [CharP k p] (he : Central E)
   refine ⟨j,fun s P H h => ?_⟩
   obtain ⟨h1,h2⟩ := hj P H h
   rw [← h2,Nat.cast_add,add_sub_cancel_right]
-  exact moment_rank WittVector.ker_constantCoeff (cut_central H (lifted_central he))
-    (cut_central H (detector_central he)) ((reduces_lifted E).cut H) j s h1
+  exact moment_rank (a := cut H (detector p E)) WittVector.ker_constantCoeff
+    (cut_central H (lifted_central he)) (by rw [cut_map, reduces_lifted]) j s h1
+    (fun _ => IsLocalRing.of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective)
 
 end AWC.Block

@@ -1,6 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.OrbitFamily
+public import AWC.LiftCyclic
 
 /-!
 # A criterion on the base of a Galois cover
@@ -54,7 +55,6 @@ open IntermediateField
 variable {κ J : Type*} [Field κ] [Algebra κ E] [Fintype J]
     {p h : ℕ} [Fact p.Prime] [CharP S p] [ExpChar κ p] [PerfectRing κ p]
     {x : Eˣ} [Algebra.IsSeparable S⟮(x:E)⟯ E] {c : J → S}
-
 
 theorem no_lift (hc : CoreFree p Gal(Y/B)) (hy : IsIntegrallyClosedIn K Y)
     (he : IsIntegrallyClosedIn S E) (hg : genus S E = 1)

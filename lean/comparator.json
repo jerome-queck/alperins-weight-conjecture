@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "CharacterSums",
+  "theorem_names": ["AWC.blockwise_alperin_weight_character_sum"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

@@ -1,15 +1,38 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.Inversion
+public import AWC.Poset
 
-/-! # Restricting an upper sum and cancelling a normal subgroup -/
+/-! # Restricting upper sums to a normalizer -/
 
 @[expose] public section
 noncomputable section
 namespace AWC.Block
-open Function
+open Poset
 open scoped Classical
 universe u
+
+section
+variable {α R : Type*} [PartialOrder α] [Fintype α] [AddCommGroup R]
+
+def collect (c : α → α) (d : α → R) (y : α) : R :=
+  ∑ x, if c x = y then d x else 0
+
+theorem collect_upper (c : α → α) (d : α → R) (y : α) :
+    upper (collect c d) y = ∑ x, if y ≤ c x then d x else 0 := by
+  unfold upper collect
+  simp only [Finset.ite_sum_zero]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  simp only [← ite_and]
+  rw [Finset.sum_eq_single_of_mem (c x) (Finset.mem_univ _)]
+  · simp
+  · exact fun u _ hu => ite_eq_right (fun h => hu h.2.symm)
+
+end
+
+/-! ## Restricting an upper sum and cancelling a normal subgroup -/
+
 variable {α R : Type*} [AddCommGroup R]
 
 section

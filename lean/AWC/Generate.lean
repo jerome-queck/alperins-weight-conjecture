@@ -1,30 +1,69 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.Tuples
-public import AWC.Mobius
+public import AWC.Moment
+public import AWC.Poset
 
-/-! Möbius inversion retains precisely the generating ordered tuples. -/
+/-!
+# Ordered tuples and their generated subgroup
+
+The relation (u₁⋯uₙ)x = yxy⁻¹ is equivalent to [x,y]u₁⋯uₙ = 1.
+Tuples here are actual ordered tuples, with no conjugation quotient.
+-/
 
 @[expose] public section
 noncomputable section
 namespace AWC
+
+section
+open scoped MonoidAlgebra Classical
+open MonoidAlgebra
+
+abbrev Branch (p : ℕ) (G : Type*) [Group G] := {x : G // PElem p x ∧ x ≠ 1}
+
+abbrev Word (p n : ℕ) (G : Type*) [Group G] := List.Vector (Branch p G) n
+abbrev Data (p n : ℕ) (G : Type*) [Group G] := G × G × Word p n G
+
+variable {p n : ℕ} {G : Type*} [Group G]
+
+def product (w : Word p n G) : G := (w.val.map Subtype.val).prod
+
+def relation (d : Data p n G) : Prop := product d.2.2 * d.1 = d.2.1 * d.1 * d.2.1⁻¹
+
+def generated (d : Data p n G) : Subgroup G :=
+  Subgroup.closure (insert d.1 (insert d.2.1 {u | u ∈ d.2.2.val.map Subtype.val}))
+
+def allCount (p n : ℕ) (G : Type*) [Group G] : ℕ :=
+  Nat.card {d : Data p n G // relation d}
+
+def generatingCount (p n : ℕ) (G : Type*) [Group G] : ℕ :=
+  Nat.card {d : Data p n G // relation d ∧ generated d = ⊤}
+
+end
+
+/-!
+## Counting full images
+
+Möbius inversion retains precisely the generating ordered tuples.
+-/
+
 open scoped Classical
 
 section Sieve
-variable {α X : Type*} [SemilatticeInf α] [OrderTop α] [Finite α] [Finite X]
+variable {α X : Type*} [PartialOrder α] [OrderTop α] [Finite α] [Finite X]
 
 theorem sieve_count (P : X → Prop) (L : X → α) :
     sieve (fun H : α => (Nat.card {x : X // P x ∧ L x ≤ H} : ℤ)) =
       (Nat.card {x : X // P x ∧ L x = ⊤} : ℤ) := by
   let _ := Fintype.ofFinite X
   let _ := Fintype.ofFinite α
-  simp_rw [sum_count]
-  simp only [sieve_eq, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  by_cases hx : P x
-  · simp only [hx, true_and, mul_ite, mul_one, mul_zero, μ_upper]
-  · simp [hx]
+  have one (Q : X → Prop) : tally (fun _ : {x // Q x} => (1 : ℤ)) = Nat.card {x // Q x} := by
+    simp [tally_sum,Nat.card_eq_fintype_card]
+  refine Poset.coefficient_eq (f := fun H => (Nat.card {x : X // P x ∧ L x ≤ H} : ℤ))
+    (w := fun H => (Nat.card {x : X // P x ∧ L x = H} : ℤ)) ?_ ⊤
+  intro H
+  simp_rw [← one]
+  exact tally_by_image P L (fun _ => (1 : ℤ)) H
 
 omit [OrderTop α] [Finite α] in
 theorem restrict_count {Y : Type*} [Finite Y] (P : X → Prop) (Q : Y → Prop) (L : X → α)
@@ -41,9 +80,6 @@ theorem restrict_count {Y : Type*} [Finite Y] (P : X → Prop) (Q : Y → Prop) 
 end Sieve
 
 variable {G : Type*} [Group G] {p n : ℕ} (H : Subgroup G)
-
-theorem pelem_coe (u : H) : PElem p u.val ↔ PElem p u := by
-  simp only [PElem, ← orderOf_dvd_iff_pow_eq_one, Subgroup.orderOf_coe]
 
 def branchIncl : Branch p H → Branch p G :=
   fun x => ⟨x.val.val, (pelem_coe H _).mpr x.property.1,

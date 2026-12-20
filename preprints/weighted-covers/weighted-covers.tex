@@ -10,7 +10,7 @@
 \usepackage[hidelinks,bookmarksnumbered=true,hypertexnames=false]{hyperref}
 \usepackage{bookmark}
 \urlstyle{same}
-\hypersetup{pdfauthor={OpenAI models (independent project by jerome-queck)},pdfdisplaydoctitle}
+\hypersetup{pdfauthor={Jerome Queck},pdfdisplaydoctitle}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
@@ -43,14 +43,14 @@
   \begingroup\let\uppercasenonmath\@gobble
   \maketitle\markboth{\shorttitle}{\shorttitle}\endgroup}
 \makeatother
-\newcommand{\edition}{December 14, 2026}
-\author{OpenAI models}
+\newcommand{\edition}{December 20, 2026}
+\author{Jerome Queck}
 \date{}
 \newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
 \newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
-\newcommand{\src}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/AWC/#1.lean}{\texttt{#1}}}
-\newcommand{\bsrc}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Block/#1.lean}{\texttt{#1}}}
-\newcommand{\leanref}[2]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/#1.lean}{\texttt{\detokenize{#2}}}}
+\newcommand{\src}[1]{\href{\repo/blob/v2026.12.20/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\bsrc}[1]{\href{\repo/blob/v2026.12.20/lean/Block/#1.lean}{\texttt{#1}}}
+\newcommand{\leanref}[2]{\href{\repo/blob/v2026.12.20/lean/#1.lean}{\texttt{\detokenize{#2}}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\Op}{O_p}
 \newcommand{\Z}{\mathbb Z}
@@ -75,22 +75,21 @@
 
 \begin{document}
 \begin{abstract}
-Let $G$ be a finite group and let $\alpha$ be a class function supported
-on the $p$-singular elements of $G$. We count generating tuples for a
+Let $G$ be a finite group and let $\alpha$ be a class function with values
+in a commutative ring, supported on the $p$-singular elements of $G$. We count generating tuples for a
 punctured torus, weighting each puncture by $\alpha$ of its local
-monodromy. Given $b\ge1$, for arbitrarily large $s$ the sums with
-$p^s$ punctures are divisible by $p^b$ simultaneously for every
-subgroup with trivial $p$-core. The main
-point is to choose inertia elements whose images detect conjugacy
-classes and are compatible with a semilinear symmetry of the curve.
-We obtain such a choice from two-point characters on the sphere.
+monodromy. For each $b$ we give a bound such that for all larger
+exponents $s$ the sum with $p^s$ punctures for each subgroup with
+trivial $p$-core is divisible by $p^b$ times the $p$-part of its order. We recover the count up
+to simultaneous conjugation with a prescribed multiset of classes.
+Two-point characters on the sphere fix the choice of inertia elements.
 \end{abstract}
 \printtitle
 
 \section{Introduction}\label{sec:intro}
 
-Fix a prime $p$, a finite group $G$ of order $m$ and an integral domain
-$R$ of characteristic zero. Write $\Op(H)$ for the largest normal
+Fix a prime $p$, a finite group $G$ of order $m$ and a commutative
+ring $R$ with identity. Write $\Op(H)$ for the largest normal
 $p$-subgroup of $H$. Let $\alpha\colon G\to R$ be constant on conjugacy
 classes, with $\alpha_g=0$ if $p\nmid\ord(g)$. For $H\le G$ put
 \begin{equation}\label{eq:tuple}
@@ -106,22 +105,44 @@ conjugates. Partition by the subgroup generated to obtain
                        A_H(n)=\sum_{T\le H}a_T(n).
 \end{equation}
 
-\begin{theorem}\label{thm:main}
-For all integers $b\ge1$ and $s_0\ge0$ there is an $s\ge s_0$ such that
+Write $|H|_p$ for the $p$-part of $|H|$. For $b\ge0$ and $d\ge1$,
+put $b_*=\max\{b-1,0\}$ and
 \[
-         a_H(p^s)\in p^bR\qquad\text{for every }H\le G
+ h_p(b,d)=b_*+\lfloor\log_p(2d)\rfloor,\qquad
+ T_p(b,d)=b_*+1+\lfloor\log_p(2(4+h_p(b,d))d)\rfloor .
+\]
+\begin{theorem}\label{thm:main}
+For every $b\ge0$ and every $s\ge T_p(b,m)$,
+\[
+         a_H(p^s)\in p^b|H|_p R\qquad\text{for every }H\le G
                                       \text{ with }\Op(H)=1 .
 \]
 \end{theorem}
 
 This is the geometric input to the calculation of the block ranks in
-\cite[Sections 6--7]{main}. The theorem also follows from the more
-precise result on multisets of local conjugacy classes in
-\cite[Theorem 3.1]{O}, as explained in \cite[Section 6]{main}. We give
-the proof used in the Lean formalization. We use the sphere and
-rigidity results of \cite{G} and prove here the comparison with
-weights, including its compatibility with the symmetry used for
-divisibility.
+\cite[Sections 6--7]{main}. It follows the strategy of
+\cite[Sections 3--7]{O}. We use the sphere and rigidity results
+of \cite{G} and prove the comparison with weights, including its
+compatibility with the symmetry used for divisibility.
+Section~\ref{sec:formal} deduces the orbit count of
+\cite[Theorem~3.1]{O} by extraction of coefficients.
+
+\subsection*{Methodology and data access}
+\textbf{AI declaration.} Jerome Queck chose the problem and maintains
+this independent project. OpenAI models in Codex adapted the strategy
+of~\cite{O}, developed the proofs, wrote the Lean code and drafted the
+paper. The original records name \code{gpt-6.3-astra} for development
+and \code{gpt-6.2-sol} for review. In this revision GPT-6 worked on
+the polynomial specialization to general coefficient
+rings and the deduction of the prescribed multiset count. It also checked references and revised the exposition.
+
+\textbf{Tools and data.} The \href{\repo/tree/v2026.12.20/lean}{proof files}
+pin Lean 4.37.1, Mathlib and TauCeti. Nanoda checks the exported proofs.
+The \href{\repo/blob/v2026.12.20/reasoning_traces/README.md}{project record}
+gives the tasks and checks. No independent human verification of the
+entire argument is claimed.
+
+\subsection{Why the inertia generators matter}
 
 There are two differences from the count in \cite{G}. An element
 $u_i$ of order divisible by $p$ may have a nontrivial $p'$-part.
@@ -132,6 +153,11 @@ A change of generator at one puncture can therefore change the
 summand. We will control this choice simultaneously at all punctures.
 
 \subsection{The comparison}
+
+For this comparison and its proof take $R$ to be an integral domain
+of characteristic zero. The double cover introduces a factor $|H|$
+that we will cancel. In Section~\ref{sec:proof} we specialize a
+polynomial identity to remove this restriction on $R$.
 
 Let $K$ have characteristic zero and cardinality $|\C|$, let $E/K$
 be an elliptic curve and put $B=K(E)$. Take $n\ge1$ distinct affine
@@ -227,8 +253,8 @@ whose $j$th coordinate at $g$ is
 \end{equation}
 This gives a bijection from pairs $(d,\psi)$ to homomorphisms of
 sign $\chi$. Multiplication cancels the intermediate $d_j$ and $t_j$.
-Conversely the first coordinate on $L_0$ gives $\psi$, and its value
-at $t_1$ gives $d$. This is the induction calculation of
+Conversely the first coordinate on $L_0$ gives $\psi$, and the
+first coordinate of the assigned value at $t_1$ gives $d$. This is the induction calculation of
 \cite[Section 4]{G}.
 
 \subsection{The local contributions}
@@ -488,9 +514,12 @@ invariance.
 \section{Divisibility on each image}\label{sec:proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
+First take $R=\Z[X_C:C\text{ a conjugacy class of }G]$ and
+$\alpha_g=X_{[g]}$ for $p$-singular $g$, zero otherwise.
 We recall the precise uniformity needed from the rigidity result
-\cite[Proposition 1.3 and Sections 6--9]{G}. There is one choice of
-$s\ge s_0$, $n=p^s$, a field $K$ of cardinality $|\C|$ containing
+\cite[Proposition 1.3 and Sections 6--9]{G}. Fix $s\ge T_p(b,m)$
+and set $n=p^s$. We can choose a field $K$ of cardinality $|\C|$
+containing
 $F=\overline{\Q}$, an elliptic curve $E/F$, a point $P\in E(F)$ of
 order $n$, an automorphism $\beta\in\Aut(K/F)$ with $\beta^n=1$
 and a point $X\in E(K)$ such that the points
@@ -513,11 +542,12 @@ points lifts to $Y$, then
 \end{equation}
 To see that the same data work for all degrees, use degree bound $m$
 when choosing the exponent in \cite[Section 6]{G}. The two strict
-inequalities there, with $h=b+2m$, are
+inequalities there, with $h=h_p(b,m)$, are
 \[
-                   p^{b+t}>h,\qquad p^t>2(4+h)m
+                   p^{b_*+t}>h,\qquad p^t>2(4+h)m
 \]
-for a sufficiently large $t$ with $s=b+t\ge s_0$. Both hold with
+with $t=s-b_*$. Indeed $p^t>2(4+h)m>h$ by the definition of
+$T_p$. Both inequalities hold with
 any smaller positive degree in place of $m$. The marked curve and
 its lift are chosen before the extension $Y$ enters the proof.
 
@@ -534,7 +564,7 @@ by induction on subgroup order, yields $w_H=a_H(n)$.
 
 Fix $H$ with $\Op(H)=1$. The action of $\Gamma$ on the admissible
 surjections to $H$ preserves their weights. We show that each orbit
-has size divisible by $p^b$. Fix $\varphi$ in the orbit and take a
+has size divisible by $p^b|H|_p$. Fix $\varphi$ in the orbit and take a
 Sylow $p$-subgroup $S$ of its stabilizer in $\Gamma$. In the sequence
 \[
                   1\to J\to\Gamma
@@ -559,7 +589,7 @@ It is onto and its kernel $N$ is normalized by $\eta$.
 Put $K'=C_U^M$ and $Y=U^N$. Restriction to constants identifies
 $J/L$ with $\Gal(C_U/K)$, so
 \[
-                U^{LM}=K'(E),\qquad [K':K]=[J:LM]\mid[J:M].
+                U^{LM}=K'(E),\qquad [K':K]=[J:LM].
 \]
 The exact constants of $Y$ are $C_U^N=K'$ since $M\le N\le LM$.
 The Galois group over $K'(E)$ is $H$, and $\eta$ induces the
@@ -569,64 +599,141 @@ equal to the ramification indices of $Y/K'(E)$. In particular
 \eqref{eq:test} gives exactly the ramification assumptions of
 \eqref{eq:rigid}, including when the inertia images have mixed order.
 
-Consequently $p^b$ divides $j[K':K]$, hence $[\Gamma:S]$ and the
-orbit size. Multiplying by the common value on each orbit and summing
-proves $w_H\in p^b R$ for every required $H$.
+Rigidity gives $p^b\mid j[K':K]$. Since $M\le N$ and $[LM:N]=|H|$,
+\[
+            j[K':K]\,|H|=j[J:N]\mid j[J:M]=[\Gamma:S].
+\]
+The orbit size therefore contains the full factor $p^b|H|_p$.
+Multiplying by the common weight on each orbit and summing gives
+$w_H\in p^b|H|_p R$.
+
+Now let the weights take values in any commutative ring $R'$.
+Send $X_C$ to the weight of any element of $C$. This is well
+defined by conjugacy invariance. Evaluation takes each tuple product
+to its prescribed value in $R'$ and preserves the factor $p^b|H|_p$.
+This proves the theorem even when $|H|$ is a zero divisor in $R'$.
 \end{proof}
 
-\section{The formal statement}\label{sec:formal}
+\section{A prescribed multiset of classes}\label{sec:formal}
 
-The theorem
-\leanref{Block/Divisibility}{AWC.Block.Marked.criterion}
-establishes the statement \leanref{Block/Criterion}{Criterion}.
-In Lean, $A_H(n)$ is the sum over $x,y$ of the coefficient of
-$[x,y]^{-1}$ in $(\sum_{u\in H}\alpha_u u)^n$.
-The conclusion supplies coefficients $w_H$ satisfying
-\eqref{eq:decompose} and the asserted divisibility. Uniqueness in
-that triangular system explains the identification with $a_H(n)$.
-In the formal comparison the invariance assertion is restricted to
-admissible surjections. Their fibers under the weight function are
-stable, which suffices for the orbit argument of Section~\ref{sec:proof}.
+Now suppose $\Op(G)=1$. Let $M$ be a multiset of $p^s$ conjugacy
+classes of $p$-singular elements of $G$. Write $N_{G,s}(M)$ for the
+number of simultaneous $G$-conjugacy classes of generating tuples
+in \eqref{eq:tuple} whose $u_i$ have multiset of classes $M$.
+The entries are ordered throughout. No permutations are factored out.
+
+\begin{corollary}[{\cite[Theorem~3.1]{O}}]\label{cor:multiset}
+For all $b\ge0$, all $s\ge T_p(b,m)$ and all such $M$,
+\[
+                          p^b\mid N_{G,s}(M).
+\]
+\end{corollary}
+\begin{proof}
+Keep the polynomial weights from the proof of Theorem~\ref{thm:main}.
+A tuple contributes either zero or the monomial recording its
+multiset. The coefficient of $\prod_C X_C^{M(C)}$ in $a_G(p^s)$
+therefore counts exactly the ordered tuples with those multiplicities.
+For example, two distinct classes occurring once each give the same
+monomial in either order. Each valid ordered tuple contributes one.
+
+The stabilizer of a generating tuple is the centralizer of the group
+it generates, hence $Z(G)$. The coefficient is consequently
+$|G:Z(G)|N_{G,s}(M)$. By Theorem~\ref{thm:main} it is divisible by
+$p^b|G|_p$. As $|G:Z(G)|$ divides $|G|$, the orbit count
+retains a factor $p^b$. The same exponent bound works before and after
+taking the quotient.
+
+This argument includes empty tuple sets and is uniform in $M$.
+\end{proof}
+
+\subsection{Two counts for the symmetric group on three letters}
+Consider $G=S_3$. For each prime below there is only one $p$-singular
+class. Take $n=p^s$ copies of it and write $N$ for the orbit count.
+
+For $p=2$ and $s\ge1$, the letters are transpositions.
+Choose $x,y$ and the first $n-1$ letters freely. The relation forces
+the last letter to be odd, hence a transposition. A proper subgroup
+containing a transposition has order two. Each of the three such
+subgroups accounts for four tuples, one per choice of $x,y$ in it.
+Every generating tuple has orbit size six. Consequently
+\[
+ N=\frac{36\cdot3^{n-1}-12}{6}=2(3^n-1),
+ \qquad \operatorname{ord}_2 N=s+3.
+\]
+Indeed $3^2-1=8$ and each doubling of $n$ introduces the factor
+$3^n+1\equiv2\pmod 8$.
+For instance, $T_2(1,6)=7$ guarantees an even count for $s\ge7$.
+The formula shows that this sufficient bound need not be sharp.
+
+For $p=3$ we have $\Op(G)=A_3$. Each of the $2^n$ words in the
+two three-cycles generates $A_3$. At least one of $x,y$ must be odd.
+Of the $27$ such pairs, nine commute, since $S_3$ has $6\cdot3=18$
+commuting pairs and $A_3$ has nine. Conjugation interchanges the two
+remaining commutator values, so each occurs nine times. Thus every
+word admits nine pairs and $N=3\cdot2^{n-1}$, never divisible by nine.
+
+To see two distinct labels, take $S_3\times\langle z\rangle$ with
+$z$ of order three, $p=2$ and $n=2$. Prescribe one puncture in each
+of the classes of $(t,z)$ and $(t,z^{-1})$ for a transposition $t$.
+Each of the $16$ orbits for $S_3$ lifts in $3^2$ ways on the handles
+and two orders on the punctures. The central coordinates cancel in the
+relation, and the square of either letter generates the central factor.
+Conjugation fixes these coordinates. Thus the count is $288$.
+The \href{\repo/blob/v2026.12.20/examples.g}{GAP examples} enumerate
+this case and the first cases of both formulas.
+
+\newpage
+\subsection{Reading the Lean statements}
+The proof of Theorem~\ref{thm:main} appears in \bsrc{Divisibility}
+as \code{weighted_generating_tuple_divisibility}.
+First \code{decompose_at} constructs coefficients
+$w_H$ for the sum over $x,y$ of the coefficient of $[x,y]^{-1}$ in
+$(\sum_{u\in H}\alpha_u u)^n$. The proof in \bsrc{WeightedTuples}
+expands this as an ordered sum and identifies $w_H=a_H(n)$ by
+\eqref{eq:decompose}. Invariance for surjections suffices, since
+each map is surjective onto its image. The formal proof partitions
+maps by their weight and applies the orbit argument to each fiber.
+The lemma \code{polynomial_dvd} gives the result before evaluation.
+
+Corollary~\ref{cor:multiset} appears with its explicit threshold as
+\leanref{Block/Divisibility}{uniform_tuple_divisibility_at} and in
+the form of \cite[Theorem~3.1]{O} as
+\code{uniform_tuple_divisibility}.
+The definition \code{Prescribed} checks both the orders and the
+multiset. The statement allows arbitrary multisets, with count zero
+for the wrong length or a $p$-regular label.
+
+For the converse implication used in \cite[Section~6]{main},
+\bsrc{TupleReduction} assumes divisibility only for multisets of
+$p^s$ classes of $p$-singular elements. Here is why this distinction
+causes no loss. A monomial with a nonzero coefficient comes from at
+least one tuple. The tuple has $p^s$ punctures, and each contributes
+exactly one $p$-singular class. Thus its labels are among the multisets
+covered by the hypothesis. All other coefficients vanish.
 
 \subsection*{Guide to the proof files}
-{\small
-\noindent\textbf{Section 1.} \bsrc{Moment}, \bsrc{Criterion},
-\bsrc{Permitted}, \bsrc{ProductAction} and \bsrc{Models} specify the
-sums, the inertia tests and the comparison.\par\smallskip
+{\small\raggedright
 \noindent\textbf{Section 2.} \src{SphereExistence} gives the common
-sphere cover. The local weights and ordered product are computed in
-\bsrc{Labels}, \bsrc{Sides}, \bsrc{Crossing}, \bsrc{Tally},
-\bsrc{Chart} and \bsrc{ArrayCount}. The passage to homomorphisms
-uses \bsrc{Induced}, \bsrc{MarkedMaps}, \bsrc{Record} and
-\bsrc{Saturation}.\par\smallskip
-\noindent\textbf{Section 3.} \bsrc{Eigenfunction} and \bsrc{Balance}
-give the two-point calculation. \bsrc{Tuning}, \bsrc{Orientation}
-and \bsrc{Torus} transport it to the elliptic curve.\par\smallskip
-\noindent\textbf{Section 4.} \bsrc{Response}, \bsrc{Powers},
-\bsrc{Pullback}, \bsrc{Based} and \bsrc{Frames} establish compatibility.
-\bsrc{ReadAt}, \bsrc{Reading}, \bsrc{AtPoint}, \bsrc{AllWeights}
-and \bsrc{Formula} identify the weights. \bsrc{Subgroups},
-\bsrc{RootLift}, \bsrc{Realization} and \bsrc{Elliptic} give the
+sphere cover. \src{LocalProduct}, \src{SheetBounds} and \bsrc{Orientation}
+give the weighted count and the bound after enlargement.\par\smallskip
+\noindent\textbf{Section 3.} \bsrc{Orientation} gives the two-point
+calculation. \bsrc{Response} transports it to the curve.\par\smallskip
+\noindent\textbf{Section 4.} \bsrc{Frames} establishes compatibility.
+\bsrc{Formula} identifies the weights. \bsrc{Realization} gives the
 simultaneous comparison.\par\smallskip
-\noindent\textbf{Section 5.} \bsrc{UniformRigid} and \bsrc{Family}
-make the degree bound uniform. \bsrc{Values}, \bsrc{Descent} and
-\bsrc{Divisor} give the orbit and descent arguments. \bsrc{Images},
-\bsrc{ImageMass} and \bsrc{Divisibility} assemble the result.\par
+\noindent\textbf{Sections 5--6.} \src{RigidFamily} gives the degree bound.
+\bsrc{Frames}, \bsrc{Divisor} and \bsrc{Images} give the orbit
+and descent arguments. \bsrc{Divisibility}, \bsrc{WeightedTuples}
+and \bsrc{TupleOrbits} give the divisibility statements.\par
 }
 
-\subsection*{Attribution}
-This manuscript and its formalization were produced with OpenAI models
-in an independent project maintained by \href{\repo}{\texttt{jerome-queck}}.
-The byline identifies the models used and implies no institutional endorsement.
-The Lean formalization of the global and blockwise counts is complete.
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{main}
-OpenAI models, \href{\repo/blob/main/alperins-weight-conjecture.pdf}{The blockwise Alperin weight conjecture in Lean},
+J.~Queck, \href{\repo/blob/v2026.12.20/alperins-weight-conjecture.pdf}{The blockwise Alperin weight conjecture in Lean},
 2026, Sections 6--7.
 
 \bibitem{G}
-OpenAI models, \href{\repo/blob/main/preprints/generating-tuples/generating-tuples.pdf}{Generating tuples and marked elliptic curves in Lean},
+J.~Queck, \href{\repo/blob/v2026.12.20/preprints/generating-tuples/generating-tuples.pdf}{Generating tuples and marked elliptic curves in Lean},
 2026, companion paper.
 
 \bibitem{O}

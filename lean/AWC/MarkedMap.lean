@@ -3,7 +3,7 @@ module
 
 public import Mathlib.FieldTheory.PurelyInseparable.Tower
 public import AWC.ConstantTower
-public import TauCeti.FieldTheory.RatFunc.Transcendental
+public import TauCeti.FieldTheory.IntermediateField.LinearDisjoint
 
 /-! # Transport of the coordinate and label subfields -/
 
@@ -125,41 +125,10 @@ end
 
 /-! ## Degree of an extension of the constants in a fixed coordinate -/
 
-open Module IntermediateField TauCeti
+open Module IntermediateField
 variable {F S E : Type*} [Field F] [Field S] [Field E]
   [Algebra F S] [Algebra S E] [Algebra F E] [IsScalarTower F S E]
   {x : E}
-
-section
-open scoped RatFunc
-attribute [local instance] Polynomial.algebra
-attribute [-instance] RatFunc.instSMulOfFractionRingPolynomial
-
-set_option backward.isDefEq.respectTransparency false in
-theorem degree_over_constant_subfield (F : Type*) [Field F]
-    [Algebra F S] [Algebra F E] [IsScalarTower F S E] [FiniteDimensional F S]
-    (hx : Transcendental S x) :
-    finrank F⟮x⟯ E = finrank F S * finrank S⟮x⟯ E := by
-  let _ := ratFuncAlgebraOfTranscendental hx
-  have _ := isScalarTower_ratFuncAlgebraOfTranscendental hx
-  let _ := ((algebraMap (RatFunc S) E).comp (algebraMap (RatFunc F) (RatFunc S))).toAlgebra
-  have _ : IsScalarTower (RatFunc F) (RatFunc S) E := IsScalarTower.of_algebraMap_eq (R := RatFunc F) (S := RatFunc S) (A := E) fun _ => rfl
-  have _ : IsScalarTower F (RatFunc F) E := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro c
-    rw [IsScalarTower.algebraMap_apply F S E,
-      IsScalarTower.algebraMap_apply (RatFunc F) (RatFunc S) E,map_rat_C,
-      ← IsScalarTower.algebraMap_apply S (RatFunc S) E]
-  have hF : algebraMap (RatFunc F) E RatFunc.X = x := by
-    rw [IsScalarTower.algebraMap_apply (RatFunc F) (RatFunc S) E,map_rat_X,
-      algebraMap_ratFuncAlgebraOfTranscendental_X hx]
-  have hf := finrank_adjoin_algebraMap_X (k := F) (F := E)
-  have hs := finrank_adjoin_algebraMap_X (k := S) (F := E)
-  rw [hF] at hf
-  rw [algebraMap_ratFuncAlgebraOfTranscendental_X hx] at hs
-  rw [hf,hs,← finrank_mul_finrank (RatFunc F) (RatFunc S) E,RatFunc.finrank_ratFunc_ratFunc]
-
-end
 
 /-- The separating coordinate contributes no inseparable degree. -/
 theorem inseparable_constants (F : Type*) [Field F]
@@ -177,7 +146,7 @@ theorem inseparable_constants (F : Type*) [Field F]
   let _ := Module.Free.of_divisionRing F⟮x⟯ S⟮x⟯
   have he : finrank F⟮x⟯ S⟮x⟯ = finrank F S := by
     apply Nat.eq_of_mul_eq_mul_right (show 0 < finrank S⟮x⟯ E from finrank_pos)
-    rw [finrank_mul_finrank,degree_over_constant_subfield F hx]
+    rw [finrank_mul_finrank,finrank_adjoin_simple_eq_finrank_mul_finrank_adjoin_simple (k:=F) hx]
   let _ : FiniteDimensional F⟮x⟯ S⟮x⟯ :=
     Module.finite_of_finrank_pos (show 0 < finrank F⟮x⟯ S⟮x⟯ by rw [he]; exact finrank_pos)
   rw [← Field.finInsepDegree_mul_finInsepDegree_of_isAlgebraic F⟮x⟯ S⟮x⟯ E,

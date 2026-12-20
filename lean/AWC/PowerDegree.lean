@@ -2,8 +2,6 @@
 module
 
 public import AWC.MarkedConstants
-public import AWC.MarkedDegree
-public import TauCeti.FieldTheory.RatFunc.PowerTower
 
 /-!
 # The degree test for independence
@@ -114,17 +112,13 @@ variable {K L : Type*} [Field K] [Field L]
 
 theorem range_rank (K L : Type*) [Field K] [Field L] [Algebra K L] :
     finrank (algebraMap K L).fieldRange L = finrank K L := by
-  have he := lift_rank_eq_of_equiv_equiv (algebraMap K L).rangeRestrictField (AddEquiv.refl L)
-    (algebraMap K L).rangeRestrictField_bijective
-    (fun c x => by rw [AddEquiv.refl_apply,AddEquiv.refl_apply,Algebra.smul_def]; rfl)
-  simpa only [finrank, Cardinal.toNat_lift] using (congrArg Cardinal.toNat he).symm
+  rw [← bot_toSubfield]
+  exact finrank_bot'
 
 theorem image_rank (f : K →+* L) (D : Subfield K) :
     finrank (D.map f) L = finrank D K * finrank f.fieldRange L := by
   rw [RingHom.fieldRange_eq_map]
-  have h : D.map f ≤ Subfield.map f ⊤ := by
-    rintro _ ⟨x,_,rfl⟩
-    exact ⟨x,trivial,rfl⟩
+  have h : D.map f ≤ Subfield.map f ⊤ := (Subfield.map_le_map_iff f).mpr le_top
   rw [← Subfield.relfinrank_mul_finrank_top h,Subfield.relfinrank_map_map,
     Subfield.relfinrank_top_right]
 
@@ -136,41 +130,12 @@ theorem powerDegree_finite (K L : Type*) [Field K] [Field L] [Algebra K L]
     powerDegree L p s = powerDegree K p s := by
   have h : (algebraMap K L).fieldRange.map (iterateFrobenius L p s) =
       (iterateFrobenius K p s).fieldRange.map (algebraMap K L) := by
-    ext z
-    constructor
-    · rintro ⟨_,⟨c,rfl⟩,rfl⟩
-      exact ⟨_,⟨c,rfl⟩,RingHom.map_iterateFrobenius _ _ _ _⟩
-    · rintro ⟨_,⟨c,rfl⟩,rfl⟩
-      exact ⟨_,⟨c,rfl⟩,(RingHom.map_iterateFrobenius _ _ _ _).symm⟩
+    rw [RingHom.map_fieldRange, RingHom.map_fieldRange, RingHom.iterateFrobenius_comm]
   apply Nat.eq_of_mul_eq_mul_left (finrank_pos (R := K) (M := L))
   unfold powerDegree
   rw [mul_comm (finrank K L) (finrank (iterateFrobenius K p s).fieldRange K),
     ← range_rank K L,← image_rank,← image_rank,h]
 
 end
-
-/-! ## Changing constants in a rational function field -/
-
-open Module IntermediateField
-variable {K L : Type*} [Field K] [Field L] [Algebra K L]
-
-open scoped RatFunc
-attribute [local instance] Polynomial.algebra
-
-theorem map_rat_poly (f : Polynomial K) :
-    algebraMap (RatFunc K) (RatFunc L) (algebraMap (Polynomial K) (RatFunc K) f) =
-      algebraMap (Polynomial L) (RatFunc L) (f.map (algebraMap K L)) := by
-  rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply (Polynomial K) (Polynomial L) (RatFunc L)]
-  rfl
-
-theorem map_rat_X :
-    algebraMap (RatFunc K) (RatFunc L) RatFunc.X = RatFunc.X := by
-  rw [← RatFunc.algebraMap_X, map_rat_poly, Polynomial.map_X,RatFunc.algebraMap_X]
-
-theorem map_rat_C (a : K) :
-    algebraMap (RatFunc K) (RatFunc L) (algebraMap K (RatFunc K) a) =
-      algebraMap L (RatFunc L) (algebraMap K L a) := by
-  rw [RatFunc.algebraMap_eq_C,RatFunc.algebraMap_eq_C,← RatFunc.algebraMap_C,map_rat_poly,
-    Polynomial.map_C,RatFunc.algebraMap_C]
 
 end AWC.Curve

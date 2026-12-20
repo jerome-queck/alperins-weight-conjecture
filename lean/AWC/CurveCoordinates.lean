@@ -3,7 +3,7 @@ module
 
 public import AWC.PointEvaluation
 public import AWC.CurveFrame
-public import AWC.MarkedMap
+public import TauCeti.FieldTheory.RatFunc.Transcendental
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.FunctionField.Finrank
 
 /-! # Coordinates on a genus-one curve -/

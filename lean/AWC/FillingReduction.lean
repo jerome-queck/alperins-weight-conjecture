@@ -3,6 +3,7 @@ module
 
 public import AWC.UniversalDeck
 public import AWC.SphereAtlas
+public import AWC.SphereGenerators
 public import AWC.SphereComparison
 public import AWC.DeckExtend
 public import AWC.FillingTheorem

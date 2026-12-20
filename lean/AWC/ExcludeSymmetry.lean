@@ -2,6 +2,7 @@
 module
 
 public import AWC.SphereFinite
+public import AWC.BranchIndex
 
 /-! # The obstruction to lifting a symmetry with large periods -/
 

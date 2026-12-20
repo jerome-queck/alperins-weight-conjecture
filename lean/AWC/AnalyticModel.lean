@@ -18,9 +18,6 @@ section
 open Set OnePoint
 variable {l : Filter ℂ}
 
-def ConnectedBasis (l : Filter ℂ) : Prop :=
-  ∀ U ∈ l, ∃ B ∈ l, IsPreconnected B ∧ B ⊆ U
-
 theorem ConnectedBasis.cluster {X : Type} [TopologicalSpace X] [CompactSpace X] [T2Space X]
     (h : ConnectedBasis l) {f : ℂ → X} (hf : ∀ᶠ z in l, ContinuousAt f z) :
     IsPreconnected {x | MapClusterPt x l f} := by

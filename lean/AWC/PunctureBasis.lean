@@ -1,19 +1,91 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.AnalyticModel
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Tactic.Group
 public import TauCeti.Analysis.Normed.Module.Connected
 
-/-! # Gluing a pair of analytic branches on a punctured neighbourhood -/
+/-! # Cuts and punctured neighbourhoods on the sphere -/
 
 @[expose] public section
 noncomputable section
 namespace AWC.Sphere
-open Function Module TauCeti Polynomial Filter Topology
+open Function Filter Topology
 open Set
 open scoped Classical
+def region (U : Set ℂ) := (cofinite : Filter ℂ) ⊓ 𝓟 U
+
+theorem region_le (U : Set ℂ) : region U ≤ cofinite := inf_le_left
+theorem region_mem (U : Set ℂ) : ∀ᶠ z in region U, z ∈ U :=
+  mem_inf_of_right (mem_principal_self U)
+theorem region_mono {U W : Set ℂ} (h : W ⊆ U) : region W ≤ region U :=
+  inf_le_inf_left _ (principal_mono.mpr h)
+
+/-! ## Local coordinates at finite points and infinity -/
+
+open Bornology (cobounded)
+
+def around : Option ℂ → Filter ℂ
+  | none => cobounded ℂ
+  | some c => 𝓝[≠] c
+
+instance around_ne (q : Option ℂ) : (around q).NeBot := by
+  cases q <;> unfold around <;> infer_instance
+
+theorem around_le (q : Option ℂ) : around q ≤ cofinite := by
+  cases q with
+  | none => exact Bornology.le_cofinite ℂ
+  | some c => exact nhdsNE_le_cofinite c
+
+def loc : Option ℂ → ℂ → ℂ
+  | none => Inv.inv
+  | some c => (· - c)
+
+def unc : Option ℂ → ℂ → ℂ
+  | none => Inv.inv
+  | some c => (· + c)
+
+@[simp] theorem loc_unc (q : Option ℂ) (z : ℂ) : loc q (unc q z) = z := by
+  cases q <;> simp [loc,unc]
+
+@[simp] theorem unc_loc (q : Option ℂ) (z : ℂ) : unc q (loc q z) = z := by
+  cases q <;> simp [loc,unc]
+
+theorem tendsto_loc (q : Option ℂ) : Tendsto (loc q) (around q) (𝓝[≠] 0) := by
+  cases q with
+  | none => exact tendsto_inv₀_cobounded'
+  | some c =>
+    rw [around,loc,tendsto_nhdsWithin_iff]
+    refine ⟨?_,?_⟩
+    · simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s:={c}ᶜ) ((tendsto_id (x:=𝓝 c)).sub_const c))
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    exact sub_ne_zero.mpr hx
+
+theorem tendsto_unc (q : Option ℂ) : Tendsto (unc q) (𝓝[≠] 0) (around q) := by
+  cases q with
+  | none => exact tendsto_inv₀_nhdsNE_zero
+  | some c =>
+    rw [around,unc,tendsto_nhdsWithin_iff]
+    refine ⟨?_,?_⟩
+    · simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s:={(0:ℂ)}ᶜ)
+        ((tendsto_id (x:=𝓝 (0:ℂ))).add_const c))
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    exact fun he => hx (add_right_cancel (he.trans (zero_add c).symm))
+
+theorem tendsto_around_iff {q : Option ℂ} {f : ℂ → ℂ} {l : Filter ℂ} :
+    Tendsto f (around q) l ↔ Tendsto (f ∘ unc q) (𝓝[≠] 0) l := by
+  refine ⟨fun h => h.comp (tendsto_unc q),fun h => ?_⟩
+  simpa [Function.comp_def] using h.comp (tendsto_loc q)
+
+def ConnectedBasis (l : Filter ℂ) : Prop :=
+  ∀ U ∈ l, ∃ B ∈ l, IsPreconnected B ∧ B ⊆ U
+
+/-! ## Gluing two branches -/
+
 variable {q : Option ℂ} {U D B : Set ℂ} {f g : ℂ → ℂ}
 
 def side (q : Option ℂ) (U : Set ℂ) := around q ⊓ 𝓟 U
@@ -83,7 +155,7 @@ theorem around_connected (q : Option ℂ) : ConnectedBasis (around q) := by
   obtain ⟨ε,hε,hsub⟩ := Metric.mem_nhdsWithin_iff.mp ((tendsto_unc q) ht)
   let B := ball (0 : ℂ) ε \ {0}
   have hc : IsPreconnected B :=
-    (isConnected_ball_sdiff_singleton (by simp [Complex.rank_real_complex]) (0:ℂ) hε).isPreconnected
+    (TauCeti.isConnected_ball_sdiff_singleton (by simp [Complex.rank_real_complex]) (0:ℂ) hε).isPreconnected
   refine ⟨unc q '' B,?_,hc.image _ ?_,image_subset_iff.mpr hsub⟩
   · have hb : B ∈ 𝓝[≠] (0 : ℂ) := inter_mem
       (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds _ hε)) self_mem_nhdsWithin

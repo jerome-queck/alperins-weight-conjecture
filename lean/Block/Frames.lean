@@ -94,7 +94,7 @@ theorem Based.move (hu : Based m z c P g) (h : Extends τ θ) (hs : Extends θ �
   have hc : Place.ramificationIdx B W' = Place.ramificationIdx B W := by
     rw [← local_card,← local_card,← e,Subgroup.card_map_of_injective
       (show Injective (geomConj h (h.trans hs)).toMonoidHom from (geomConj h (h.trans hs)).injective)]
-  refine ⟨W',restrict_move h hs W,?_,τ x,(map_ne_zero _).mpr hx,?_,?_⟩
+  refine ⟨W',restrict_move (h.trans hs) h hs W,?_,τ x,(map_ne_zero _).mpr hx,?_,?_⟩
   · rw [← e]
     exact ⟨_,hg,rfl⟩
   · rw [hc,Place.ord_equivOfRingEquiv,τ.symm_apply_apply,ho]

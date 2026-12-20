@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import AWC.RankReduction
 public import AWC.SymPower
 
 /-! # Reduction of elementary symmetric expressions -/

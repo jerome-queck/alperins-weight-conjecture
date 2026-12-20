@@ -4,6 +4,7 @@ module
 public import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
 public import TauCeti.FieldTheory.FunctionField.Place.Degree
 public import TauCeti.FieldTheory.FunctionField.Place.OfValuationSubring
+public import AWC.PunctureBasis
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Order.Filter.Germ.Basic
 public import Mathlib.Analysis.Analytic.Polynomial
@@ -76,14 +77,6 @@ theorem point_iff {q : Option ℂ} {P : Place ℂ Base} :
       rw [he]
 
 /-! ## Evaluations up to equality outside a finite set -/
-
-def region (U : Set ℂ) := (cofinite : Filter ℂ) ⊓ 𝓟 U
-
-theorem region_le (U : Set ℂ) : region U ≤ cofinite := inf_le_left
-theorem region_mem (U : Set ℂ) : ∀ᶠ z in region U, z ∈ U :=
-  mem_inf_of_right (mem_principal_self U)
-theorem region_mono {U W : Set ℂ} (h : W ⊆ U) : region W ≤ region U :=
-  inf_le_inf_left _ (principal_mono.mpr h)
 
 theorem regular_poly {p : ℂ[X]} (hp : p ≠ 0) :
     ∀ᶠ z in cofinite, p.eval z ≠ 0 := by

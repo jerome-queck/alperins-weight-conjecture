@@ -9,7 +9,7 @@ public import AWC.ConstantTower
 # Excluding a Galois cover when the index is large
 
 The hypotheses concern the two base curves, ramification in characteristic
-zero, and a divisibility of Euler characteristics. All residue extensions,
+zero, and divisibility of the marked degrees. All residue extensions,
 their degrees and possible inseparability are handled in the proof.
 -/
 
@@ -77,10 +77,10 @@ theorem exclude [CharZero K] (hc : CoreFree p Gal(Y/B)) (hw : Function.Injective
   have hd' := H.degree_eq hw
   have ht := marked_charZero H.hB H.hY hB H.hy (labels t) ha
   rw [marked_elliptic hG hit hpt,mul_comm] at ht
-  obtain ⟨heq,hsub⟩ := H.no_gap hd' hb ht hu
+  obtain ⟨heq,hsub,hf,htame⟩ := H.no_gap hd' hb ht hu
     (dvd_sub (dvd_mul_of_dvd_left hm _) (dvd_mul_of_dvd_right hrm _)) hm'
   let _ := charP_of_injective_algebraMap (algebraMap S L).injective p
-  exact H.not_galois hd' heq he hb (by rw [marked_elliptic hg hi hp,mul_comm]; exact ht)
+  exact H.not_galois hd' heq he hf (by rwa [marked_elliptic hg hi hp])
     (mem_labels.mpr ⟨j,rfl⟩) (mem_labels.mpr ⟨j,rfl⟩) (hpt j) (hp j) hj hj' hr (H.galois hw hc)
 
 end Specialization
@@ -140,7 +140,7 @@ theorem FixesPlace.restrict {P : Place C L} (h : FixesPlace τ P) (he : Extends 
   rw [← Place.valuation_algebraMap_restrict,← Place.valuation_algebraMap_restrict,← he,h]
 
 omit [FiniteDimensional S C] in
-theorem restrict_move_over {a : C ≃+* C} (ha : Extends τ a)
+theorem restrict_move {a : C ≃+* C} (ha : Extends τ a)
     (h : Extends τ ρ) (hs : Extends ρ δ) (P : Place C L) :
     Place.restrict S E (Place.equivOfRingEquiv a τ ha P) =
       Place.equivOfRingEquiv δ ρ hs (Place.restrict S E P) := by
@@ -168,19 +168,9 @@ theorem residual_index (h : Extends τ ρ) (hs : Extends ρ δ) (hf : IsOfFinOrd
   · intro P _ i hp
     exact_mod_cast hd P i (fixes_of_period ha P i hp)
   intro P hp
-  rw [mem_fibre,restrict_move_over ha h hs]
+  rw [mem_fibre,restrict_move ha h hs]
   exact hm _ (mem_fibre.mp hp)
 
 end
-
-open TauCeti TauCeti.AlgebraicGeometry
-
-theorem restrict_move {C E L : Type*} [Field C] [Field E] [Field L]
-    [Algebra C E] [Algebra C L] [Algebra E L] [IsScalarTower C E L] [FiniteDimensional E L]
-    {τ : L ≃+* L} {ρ : E ≃+* E} {σ : C ≃+* C}
-    (h : Extends τ ρ) (hs : Extends ρ σ) (P : Place C L) :
-    Place.restrict C E (Place.equivOfRingEquiv σ τ (h.trans hs) P) =
-      Place.equivOfRingEquiv σ ρ hs (Place.restrict C E P) :=
-  restrict_move_over (h.trans hs) h hs P
 
 end AWC.Curve

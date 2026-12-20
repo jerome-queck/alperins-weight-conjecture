@@ -1,7 +1,8 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.SphereFinite
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import AWC.RankReduction
 public import TauCeti.RingTheory.Valuation.Root.Monic
 public import Mathlib.Algebra.Polynomial.Lifts
 

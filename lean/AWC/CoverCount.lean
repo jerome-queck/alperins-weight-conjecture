@@ -142,7 +142,7 @@ theorem permits_move {P : ℕ → Prop} (hs : Extends θ β) (ht : ∀ W : Place
   intro W
   rw [← Subgroup.map_map,local_conj]
   have hh := ha (Place.equivOfRingEquiv β τ (h.trans hs) W)
-  rw [restrict_move h hs,ht] at hh
+  rw [restrict_move (h.trans hs) h hs,ht] at hh
   exact hh
 
 theorem admissible_stable (hθ : Extends θ β)

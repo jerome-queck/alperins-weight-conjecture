@@ -1,8 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.MassChain
-public import AWC.SphereSystems
+public import AWC.SphereRecords
 
 /-! # Orienting the inertia generators -/
 

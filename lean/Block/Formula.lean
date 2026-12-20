@@ -1,6 +1,8 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import AWC.SphereSystems
+public import Block.MassChain
 public import Block.Frames
 
 /-! # The weighted arithmetic count -/

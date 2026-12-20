@@ -50,18 +50,27 @@ theorem no_gap (hm : finrank B Y = Fintype.card I * finrank E L) (hb : Carries r
     (hs : n*finrank E L ≤ markedNu S (fibre C L a) + err*finrank E L)
     (hi : index ∣ n*finrank B Y - (Fintype.card I:ℤ)*markedNu S (fibre C L a))
     (hn : err*finrank B Y < index) :
-    (Fintype.card I:ℤ)*nu S C L = nu K K Y ∧ Subsingleton I := by
-  have hz : (Fintype.card I:ℤ)*nu S C L = nu K K Y := by
-    by_contra h
-    have hp := lt_of_le_of_ne (H.nu_le hm) h
-    have hv := H.constant_le hm hb
-    have hu := Int.le_of_dvd (by
-      rw [markedNu] at hg ⊢
-      linarith only [hp,hv,hg]) hi
+    (Fintype.card I:ℤ)*nu S C L = nu K K Y ∧ Subsingleton I ∧
+      reducedDegree S (fibre C L a) = reducedDegree K (fibre K Y A) ∧
+      markedNu S (fibre C L a) = (finrank E L : ℤ)*n := by
+  have hu : n*finrank B Y ≤ (Fintype.card I:ℤ)*markedNu S (fibre C L a) := by
+    by_contra! h
+    have hd := Int.le_of_dvd (sub_pos.mpr h) hi
     have hh := mul_le_mul_of_nonneg_left hs (Int.natCast_nonneg (Fintype.card I))
-    rw [hm,Nat.cast_mul] at hu hn
-    linarith only [hu,hh,hn]
-  exact ⟨hz,H.connected hm hz⟩
+    rw [hm,Nat.cast_mul] at hd hn
+    linarith only [hd,hh,hn]
+  have hv := H.constant_le hm hb
+  have hw := H.nu_le hm
+  rw [markedNu] at hg hu
+  have hz : (Fintype.card I:ℤ)*nu S C L = nu K K Y := by linarith only [hg,hu,hv,hw]
+  have ht := H.connected hm hz
+  refine ⟨hz,ht,?_⟩
+  have hone := Fintype.card_eq_one_iff.mpr ⟨Classical.arbitrary I,fun _ => Subsingleton.elim _ _⟩
+  rw [hone,one_mul] at hm
+  rw [hone,Nat.cast_one,one_mul] at hv hu hz
+  rw [hm] at hg hu
+  rw [markedNu]
+  constructor <;> linarith only [hg,hu,hv,hz]
 
 theorem fibre_le [Subsingleton I] (hm : finrank B Y = Fintype.card I * finrank E L)
     (he : (Fintype.card I : ℤ)*nu S C L = nu K K Y) (hb : Carries r D d A a) :
@@ -166,29 +175,12 @@ variable (H : Specialization P r C D d)
 variable [Subsingleton I]
 include H
 
-theorem marked_equality [Algebra.IsSeparable E L]
-    (hm : finrank B Y = Fintype.card I * finrank E L)
-    (he : (Fintype.card I : ℤ)*nu S C L = nu K K Y)
-    (hE : IsIntegrallyClosedIn S E) (hb : Carries r D d A a)
-    (hg : markedNu K (fibre K Y A) = (finrank B Y : ℤ) * markedNu S a) :
-    reducedDegree S (fibre C L a) = reducedDegree K (fibre K Y A) ∧
-      markedNu S (fibre C L a) = (finrank E L : ℤ) * markedNu S a := by
-  have hf := H.fibre_le hm he hb
-  let _ := constant_separable (C := C) (L := L) hE
-  have hx := marked_le H.hE H.hL hE H.hl a
-  rw [Fintype.card_eq_one_iff.mpr ⟨Classical.arbitrary I,fun _ => Subsingleton.elim _ _⟩,
-    Nat.cast_one,one_mul] at he
-  rw [Fintype.card_eq_one_iff.mpr ⟨Classical.arbitrary I,fun _ => Subsingleton.elim _ _⟩,
-    one_mul] at hm
-  rw [hm] at hg
-  unfold markedNu at hg hx ⊢
-  constructor <;> linarith only [hf,hg,he,hx]
-
 theorem not_galois {p : ℕ} [CharP S p]
     (hm : finrank B Y = Fintype.card I * finrank E L)
     (he : (Fintype.card I : ℤ)*nu S C L = nu K K Y)
-    (hE : IsIntegrallyClosedIn S E) (hb : Carries r D d A a)
-    (hg : markedNu K (fibre K Y A) = (finrank B Y : ℤ) * markedNu S a)
+    (hE : IsIntegrallyClosedIn S E)
+    (hf : reducedDegree S (fibre C L a) = reducedDegree K (fibre K Y A))
+    (ht : markedNu S (fibre C L a) = (finrank E L : ℤ) * markedNu S a)
     {M : Place K B} {m : Place S E} (hM : M ∈ A) (hm' : m ∈ a)
     (hM₁ : M.degree = 1) (hm₁ : m.degree = 1)
     (hs : Carries r D d {M} {m}) (hc : Carries r D d (unmark A M) (unmark a m))
@@ -196,7 +188,6 @@ theorem not_galois {p : ℕ} [CharP S p]
     ¬ IsGalois E L := by
   intro hgal
   let _ := constant_separable (C := C) (L := L) hE
-  obtain ⟨hf,ht⟩ := H.marked_equality hm he hE hb hg
   have hs' := H.fibre_le hm he hs
   have hc' := H.fibre_le hm he hc
   rw [split_fibre hm',split_fibre hM] at hf

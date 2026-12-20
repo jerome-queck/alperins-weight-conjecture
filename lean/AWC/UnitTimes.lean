@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import AWC.Inertia
 public import AWC.PrimitivePolynomial
 
 /-! # A lift with all its functions represented by polynomials of controlled degree -/

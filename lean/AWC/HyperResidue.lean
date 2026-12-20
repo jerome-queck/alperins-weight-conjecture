@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import AWC.HyperBalls
 public import AWC.UnitTimes
 
 /-! # Prescribing the residue subfield without enlarging the value group -/

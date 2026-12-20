@@ -2,6 +2,7 @@
 module
 
 public import AWC.GlueBundle
+public import AWC.AnalyticModel
 public import TauCeti.Analysis.Complex.RiemannSurface.Degree
 public import TauCeti.Geometry.Manifold.ChartedSpace
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic

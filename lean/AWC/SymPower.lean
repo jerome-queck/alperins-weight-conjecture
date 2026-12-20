@@ -1,8 +1,10 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
+public import Mathlib.RingTheory.SimpleRing.Field
+public import Mathlib.Algebra.Ring.Aut
+public import Mathlib.Algebra.Algebra.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-public import AWC.SectionComparison
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Choose.Lucas

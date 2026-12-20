@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.PunctureBasis
+public import AWC.AnalyticModel
 public import TauCeti.Geometry.Manifold.Connected
 public import AWC.AnalyticRoot
 

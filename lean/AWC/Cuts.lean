@@ -2,7 +2,7 @@
 module
 
 public import TauCeti.Analysis.Complex.RiemannSurface.RationalFunction
-public import AWC.PunctureBasis
+public import AWC.AnalyticModel
 public import AWC.QuadraticPoints
 
 /-! # A single-valued branch with limits at all punctures is rational -/

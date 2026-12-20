@@ -1,19 +1,18 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.UnitTimes
+public import Mathlib.Tactic.LinearCombination
+public import AWC.Ultrametric
 
 /-! # Strict contractions of the maximal ideal and simple quadratic roots -/
 
 @[expose] public section
 noncomputable section
 namespace AWC.Valued
-open Polynomial Function
-variable {K S Γ : Type*} [Field K] [Field S] [LinearOrderedCommGroupWithZero Γ]
+variable {K Γ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ]
     {v : Valuation K Γ}
 
 namespace Reduction
-variable (r : Reduction v S)
 
 theorem contract (hs : Spherical v) (T : K → K) (hb : ∀ x, v x < 1 → v (T x) < 1)
     (hc : ∀ x y, v x < 1 → v y < 1 → x ≠ y → v (T x - T y) < v (x-y)) :

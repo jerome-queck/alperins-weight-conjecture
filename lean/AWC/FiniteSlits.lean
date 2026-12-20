@@ -2,7 +2,6 @@
 module
 
 public import AWC.SlitStrips
-public import AWC.PunctureBasis
 
 /-! # Connected neighbourhoods at the tip of a slit -/
 

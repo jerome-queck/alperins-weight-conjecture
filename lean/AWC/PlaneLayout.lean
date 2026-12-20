@@ -1,7 +1,9 @@
 -- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.AnalyticRoot
+public import AWC.PunctureBasis
+public import Mathlib.Topology.Homotopy.Contractible
+public import Mathlib.Analysis.Convex.PathConnected
 
 /-! # Contracting a plane domain first vertically and then horizontally -/
 

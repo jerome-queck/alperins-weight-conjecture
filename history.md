@@ -2,7 +2,7 @@
 
 | Date in 2026 | What changed |
 | --- | --- |
-| 21 December | [Optional check of unused imports](reasoning_traces/README.md#checking-unused-imports) and verification results. The [tagged proof and papers](https://github.com/jerome-queck/alperins-weight-conjecture/tree/v2026.12.20) are unchanged. |
+| 21 December | [Both statements checked together](lean/README.md#compare-both-statements-on-linux) and [unused imports replayed](reasoning_traces/README.md#checking-unused-imports). The [tagged proof and papers](https://github.com/jerome-queck/alperins-weight-conjecture/tree/v2026.12.20) are unchanged. |
 | 20 December | [Current papers and proof](CONTENTS.md). A shorter proof with explicit Brauer characters, a [comparison with OpenAI’s definitions](lean/CompareOpenAI.lean), [normalizer bounds](lean/Block/Defect.lean) and a uniform tuple bound. The [reduction at one prime](lean/Block/TupleReduction.lean) can be checked separately. |
 | 18 December | [Earlier reader edition](https://github.com/jerome-queck/alperins-weight-conjecture/tree/9888ffc4ac12a76c979466854d73fa9798ea3373). Citation metadata and links to the project site. |
 | 14 December | [Three manuscripts](https://github.com/jerome-queck/alperins-weight-conjecture/tree/49aa39b71f59cedd3e44210c8f767d6ed14a4840), [analytic revision](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a) and [radical and class-sum checks](https://github.com/jerome-queck/alperins-weight-conjecture/tree/bf31c196ad2f95fbc72e11436ffb99b8a9233dd0). |

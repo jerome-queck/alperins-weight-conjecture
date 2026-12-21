@@ -65,6 +65,19 @@ lake comparator
 
 [comparator.json](comparator.json) selects the theorem. The sole `sorry` is the missing proof in the isolated [challenge](Challenge.lean). No proof imports it. The comparator checks the statement against the solution and checks the allowed axioms and proof. Its trust assumptions include the specification, its imports and the build configuration. Read `lake help comparator` for details.
 
+## Compare both statements on Linux
+
+From the reader’s `lean` directory on `main`, use the same Linux setup. This [script](../reasoning_traces/compare.py) creates a new project. It reads the proof sources and downloads the pinned `Brauer.lean`. To use a local copy, append `--brauer /path/to/Brauer.lean` to the Python command.
+
+```sh
+ulimit -s 64000
+work=$(mktemp -d "$HOME/awc.XXXXXXXX") || exit 1
+python3 -B ../reasoning_traces/compare.py "$work/lean" || exit 1
+(cd "$work/lean" && LEAN_NUM_THREADS=3 lake comparator --paranoid --json)
+```
+
+Check for `"sandboxed": true`, `"judgement": "accepted"` and six successful kernel reports. The two questions each have a placeholder. The second question imports only OpenAI’s file. Both proofs come from [CompareOpenAI](CompareOpenAI.lean) and its imports. The script checks the [input digest](../reasoning_traces/README.md#checks-on-the-20-december-proof) and copies no compiled files.
+
 ## Dependencies
 
 [Lean 4.37.1](lean-toolchain), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) and [TauCeti](https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8) are pinned by the toolchain and [manifest](lake-manifest.json). [BoundedCocycles](AWC/BoundedCocycles.lean) adapts TauCeti’s [chart cochains](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Complex/RiemannSurface/Cohomology/Bergman/Cochains.lean) using the supremum norm. See the [TauCeti license](licenses/TauCeti-LICENSE).

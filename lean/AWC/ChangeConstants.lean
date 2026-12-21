@@ -1,6 +1,8 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.CurveCoordinates
+public import TauCeti.FieldTheory.IntermediateField.LinearDisjoint
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Affine.FunctionField.Map.Place
 
 /-! # Extension of the constant field of an elliptic curve -/
@@ -46,7 +48,7 @@ theorem changeField_place [DecidableEq K] [DecidableEq R] [B.IsElliptic] [D.IsEl
 
 attribute [local instance 2000] Algebra.toSMul
 
-theorem changeField_degree [FiniteDimensional K R]
+theorem changeField_degree
     [Algebra K D.toAffine.FunctionField] [IsScalarTower K R D.toAffine.FunctionField]
     [Algebra B.toAffine.FunctionField D.toAffine.FunctionField]
     [IsScalarTower K B.toAffine.FunctionField D.toAffine.FunctionField]
@@ -59,7 +61,8 @@ theorem changeField_degree [FiniteDimensional K R]
   rw [relfinrank_map_map,relfinrank_top_right,x_degree,← f.fieldRange_eq_map,
     f.finrank_fieldRange (fun _ => rfl),adjoin_map,Set.image_singleton,
     show f B.toAffine.genericX = D.toAffine.genericX from hx,
-    degree_over_constant_subfield K D.toAffine.transcendental_genericX,x_degree] at h
+    finrank_adjoin_simple_eq_finrank_mul_finrank_adjoin_simple (k:=K)
+      D.toAffine.transcendental_genericX,x_degree] at h
   omega
 
 end AWC.Ell

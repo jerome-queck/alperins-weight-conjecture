@@ -1,22 +1,70 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.DefectCount
-public import Mathlib.RepresentationTheory.Character
+public import AWC.TransferScalar
+public import TauCeti.RepresentationTheory.CharacterTable.Degree.Basic
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import AWC.WeightPairs
 
-/-! # Realizing the ordinary weights as character functions -/
+/-! # Defect-zero characters and ordinary weights -/
 
 @[expose] public section
 noncomputable section
 namespace AWC.Ordinary
+
+/-! ## Ordinary degrees, transfer scalars and defect zero -/
+
+section
+section
+universe u
+variable {k G : Type u} [Field k] [Group G] [Finite G]
+
+def degree (X : SimpleClass k G) := Module.finrank k (M X)
+def index (X : SimpleClass k G) := Nat.card G / degree X
+
+theorem degree_pos (X : SimpleClass k G) : 0 < degree X := Module.finrank_pos
+
+variable [IsAlgClosed k] [CharZero k]
+
+omit [Finite G] in
+theorem degree_dvd (X : SimpleClass k G) : degree X ∣ Nat.card G := by
+  rw [degree,X.out.ρ.asModuleEquiv.finrank_eq]
+  exact X.out.ρ.finrank_dvd_card
+
+omit [Finite G] in
+theorem index_mul (X : SimpleClass k G) : index X * degree X = Nat.card G :=
+  Nat.div_mul_cancel (degree_dvd X)
+
+theorem factor_eq_cast (X : SimpleClass k G) : factor X = (index X : k) := by
+  apply mul_right_cancel₀ (show (degree X : k) ≠ 0 from Nat.cast_ne_zero.mpr (degree_pos X).ne')
+  rw [← Nat.cast_mul,index_mul]
+  exact factor_dim X
+
+/-- Ordinary irreducible classes whose character degree has the full p-part of |G|. -/
+abbrev DefectZero (p : ℕ) (F G : Type u) [Field F] [Group G] :=
+  {i : SimpleClass F G // ¬ p ∣ index i}
+
+theorem defect_iff (p : ℕ) [hp : Fact p.Prime] (i : SimpleClass k G) :
+    ¬p ∣ index i ↔ multiplicity p (degree i) = multiplicity p (Nat.card G) := by
+  have hn : index i ≠ 0 := by
+    intro h
+    have he := index_mul i
+    rw [h,zero_mul] at he
+    exact Nat.card_pos.ne' he.symm
+  rw [← index_mul i,Nat.multiplicity_mul hn (degree_pos i).ne']
+  have h : multiplicity p (index i) = 0 ↔ ¬ p ∣ index i := by
+    simp [Nat.multiplicity_eq_zero_iff,hp.out.ne_one,hn]
+  rw [← h]
+  omega
+
+end
+
+/-! ## Realizing the ordinary weights as character functions -/
+
 open Function MonoidAlgebra LinearMap
 open scoped MonoidAlgebra
 universe u
 variable {k G : Type u} [Field k] [Group G] [Finite G]
-
-/-- An ordinary irreducible character of defect zero, as a function. -/
-abbrev ZChar (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :=
-  {χ : G → k // (∃ S : Irrep k G, S.ρ.character = χ) ∧
-    ∃ d : ℕ, χ 1 = ↑d ∧ multiplicity p d = multiplicity p (Nat.card G)}
 
 def character (X : SimpleClass k G) : G → k := X.out.ρ.character
 
@@ -72,5 +120,70 @@ def characterEquiv (p : ℕ) [Fact p.Prime] : DefectZero p k G ≃ ZChar p k G :
 
 instance (p : ℕ) [Fact p.Prime] : Finite (ZChar p k G) :=
   Finite.of_equiv _ (characterEquiv p)
+
+end
+
+/-! ## Ordinary weights modulo simultaneous conjugation -/
+
+open MulAction Function
+universe u
+variable {p : ℕ} {k G : Type u} [Field k] [Group G] [Finite G]
+
+section
+variable {Q R T : PSub p G} {g h : G}
+
+abbrev Pair (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :=
+  Σ Q : PSub p G, ZChar p k (Local Q.val)
+
+/-- Transport a character along the isomorphism of normalizer quotients. -/
+def pull (e : g • Q = R) (χ : ZChar p k (Local R.val)) : ZChar p k (Local Q.val) := by
+  refine ⟨χ.val ∘ Weight.transport e,?_,?_⟩
+  · obtain ⟨S,hS⟩ := χ.property.1
+    rw [← hS]
+    exact ⟨S.inflate (Weight.transport e).toMonoidHom (Weight.transport e).surjective,rfl⟩
+  obtain ⟨d,hd,hp⟩ := χ.property.2
+  refine ⟨d,?_,?_⟩
+  · rw [comp_apply,map_one,hd]
+  rw [Nat.card_congr (Weight.transport e).toEquiv,hp]
+
+theorem pull_trans (e : g • Q = R) (f : h • R = T) (χ : ZChar p k (Local T.val)) :
+    pull e (pull f χ) = pull (show (h*g) • Q = T by rw [mul_smul,e,f]) χ := by
+  apply Subtype.ext
+  change (χ.val ∘ Weight.transport f) ∘ Weight.transport e = χ.val ∘ Weight.transport _
+  rw [← Weight.transport_trans e f]
+  rfl
+
+theorem pull_inner (e : g • Q = Q) (χ : ZChar p k (Local Q.val)) : pull e χ = χ := by
+  apply Subtype.ext
+  change χ.val ∘ Weight.transport e = χ.val
+  obtain ⟨y,hy⟩ := Weight.transport_inner e
+  obtain ⟨S,hS⟩ := χ.property.1
+  rw [← hS,hy]
+  exact funext fun x => Representation.char_conj S.ρ x y
+
+/-- The subgroup is conjugated by g and the character is transported with it. -/
+def Conjugate (X Y : Pair p k G) : Prop :=
+  ∃ (g : G) (e : g • X.1 = Y.1), pull e Y.2 = X.2
+
+def conjugacy (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :
+    Setoid (Pair p k G) where
+  r := Conjugate
+  iseqv := fibreEquivalence (G := G) (fun Q : PSub p G => ZChar p k (Local Q.val))
+    pull pull_inner pull_trans
+
+abbrev Classes (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :=
+  Quotient (conjugacy p k G)
+
+end
+
+/-! ## Orbit representatives for ordinary weights -/
+
+def orbitEquiv (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] :
+    Representatives p k G ≃ Classes p k G :=
+  orbitRepresentatives (G := G) (fun Q : PSub p G => ZChar p k (Local Q.val))
+    (conjugacy p k G) pull pull_inner (fun _ _ => Iff.rfl)
+
+instance [Fact p.Prime] [IsAlgClosed k] [CharZero k] : Finite (Classes p k G) :=
+  Finite.of_equiv _ (orbitEquiv p k G)
 
 end AWC.Ordinary

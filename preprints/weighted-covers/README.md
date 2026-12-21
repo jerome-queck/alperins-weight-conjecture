@@ -1,13 +1,9 @@
 # Weighted counts on marked elliptic covers
 
-[Paper](weighted-covers.pdf) · [Source](weighted-covers.tex) · [Lean statement](../../lean/Block/Divisibility.lean) · [Main paper](../../alperins-weight-conjecture.pdf)
+Jerome Queck · 20 December 2026
 
-Theorem 1.1 supplies Theorem 6.1 of the main paper. It allows local elements of mixed order and arbitrary class weights supported on the $p$-singular elements. The geometric inputs are in [Generating tuples and marked elliptic curves in Lean](../generating-tuples/generating-tuples.pdf).
+[Paper](weighted-covers.pdf) · [TeX](weighted-covers.tex) · [Lean](../../lean/Block/Divisibility.lean) · [Build](../../CONTENTS.md#building-the-papers)
 
-## Build
+Theorem 1.1 allows class weights in any commutative ring. It supplies the geometric input to [the blockwise count](../../alperins-weight-conjecture.pdf). Corollary 6.1 uses the same threshold to count ordered punctures with prescribed class multiplicities, up to simultaneous conjugation. The factor $|G|_p$ in the ordered count allows division by the orbit size. The [examples](../../examples.g) test the role of the $p$-core and the ordering of the punctures.
 
-Run `latexmk -pdf -interaction=nonstopmode -halt-on-error weighted-covers.tex` here. See the [TeX requirements](../../CONTENTS.md#building-the-papers) and the [Lean proof guide](../../lean/README.md).
-
-## Citation
-
-OpenAI models. *Weighted counts on marked elliptic covers*. Independent project maintained by jerome-queck, 14 December 2026. [Source repository](https://github.com/jerome-queck/alperins-weight-conjecture).
+[Geometric companion](../generating-tuples/) · [Sources and AI contributions](../../reasoning_traces/)

@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.GeometricCount
@@ -79,8 +80,5 @@ theorem comparison_of_complex (h : ComplexComparison.{u}) : CoverComparison.{u} 
   intro i
   rw [eq_comm,eq_comm (a:=place (Q i)),Place.restrict_eq_iff_isEquiv_comap]
   exact (changeField_place (B:=A) (D:=A⁄ℂ) (R:=ℂ) rfl W (Q i)).symm
-
-theorem alperin_of_complex (h : ComplexComparison.{u}) : AlperinWeight.{u} :=
-  alperin_of_comparison (comparison_of_complex h)
 
 end AWC

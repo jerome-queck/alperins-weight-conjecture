@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.Transfer
@@ -56,37 +57,6 @@ theorem mem_higman {d : k[G]} (hc : Central d)
   · rw [hs x h, zero_div, mul_zero]
   exact mul_div_cancel₀ _ ((CharP.cast_eq_zero_iff k p _).not.mpr h)
 
-theorem good_class_power {k G : Type u} [Field k] [Group G] [Finite G] [CharP k p] {x : G} (hx : ¬ p ∣ centSize x) {s : ℕ} (hs : Extracts p G s)
-    (a : k[G]) : classCoord (ConjClasses.mk x) (a ^ (p^s)) =
-      iterateFrobenius k p s (classCoord (ConjClasses.mk x) a) := by
-  let f := classCoord (k := k) (ConjClasses.mk x)
-  let F := cyclicPower (p := p) f.toAddMonoidHom (classCoord_cyclic _) s
-  induction a using on_basis with
-  | z => change F 0 = _; rw [map_zero, map_zero, map_zero]
-  | add a b ha hb =>
-    change F (a+b) = _
-    rw [map_add, map_add, map_add]
-    exact congrArg₂ (· + ·) ha hb
-  | smul r a ha =>
-    rw [smul_pow, map_smul, map_smul, ha, smul_eq_mul, smul_eq_mul,
-      map_mul (iterateFrobenius k p s), iterateFrobenius_def _ _ r]
-  | basis y =>
-    rw [← map_pow]
-    change classes _ _ = iterateFrobenius k p s (classes _ _)
-    rw [classes_of, classes_of]
-    by_cases h : ConjClasses.mk x = ConjClasses.mk y
-    · have hy : ¬ p ∣ orderOf y := by
-        rw [← order_congr h]; exact fun hd => hx (hd.trans (order_dvd_cent (Commute.refl _)))
-      rw [hs.fixes _ hy, h, basisVec_self, map_one]
-    · have h' : ConjClasses.mk x ≠ ConjClasses.mk (y ^ (p^s)) := by
-        intro he
-        have hy : ¬ p ∣ orderOf y := by
-          rw [centSize_eq he] at hx
-          exact fun hd => hx (hd.trans (order_dvd_cent (Commute.self_pow _ _)))
-        rw [hs.fixes y hy] at he
-        exact h he
-      rw [basisVec_ne h', basisVec_ne h, map_zero]
-
 section Simple
 variable {k G : Type u} [Field k] [Group G] [Finite G]
 
@@ -112,51 +82,83 @@ theorem projective_of_transfer (X : SimpleClass k G) (a : k[G]) (h : act X (tran
 
 variable [IsAlgClosed k]
 
+namespace Ordinary
+open Function
+
+theorem action_surj (X : SimpleClass k G) : Surjective (act X) := by
+  classical
+  intro A
+  obtain ⟨a,ha⟩ := simultaneous_density (k:=k) (G:=G) (Pi.single X A)
+  exact ⟨a,(ha X).trans (Pi.single_eq_same _ _)⟩
+
+theorem central_scalar (X : SimpleClass k G) {a : k[G]} (ha : Central a) :
+    ∃ c : k, act X a = c • 1 := by
+  let e : Module.End k[G] (M X) :=
+    { toFun := act X a
+      map_add' := map_add _
+      map_smul' := fun b v => by simp only [act_apply,RingHom.id_apply,← mul_smul,ha b] }
+  obtain ⟨c,hc⟩ := schur X e
+  exact ⟨c,LinearMap.ext hc⟩
+
+end Ordinary
+
 theorem transfer_of_projective (X : SimpleClass k G) (h : X ∈ ProjectiveClasses k G) :
     ∃ a : k[G], act X (transfer a) = 1 := by
   classical
   let _ := Fintype.ofFinite G
   rw [projective_iff, higman (k := k) (G := G)] at h
   obtain ⟨t, ht⟩ := h
-  obtain ⟨a, ha⟩ := simultaneous_density (k := k) (G := G) (Pi.single X t)
-  refine ⟨a, ?_⟩
-  ext v
-  rw [transfer_action, ha X, Pi.single_eq_same]
-  exact ht v
+  obtain ⟨a,rfl⟩ := Ordinary.action_surj X t
+  exact ⟨a, LinearMap.ext fun v => by rw [transfer_action]; exact ht v⟩
 
 theorem transfer_on_nonprojective (X : SimpleClass k G) (h : X ∉ ProjectiveClasses k G)
     (a : k[G]) : act X (transfer a) = 0 := by
-  let e : Module.End k[G] (M X) :=
-    { toFun := act X (transfer a)
-      map_add' := map_add _
-      map_smul' := fun b v => by
-        simp only [act_apply, RingHom.id_apply, ← mul_smul, transfer_central a b] }
-  obtain ⟨c, hc⟩ := schur X e
-  change ∀ v, act X (transfer a) v = c • v at hc
+  obtain ⟨c,hc⟩ := Ordinary.central_scalar X (transfer_central a)
   by_cases hz : c = 0
-  · ext v; rw [hc, hz, zero_smul]; rfl
-  exfalso
-  apply h
-  refine projective_of_transfer X (c⁻¹ • a) ?_
-  ext v
-  rw [map_smul, map_smul, LinearMap.smul_apply, hc, inv_smul_smul₀ hz]
-  rfl
+  · rw [hc, hz, zero_smul]
+  exact (h (projective_of_transfer X (c⁻¹ • a) (by
+    rw [map_smul, map_smul, hc, inv_smul_smul₀ hz]))).elim
 
 variable [CharP k p]
 
-theorem transfer_kill (p : ℕ) [hp : Fact p.Prime] [CharP k p] {a : k[G]} (ha : traces a = 0) : transfer a = 0 := by
-  obtain ⟨n, hn⟩ := radical_nilpotence k G
-  obtain ⟨s, hs, he⟩ := exists_extracts p G n
-  have hb : n ≤ p^s := hs.trans (Nat.lt_pow_self hp.out.one_lt).le
+/-- A p-regular class with centralizer of order prime to p has no other class above it
+under extraction of the regular part. Its coordinate is read from the traces. -/
+theorem coord_from_traces {x : G} (hx : ¬ p ∣ centSize x) (a : k[G]) :
+    classes a (ConjClasses.mk x) = (traceEquiv p).symm (traces a)
+      (regularMk x (fun h => hx (h.trans (order_dvd_cent (Commute.refl _))))) := by
+  let i := regularMk x (fun h : p ∣ orderOf x => hx (h.trans (order_dvd_cent (Commute.refl _))))
+  obtain ⟨s, _, hs⟩ := exists_extracts p G 0
+  have he : classCoord (k:=k) i.val =
+      (LinearMap.proj i).comp ((traceEquiv p).symm.toLinearMap.comp traces) := by
+    apply group_ext
+    intro y
+    let j := regularMk _ (hs.regular y)
+    change classes _ i.val = (traceEquiv p).symm (traces (of k G y)) i
+    rw [classes_of, ← table_basis hs y]
+    change _ = (traceEquiv p).symm (traceEquiv p (basisVec k j)) i
+    rw [LinearEquiv.symm_apply_apply]
+    by_cases hy : p ∣ orderOf y
+    · have hf : i ≠ j := by
+        intro h
+        have h' : ConjClasses.mk x = ConjClasses.mk (y ^ (p^s)) := congrArg Subtype.val h
+        rw [centSize_eq h'] at hx
+        exact hx (hy.trans (order_dvd_cent (Commute.self_pow _ _)))
+      rw [basisVec_ne hf, basisVec_ne]
+      exact fun h => i.property (by rwa [order_congr (mk_rep i.val),order_congr h])
+    have hj : j.val = ConjClasses.mk y := congrArg ConjClasses.mk (hs.fixes y hy)
+    rw [← hj]
+    by_cases h : i = j
+    · rw [h,basisVec_self,basisVec_self]
+    rw [basisVec_ne h,basisVec_ne (mt Subtype.ext h)]
+  exact LinearMap.congr_fun he a
+
+theorem transfer_kill (p : ℕ) [hp : Fact p.Prime] [CharP k p] {a : k[G]} (ha : traces a = 0) :
+    transfer a = 0 := by
   ext x
   change (transfer a).coeff x = 0
   by_cases hx : p ∣ centSize x
   · exact transfer_support a x hx
-  have h : classCoord (ConjClasses.mk x) (a ^ (p^s)) = 0 :=
-    high_power_vanish (classCoord _).toAddMonoidHom (classCoord_cyclic _) hb hn ha
-  rw [good_class_power hx he, ← map_zero (iterateFrobenius k p s), (iterateFrobenius_inj k p s).eq_iff] at h
-  change classes a (ConjClasses.mk x) = 0 at h
-  rw [transfer_coeff, h, mul_zero]
+  rw [transfer_coeff, coord_from_traces hx, ha, map_zero, Pi.zero_apply, mul_zero]
 
 end Simple
 end AWC

@@ -1,7 +1,9 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.PairTheorem
-public import AWC.OrdinaryOrbits
+public import AWC.Theorem
+public import Block.Correspondence
+public import Mathlib.Algebra.Field.ULift
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -20,6 +22,14 @@ universe u
 
 variable (p : ℕ) [Fact p.Prime] (k F G : Type u) [Field k] [CharP k p] [IsAlgClosed k]
   [Field F] [CharZero F] [IsAlgClosed F] [Group G] [Finite G]
+
+/-- Counting follows from the correspondence, with no choice of a preferred prime. -/
+theorem Ordinary.count (p : ℕ) [Fact p.Prime] (k F G : Type u)
+    [Field k] [CharP k p] [IsAlgClosed k] [Field F] [CharZero F] [IsAlgClosed F]
+    [Group G] [Finite G] :
+    z k G = Nat.card (Ordinary.DefectZero p F G) := by
+  obtain ⟨σ⟩ := Block.Character.reduction_exists F k
+  exact Nat.card_congr (Equiv.ofBijective _ (Block.Character.choose_bijective p σ))
 
 theorem alperin_weight_character_sum :
     letI := Fintype.ofFinite (MulAction.orbitRel.Quotient G (PSub p G))

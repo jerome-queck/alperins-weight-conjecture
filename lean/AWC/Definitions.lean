@@ -1,8 +1,7 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Mathlib.RepresentationTheory.Irreducible
-public import Mathlib.GroupTheory.Sylow
-public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import AWC.CharacterStatement
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 /-!
@@ -27,22 +26,11 @@ open Subgroup
 universe u
 variable {k G H : Type u} [Field k] [Group G] [Group H]
 
-/-- Irreducible representations. Finite dimensionality follows for a finite group. -/
-structure Irrep (k G : Type u) [Field k] [Group G] where
-  V : Type u
-  [add : AddCommGroup V]
-  [mod : Module k V]
-  ρ : Representation k G V
-  [irr : Representation.IsIrreducible ρ]
-
-attribute [instance] Irrep.add Irrep.mod Irrep.irr
-
 namespace Irrep
 
 instance (S : Irrep k G) : Nontrivial S.V :=
   letI := IsSimpleModule.nontrivial k[G] S.ρ.asModule
   S.ρ.asModuleEquiv.injective.nontrivial
-
 
 instance [Finite G] (S : Irrep k G) : FiniteDimensional k S.V :=
   Module.Finite.of_surjective S.ρ.asModuleEquiv.toLinearMap S.ρ.asModuleEquiv.surjective
@@ -72,15 +60,9 @@ theorem Irrep.cls_eq_iff (S T : Irrep k G) :
 def ProjectiveClasses (k G : Type u) [Field k] [Group G] [Finite G] : Set (SimpleClass k G) :=
   {c | ∃ S : Irrep k G, S.cls = c ∧ Module.Projective k[G] S.ρ.asModule}
 
-/-- The local group of a subgroup. -/
-abbrev Local (Q : Subgroup G) := (normalizer Q : Subgroup G) ⧸ Q.subgroupOf (normalizer Q)
-
 def l (k G : Type u) [Field k] [Group G] := Nat.card (SimpleClass k G)
 
 def z (k G : Type u) [Field k] [Group G] [Finite G] := Nat.card (ProjectiveClasses k G)
-
-/-- All p-subgroups, including the trivial one. -/
-abbrev PSub (p : ℕ) (G : Type u) [Group G] := {Q : Subgroup G // IsPGroup p Q}
 
 /-- |G| times the number of conjugacy classes of weights. -/
 def mass (p : ℕ) (k G : Type u) [Field k] [Group G] [Finite G] : ℕ :=

@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.Projective
@@ -80,5 +81,25 @@ theorem card_normalizer_preimage [Finite G] [Finite H] (f : G →* H)
     (hf : Function.Surjective f) (Q : Subgroup H) :
     Nat.card (normalizer (Q.comap f : Set G)) = Nat.card f.ker * Nat.card (normalizer (Q : Set H)) := by
   rw [← comap_normalizer_eq_of_surjective Q hf, card_preimage f hf]
+
+/-- N_G(1)/1 is naturally G. -/
+def localBotEquiv : Local (⊥ : Subgroup G) ≃* G := by
+  let N := normalizer ((⊥ : Subgroup G) : Set G)
+  have hn : N = ⊤ := normalizer_eq_top _
+  let g : N →* G := N.subtype
+  have hg : Function.Surjective g := by
+    intro x
+    exact ⟨⟨x, by rw [hn]; trivial⟩, rfl⟩
+  exact QuotientGroup.liftEquiv _ hg (by ext; rfl)
+
+theorem only_bot_of_coprime [Fact p.Prime] [Finite G] (hp : ¬ p ∣ Nat.card G) (Q : PSub p G) : Q.val = ⊥ := by
+  by_contra hne
+  have hd := Q.property.card_eq_or_dvd.resolve_left
+    (Q.val.one_lt_card_iff_ne_bot.mpr hne).ne'
+  exact hp (hd.trans Q.val.card_subgroup_dvd_card)
+
+/-- No nonidentity normal p-subgroup. -/
+def CoreFree (p : ℕ) (G : Type u) [Group G] : Prop :=
+  ∀ P : Subgroup G, P.Normal → IsPGroup p P → P = ⊥
 
 end AWC

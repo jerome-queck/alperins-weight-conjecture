@@ -1,6 +1,8 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.OrbitFamily
+public import AWC.LiftCyclic
+public import AWC.ExcludeSymmetry
 
 /-!
 # A criterion on the base of a Galois cover
@@ -55,7 +57,6 @@ variable {κ J : Type*} [Field κ] [Algebra κ E] [Fintype J]
     {p h : ℕ} [Fact p.Prime] [CharP S p] [ExpChar κ p] [PerfectRing κ p]
     {x : Eˣ} [Algebra.IsSeparable S⟮(x:E)⟯ E] {c : J → S}
 
-
 theorem no_lift (hc : CoreFree p Gal(Y/B)) (hy : IsIntegrallyClosedIn K Y)
     (he : IsIntegrallyClosedIn S E) (hg : genus S E = 1)
     (hx : Transcendental S (x:E))
@@ -72,12 +73,13 @@ theorem no_lift (hc : CoreFree p Gal(Y/B)) (hy : IsIntegrallyClosedIn K Y)
     (j : J) (hr : ∀ Q : Place K Y, Place.restrict K B Q = t j → p ∣ Place.ramificationIdx B Q)
     (hj : Carries r D d {t j} {T j})
     (hj' : Carries r D d (unmark (labels t) (t j)) (unmark (labels T) (T j)))
-    {m : ℕ} {τ : Y ≃+* Y} {σ : B ≃+* B} {ρ : E ≃+* E} {β : K ≃+* K} {δ : S ≃+* S}
-    (hext : Extends τ σ) (hσ : Extends σ β) (hρ : Extends ρ δ)
+    {m : ℕ} {τ : Y ≃+* Y} {σ : B ≃+* B} {ρ : E ≃+* E} {δ : S ≃+* S}
+    (hext : Extends τ σ) (hρ : Extends ρ δ)
     (hlift : Lifts r σ ρ) (hfin : IsOfFinOrder ρ)
-    (hcyc : Cycles hσ (labels t) m)
+    (hmn : m ∣ Fintype.card J)
+    (hstable : ∀ V ∈ labels T, Place.equivOfRingEquiv δ ρ hρ V ∈ labels T)
     (hper : ∀ Q : Place S E, ∀ i : ℕ, FixesPlace (ρ^i) Q → m ∣ i * Q.degree)
-    (hm : 2*(2*finrank S⟮(x:E)⟯ E + h)*finrank B Y < m) : False := by
+    (hm : (2*finrank S⟮(x:E)⟯ E + h)*finrank B Y < m) : False := by
   classical
   obtain ⟨w,hw⟩ := Valued.extend u H.root_base Y
   let L := Reduction.Residue w
@@ -101,7 +103,7 @@ theorem no_lift (hc : CoreFree p Gal(Y/B)) (hy : IsIntegrallyClosedIn K Y)
     ⟨hP,H.hB,H.hB.finite_extension,H.hE,hL.algebraicClosure,hy,inferInstance,
       H.generic,H.special,H.positive,H.degree,H.plain,H.onto,H.spherical⟩
   exact H'.forbid (κ := κ) (c := c) hc hi' he hg hx hs hd hn T hi ho hp hB hG t hit hpt ha
-    hb j hr hj hj' hext hσ hρ hlift hfin hcyc hper hm
+    hb j hr hj hj' hext hρ hlift hfin hmn hstable hper hm
 
 end Frame
 end AWC.Curve

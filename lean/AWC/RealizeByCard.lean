@@ -1,6 +1,8 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.PlaceStabilizer
+public import AWC.SheetBounds
+public import Mathlib.Data.FunLike.Fintype
 
 /-! # Maximal homomorphism counts imply the universal property -/
 
@@ -28,7 +30,7 @@ theorem Loops.realizes {a : Fin r → J} (ha : Loops a) [Finite G] [Finite J]
     intro b _
     exact ⟨1,fun i => Fin.elim0 i⟩
   | succ r =>
-    let _ := Arithmetic.finite_homs J G
+    let _ := FunLike.finite (J →* G)
     let f : (J →* G) → (Fin r → G) := fun φ i => φ (a i.succ)
     have hi : Injective f := fun φ ψ he =>
       ha.ext (congrFun (tail_prod (ha.prod_map φ) (ha.prod_map ψ) he))

@@ -1,11 +1,23 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
 public import AWC.UniversalDeck
+public import AWC.SphereAtlas
+public import AWC.SphereGenerators
+public import AWC.SphereComparison
+public import AWC.DeckExtend
+public import AWC.FillingTheorem
 
 /-! # Existence of sufficiently large covers, reduced to filling punctures -/
 
 @[expose] public section
 noncomputable section
+namespace AWC.Sphere
+
+theorem systems : Arithmetic.Systems ℂ Base := atlases.systems
+
+end AWC.Sphere
+
 namespace AWC.Surface
 open Set Function AWC.Sphere TauCeti
 
@@ -39,9 +51,8 @@ theorem existence_of_filling (hf : Filling) : SphereExistence := by
 end AWC.Surface
 
 namespace AWC
-universe u
 
-theorem alperin_of_filling (hf : Surface.Filling) : AlperinWeight.{u} :=
-  alperin_of_existence (Surface.existence_of_filling hf)
+/-- Existence of sphere covers with the required number of homomorphisms. -/
+theorem sphere_existence : SphereExistence := Surface.existence_of_filling Surface.filling
 
 end AWC

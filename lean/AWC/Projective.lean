@@ -1,16 +1,108 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.Inflation
+public import AWC.Definitions
+public import TauCeti.RepresentationTheory.Intertwining
+public import TauCeti.RepresentationTheory.Subrepresentation
+public import TauCeti.RepresentationTheory.PGroupInvariants
 public import AWC.Finiteness
-public import Mathlib.RepresentationTheory.Maschke
+public import TauCeti.RepresentationTheory.GroupAlgebra.TraceSplit
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 
-/-! Higman's criterion and vanishing on groups with nontrivial normal p-subgroups. -/
+/-! # Inflation and projective simple modules -/
 
 @[expose] public section
-
 noncomputable section
 namespace AWC
+
+/-!
+## Inflation along a quotient map
+
+Inflation along epimorphisms is fully faithful. It is essentially surjective
+on simple representations if the kernel is a p-group.
+-/
+
+section
+universe u
+variable {p : ℕ} {k G H : Type u} [Field k] [Group G] [Group H]
+
+theorem Irrep.trivial_on_normal [Fact p.Prime] [CharP k p] [Finite G] (S : Irrep k G)
+    (P : Subgroup G) [P.Normal] (hP : IsPGroup p P) : P ≤ S.ρ.ker :=
+  fun g hg => MonoidHom.mem_ker.mpr
+    (DFunLike.congr_fun (S.irr.comp_eq_trivial_of_isPGroup p P hP) (⟨g,hg⟩ : P))
+
+def Irrep.inflate (f : G →* H) (hf : Function.Surjective f) (S : Irrep k H) : Irrep k G where
+  V := S.V
+  ρ := S.ρ.comp f
+  irr := (f.isIrreducible_comp_surjective_iff hf _).mpr S.irr
+
+theorem Irrep.inflate_iso_iff (f : G →* H) (hf : Function.Surjective f) (S T : Irrep k H) :
+    Nonempty ((S.inflate f hf).ρ.Equiv (T.inflate f hf).ρ) ↔ Nonempty (S.ρ.Equiv T.ρ) :=
+  Representation.nonempty_equiv_comp_iff_of_surjective (ρ := S.ρ) (σ := T.ρ) f hf
+
+def inflate (f : G →* H) (hf : Function.Surjective f) : SimpleClass k H → SimpleClass k G :=
+  Quotient.map (Irrep.inflate f hf) (fun {S T} => (Irrep.inflate_iso_iff f hf S T).mpr)
+
+theorem inflate_injective (f : G →* H) (hf : Function.Surjective f) :
+    Function.Injective (inflate (k := k) f hf) := by
+  intro x y
+  induction x using Quotient.inductionOn with
+  | _ S =>
+    induction y using Quotient.inductionOn with
+    | _ T =>
+      exact fun h => Quotient.sound ((Irrep.inflate_iso_iff f hf S T).mp (Quotient.exact h))
+
+theorem Irrep.inflated_of_factors (f : G →* H) (hf : Function.Surjective f)
+    (S : Irrep k G) (σ : Representation k H S.V) (hσ : σ.comp f = S.ρ) :
+    ∃ T : Irrep k H, (T.inflate f hf).cls = S.cls := by
+  let T : Irrep k H :=
+    { V := S.V, ρ := σ
+      irr := (f.isIrreducible_comp_surjective_iff hf σ).mp (by rw [hσ]; exact S.irr) }
+  refine ⟨T, (Irrep.cls_eq_iff _ _).mpr ⟨.mk (LinearEquiv.refl k S.V) ?_⟩⟩
+  intro g
+  change (σ.comp f) g = S.ρ g
+  rw [hσ]
+
+theorem inflate_surjective_of_pKernel [Fact p.Prime] [CharP k p] [Finite G]
+    (f : G →* H) (hf : Function.Surjective f) (hker : IsPGroup p f.ker) :
+    Function.Surjective (inflate (k := k) f hf) := by
+  intro x
+  induction x using Quotient.inductionOn with
+  | _ S =>
+    let e := QuotientGroup.quotientKerEquivOfSurjective f hf
+    let τ := QuotientGroup.lift f.ker S.ρ (S.trivial_on_normal f.ker hker)
+    have he (g : G) : e.symm (f g) = (g : G ⧸ f.ker) := by
+      apply e.injective
+      rw [e.apply_symm_apply]
+      rfl
+    obtain ⟨T, hT⟩ := S.inflated_of_factors f hf (τ.comp e.symm.toMonoidHom) (by
+      apply MonoidHom.ext
+      intro g
+      change τ (e.symm (f g)) = S.ρ g
+      rw [he]
+      rfl)
+    exact ⟨T.cls, hT⟩
+
+theorem inflate_surjective_of_equiv (e : G ≃* H) :
+    Function.Surjective (inflate (k := k) e.toMonoidHom e.surjective) := by
+  intro x
+  induction x using Quotient.inductionOn with
+  | _ S =>
+    obtain ⟨T, hT⟩ := S.inflated_of_factors e.toMonoidHom e.surjective
+      (S.ρ.comp e.symm.toMonoidHom) (by ext g; simp)
+    exact ⟨T.cls, hT⟩
+
+theorem l_congr (k : Type u) [Field k] (e : G ≃* H) : l k G = l k H :=
+  Nat.card_congr (Equiv.ofBijective (inflate (k := k) e.toMonoidHom e.surjective)
+    ⟨inflate_injective _ _, inflate_surjective_of_equiv e⟩).symm
+
+end
+
+/-!
+## Higman's criterion
+
+Higman's criterion and vanishing on groups with nontrivial normal p-subgroups.
+-/
 
 open scoped MonoidAlgebra
 open MonoidAlgebra
@@ -22,48 +114,19 @@ section Trace
 variable [Fintype G] {M : Type u} [AddCommGroup M] [Module k M] [Module k[G] M]
   [IsScalarTower k k[G] M]
 
-theorem expand_action (a : k[G]) (v : M) :
-    ∑ g : G, a.coeff g • (single g (1 : k) • v) = a • v := by
-  have he : ∑ g : G, single g (a.coeff g) = a := by
-    rw [← Finsupp.sum_fintype _ _ (fun g => single_zero g), sum_coeff_single]
-  conv_rhs => rw [← he, Finset.sum_smul]
-  refine Finset.sum_congr rfl fun g _ => ?_
-  rw [← smul_assoc, smul_single, smul_eq_mul, mul_one]
-
-/-- The projective criterion for simple modules, proved by splitting the cyclic
-surjection in one direction and averaging a linear section in the other. -/
-theorem higman [IsSimpleModule k[G] M] :
+/-- Higman's criterion, indexed by g instead of its inverse. -/
+theorem higman :
     Module.Projective k[G] M ↔
       ∃ t : Module.End k M, ∀ v : M,
         ∑ g : G, single g (1 : k) • t (single g⁻¹ (1 : k) • v) = v := by
-  have := IsSimpleModule.nontrivial k[G] M
-  obtain ⟨m, hm⟩ := exists_ne (0 : M)
-  let s := LinearMap.toSpanSingleton k[G] M m
-  have hs : Function.Surjective s := IsSimpleModule.toSpanSingleton_surjective k[G] hm
-  rw [Module.Projective.iff_split_of_projective s hs]
-  constructor
-  · rintro ⟨i, hi⟩
-    let c : M →ₗ[k] k := (Finsupp.lapply 1).comp
-      ((coeffLinearEquiv k).toLinearMap.comp (i.restrictScalars k))
-    refine ⟨(LinearMap.toSpanSingleton k M m).comp c, fun v => ?_⟩
-    change ∑ g : G, single g (1 : k) • ((i (single g⁻¹ (1 : k) • v)).coeff 1 • m) = v
-    simp only [map_smul, smul_eq_mul, coeff_single_mul_apply, inv_inv, mul_one, one_mul]
-    have eq := LinearMap.congr_fun hi v
-    change i v • m = v at eq
-    refine Eq.trans ?_ ((expand_action (i v) m).trans eq)
-    exact Finset.sum_congr rfl fun g _ => smul_comm _ _ _
-  · rintro ⟨t, ht⟩
-    obtain ⟨i, hi⟩ := Module.projective_lifting_property (s.restrictScalars k) t hs
-    refine ⟨i.sumOfConjugatesEquivariant G, ?_⟩
-    ext v
-    rw [LinearMap.comp_apply, LinearMap.sumOfConjugatesEquivariant_apply, map_sum,
-      LinearMap.id_apply]
-    refine Eq.trans ?_ (ht v)
-    refine Fintype.sum_equiv (Equiv.inv G) _ _ fun g => ?_
-    rw [LinearMap.conjugate_apply, map_smul]
-    simp only [Equiv.inv_apply, inv_inv]
-    exact congrArg (fun w => single g⁻¹ (1 : k) • w)
-      (LinearMap.congr_fun hi (single g (1 : k) • v))
+  rw [TauCeti.moduleProjective_iff_exists_sumOfConjugates_eq_id (k := k)]
+  refine exists_congr fun t => ?_
+  rw [LinearMap.ext_iff]
+  refine forall_congr' fun v => ?_
+  rw [LinearMap.sumOfConjugates_apply, LinearMap.id_apply]
+  apply iff_of_eq
+  refine congrArg (· = v) (Fintype.sum_equiv (Equiv.inv G) _ _ fun g => ?_)
+  simp only [LinearMap.conjugate_apply, Equiv.inv_apply, inv_inv]
 
 end Trace
 
@@ -74,23 +137,12 @@ theorem Irrep.projective_iff [Finite G] (S : Irrep k G) :
   let e := S.ρ.asModuleEquiv
   have act (g : G) (v : S.ρ.asModule) : e (single g (1 : k) • v) = S.ρ g (e v) := by
     exact (S.ρ.asModuleEquiv_map_smul _ _).trans (by simp [e])
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨e.toLinearMap.comp (t.comp e.symm.toLinearMap), fun v => ?_⟩
-    have h := congrArg e (ht (e.symm v))
-    rw [map_sum, e.apply_symm_apply] at h
-    refine Eq.trans ?_ h
-    refine Finset.sum_congr rfl fun g _ => ?_
-    rw [act, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
-    rw [show e.symm (S.ρ g⁻¹ v) = single g⁻¹ (1 : k) • e.symm v from
-      S.ρ.asModuleEquiv_symm_map_rho _ _]
-  · rintro ⟨t, ht⟩
-    refine ⟨e.symm.toLinearMap.comp (t.comp e.toLinearMap), fun v => ?_⟩
-    apply e.injective
-    rw [map_sum]
-    refine Eq.trans ?_ (ht (e v))
-    exact Finset.sum_congr rfl fun g _ => by simp only [act, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+  unfold HasTraceOne
+  refine e.conj.toEquiv.exists_congr fun t => e.toEquiv.forall_congr fun v => ?_
+  rw [← e.injective.eq_iff, map_sum]
+  refine iff_of_eq (congrArg (· = e v) (Finset.sum_congr rfl fun g _ => ?_))
+  change _ = S.ρ g (e (t (e.symm (S.ρ g⁻¹ (e v)))))
+  rw [act, ← act g⁻¹ v, LinearEquiv.symm_apply_apply]
 
 /-- Sum over left cosets, with a proof that the representatives cover G exactly once. -/
 theorem sum_cosets [Fintype G] (P : Subgroup G) [Fintype P] [Fintype (G ⧸ P)]
@@ -187,4 +239,5 @@ theorem z_congr (k : Type u) [Field k] (e : G ≃* H) : z k G = z k H :=
     (Nat.card_le_card_of_injective _ (projectiveEmbedding k e).injective)
 
 end Equiv
+
 end AWC

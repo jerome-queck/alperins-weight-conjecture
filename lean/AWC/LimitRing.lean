@@ -1,6 +1,9 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.GermValues
+public import AWC.SpherePoint
+public import TauCeti.FieldTheory.FunctionField.Place.Extension.Basic
+public import Mathlib.Analysis.Meromorphic.Order
 
 /-! # The valuation ring of algebraic functions with finite limits -/
 
@@ -8,6 +11,9 @@ public import AWC.GermValues
 noncomputable section
 namespace AWC.Sphere
 open Function Module TauCeti Polynomial Filter Topology
+
+section
+section
 namespace Values
 variable {V : Type} [Field V] {l m : Filter ℂ} (b : Values V l)
 
@@ -24,10 +30,6 @@ theorem unit {x : V} (hx : x ≠ 0) : ∀ᶠ z in l, b.val x z * b.val x⁻¹ z 
   have h := b.mul x x⁻¹
   rw [mul_inv_cancel₀ hx] at h
   exact h.symm.trans b.one
-
-theorem eventual_ne {x : V} (hx : x ≠ 0) : ∀ᶠ z in l, b.val x z ≠ 0 := by
-  filter_upwards [b.unit hx] with z hz
-  exact left_ne_zero_of_mul_eq_one hz
 
 theorem inv (x : V) : b.val x⁻¹ =ᶠ[l] (b.val x)⁻¹ := by
   by_cases hx : x = 0
@@ -78,4 +80,130 @@ theorem proper [l.NeBot] {x : V} (hs : b.settled) (hx : x ≠ 0)
   trivial
 
 end Values
+
+end
+
+/-! ## Recognizing places of function fields from limits -/
+
+namespace Values
+variable {V : Type} [Field V] [Algebra ℂ V] {l m : Filter ℂ}
+    {b : Values V l} {P : Place ℂ V}
+
+def AtPlace (b : Values V l) (P : Place ℂ V) : Prop :=
+  ∀ x, P.valuation x ≤ 1 ↔ b.bounded x
+
+theorem AtPlace.zero [l.NeBot] (h : b.AtPlace P) {x : V} :
+    P.valuation x < 1 ↔ Tendsto (b.val x) l (𝓝 0) := by
+  by_cases hx : x = 0
+  · subst x
+    exact iff_of_true (by rw [map_zero]; exact zero_lt_one) (tendsto_const_nhds.congr' b.zero.symm)
+  have ht : P.valuation x < 1 ↔ ¬ b.bounded x⁻¹ := by
+    have hp : 0 < P.valuation x := lt_of_le_of_ne zero_le (Ne.symm (mt (map_eq_zero _).mp hx))
+    rw [← h,map_inv₀,not_le,one_lt_inv₀ hp]
+  constructor
+  · intro hl
+    obtain ⟨c,hc⟩ := (h x).mp hl.le
+    have hz : c = 0 := by_contra fun hn => (ht.mp hl) (b.bounded_inv hc hn)
+    exact hz ▸ hc
+  exact fun hb => ht.mpr (b.not_bounded_inv hx hb)
+
+theorem exists_place [l.NeBot] (hf : IsFunctionField ℂ V) (hs : b.settled)
+    (hk : ∀ c : ℂ, b.bounded (algebraMap ℂ V c)) {x : V}
+    (hx : x ≠ 0) (ht : Tendsto (b.val x) l (𝓝 0)) :
+    ∃ P : Place ℂ V, b.AtPlace P := by
+  let A := b.ring hs
+  have hk' : ∀ c : ℂ, algebraMap ℂ V c ∈ A := hk
+  have ha : A ≠ ⊤ := b.proper hs hx ht
+  refine ⟨Place.ofValuationSubring hf hk' ha,fun y => ?_⟩
+  rw [← Place.mem_integers_iff,Place.integers_ofValuationSubring]
+  exact Iff.rfl
+
+variable [Algebra Base V] [IsScalarTower ℂ Base V] [FiniteDimensional Base V]
+
+theorem AtPlace.above [l.NeBot] (h : b.AtPlace P) {q : Option ℂ}
+    (hp : Tendsto (b.val (algebraMap Base V (param q))) l (𝓝 0)) :
+    P.restrict ℂ Base = point q := by
+  rw [point_iff,Place.valuation_lt_one_iff_ord_pos _ (param_ne q),
+    ← Place.ord_algebraMap_pos_iff]
+  exact (P.valuation_lt_one_iff_ord_pos ((map_ne_zero (algebraMap Base V)).mpr (param_ne q))).mp (h.zero.mpr hp)
+
+end Values
+
+end
+
+theorem rv_param (q : Option ℂ) : rv (param q) =ᶠ[cofinite] loc q := by
+  have hx : rv (RatFunc.X : Base) = id := by ext; simp [rv]
+  cases q with
+  | none =>
+    have h : rv (RatFunc.X⁻¹ : Base) =ᶠ[cofinite] (rv RatFunc.X)⁻¹ := Values.rational.inv _
+    rw [hx] at h
+    exact h
+  | some c =>
+    have h : rv (param (some c)) =ᶠ[cofinite] rv RatFunc.X - rv (algebraMap ℂ Base c) :=
+      Values.rational.sub _ _
+    rw [hx] at h
+    exact h.trans (Eventually.of_forall fun z => by
+      simp [rv,loc,show algebraMap ℂ Base = RatFunc.C from RatFunc.algebraMap_eq_C])
+
+theorem param_limit (q : Option ℂ) : Tendsto (rv (param q)) (around q) (𝓝 0) :=
+  ((tendsto_loc q).mono_right nhdsWithin_le_nhds).congr' ((rv_param q).filter_mono (around_le q)).symm
+
+/-! ## The algebraic places on the sphere are the analytic limit rings -/
+
+def HasLimit (f : ℂ → ℂ) (l : Filter ℂ) :=
+  (∃ c, Tendsto f l (𝓝 c)) ∨ Tendsto f l (Bornology.cobounded ℂ)
+
+theorem meromorphic_limit {f : ℂ → ℂ} {q : Option ℂ} (hf : MeromorphicAt (f ∘ unc q) 0) :
+    HasLimit f (around q) := by
+  unfold HasLimit
+  simp_rw [tendsto_around_iff]
+  rcases le_or_gt 0 (meromorphicOrderAt (f ∘ unc q) 0) with hn|hn
+  · exact Or.inl (tendsto_nhds_of_meromorphicOrderAt_nonneg hf hn)
+  exact Or.inr (tendsto_cobounded_of_meromorphicOrderAt_neg hn)
+
+theorem Values.settled_of_limits {V : Type} [Field V] {l : Filter ℂ} (b : Values V l)
+    (h : ∀ x, HasLimit (b.val x) l) : b.settled := by
+  intro x
+  rcases h x with hx|hx
+  · exact Or.inl hx
+  exact Or.inr ⟨0,(tendsto_inv₀_cobounded.comp hx).congr' (b.inv x).symm⟩
+
+theorem unc_mero (q : Option ℂ) : MeromorphicAt (unc q) 0 := by
+  have hi : MeromorphicAt (id : ℂ → ℂ) 0 := analyticAt_id.meromorphicAt
+  cases q with
+  | none => exact hi.inv
+  | some c => exact hi.add (.const c 0)
+
+theorem mero_eval (q : Option ℂ) (p : ℂ[X]) :
+    MeromorphicAt (fun z => p.eval (unc q z)) 0 := by
+  induction p using Polynomial.induction_on' with
+  | add f g hf hg =>
+    simp only [Polynomial.eval_add]
+    exact hf.add hg
+  | monomial n c =>
+    simp only [Polynomial.eval_monomial]
+    exact (MeromorphicAt.const c 0).mul ((unc_mero q).pow n)
+
+theorem rv_limit (q : Option ℂ) (x : Base) : HasLimit (rv x) (around q) :=
+  meromorphic_limit ((mero_eval q x.num).div (mero_eval q x.denom))
+
+theorem rv_const (c : ℂ) : rv (algebraMap ℂ Base c) = fun _ => c := by
+  funext z
+  rw [rv,show algebraMap ℂ Base = RatFunc.C from RatFunc.algebraMap_eq_C,RatFunc.eval_C]
+  rfl
+
+theorem base_limit (q : Option ℂ) :
+    (Values.rational.restrict (around_le q)).AtPlace (point q) := by
+  let b := Values.rational.restrict (around_le q)
+  have hs := b.settled_of_limits (rv_limit q)
+  have hc (c : ℂ) : b.bounded (algebraMap ℂ Base c) :=
+    ⟨c,by change Tendsto (rv _) _ _;rw [rv_const];exact tendsto_const_nhds⟩
+  obtain ⟨P,hp⟩ := Values.exists_place (IsFunctionField.ratFunc ℂ) hs hc (param_ne q) (param_limit q)
+  have he : P = point q := point_iff.mpr (hp.zero.mpr (param_limit q))
+  exact he ▸ hp
+
+theorem rv_bounded {q : Option ℂ} {x : Base} (hx : (point q).valuation x ≤ 1) :
+    ∃ c : ℂ, Tendsto (rv x) (around q) (𝓝 c) :=
+  (base_limit q x).mp hx
+
 end AWC.Sphere

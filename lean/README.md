@@ -1,81 +1,66 @@
 # Checking the proof
 
-The Lean formalization is complete. [Audit.lean](Audit.lean) states the global and blockwise equalities for modular weights and ordinary characters. The commands below reproduce the checks.
+[Claim](Challenge.lean) · [Definitions](AWC/CharacterStatement.lean) · [Proof](CharacterSums.lean) · [Paper map](../CONTENTS.md)
 
-Install [Elan](https://github.com/leanprover/elan). In this directory, run the commands below. Lake reads the Lean version from [lean-toolchain](lean-toolchain) and the dependency revisions from [lake-manifest.json](lake-manifest.json).
+## Read the claim
+
+For each prime and algebraically closed field of that characteristic, `AWC.blockwise_alperin_weight_character_sum` proves existence of a reduction of the algebraic integers in $\mathbb C$. For **every** such reduction, every finite group and every block, the two counts agree and are positive. Positivity matters because Lean’s `Nat.card` returns zero on infinite types.
+
+The specification imports one project file, which uses Mathlib. The proof identifies the functions on regular elements with [Brauer characters](Block/BrauerFunctions.lean) and the class-sum test with [induction of normalizer blocks](Block/NormalizerBlock.lean). [Audit.lean](Audit.lean) also states the simultaneous conjugation version.
+
+## Run the checks
+
+Install [Elan](https://github.com/leanprover/elan), Git and Python 3. Allow space for the dependencies and over 1 GB per retained proof export. From this directory run
 
 ```sh
 ulimit -s 64000
 lake exe cache get
 lake build AWC
-lake env lean --trust=0 Audit.lean
-lake env lean --trust=0 Counting.lean
-lake env lean --trust=0 BlockCounts.lean
-lake env lean --trust=0 CharacterSums.lean
+for file in Audit Counting BlockCounts CharacterSums
+do
+  lake env lean --trust=0 "$file.lean" || exit 1
+done
+work=$(mktemp -d)
+python3 -B check.py --keep "$work/reader" || exit 1
+lake env leanchecker --from-export "$work/reader/proof.jsonl"
 ```
 
-[Audit.lean](Audit.lean) checks explicit global and blockwise statements and prints the axiom dependencies of thirty-one declarations. [Counting.lean](Counting.lean) derives the generating-tuple theorem directly from the comparison of covers and the rigid family. It adds two axiom reports. The final example in Audit.lean writes out the ordinary weight condition as equality on every central input.
+| File | Reports | Coverage |
+| --- | ---: | --- |
+| [Audit](Audit.lean) | 62 | Main counts, equivalent statements and proof steps |
+| [Counting](Counting.lean) | 3 | Cover comparison and tuple divisibility |
+| [BlockCounts](BlockCounts.lean) | 9 | Finiteness, positivity, radical subgroups and normalizer bounds |
+| [CharacterSums](CharacterSums.lean) | 6 | Integrality, class tests and the character statement |
 
-[BlockCounts.lean](BlockCounts.lean) adds five reports on radical support, finiteness, positivity and a common reduction for complex characters. [CharacterSums.lean](CharacterSums.lean) adds three reports on the integrality of the normalized sum, the criterion using a single simple module and the resulting count. Expect 41 reports in total. Each report should list only `propext`, `Classical.choice` and `Quot.sound`.
+The 80 reports may use only `propext`, `Classical.choice` and `Quot.sound`. [check.py](check.py) exports the proofs and their dependencies. Nanoda must reject the export with `propext` disallowed, then accept it with all three axioms allowed. The last command replays the same file in an empty Lean kernel.
 
-To replay the imported environment in a fresh Lean kernel, run the following command. This includes the imported parts of Mathlib and TauCeti.
+The optional `lake env leanchecker --fresh -v AWC` also checks unused imports. On Lean 4.37.1 a run reached 25 GiB while checking an imported winding number theorem outside the exported proofs.
+
+## Compare with OpenAI’s definitions
 
 ```sh
-lake env leanchecker --fresh -v AWC
+work=$(mktemp -d)
+python3 -B check.py --openai --keep "$work/comparison" || exit 1
+lake env leanchecker --from-export "$work/comparison/proof.jsonl"
 ```
 
-The replay checks the entire imported environment and can take hours and tens of gigabytes of memory. For the exported theorems alone, see the smaller kernel replay below. Use a shell that permits a sufficiently large stack. The stack limit above is in KiB in Bash.
+This adds one theorem to the export. [CompareOpenAI.lean](CompareOpenAI.lean) proves `0 < l B ∧ l B = Nat.card (W p B)` using OpenAI’s [block, simple module and weight definitions](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/RepresentationTheory/AlperinWeights/Brauer.lean). It matches the quotient relations, the character degree test and the assignment to a block, then uses OpenAI’s choice of reduction.
 
-## Independent proof checker
+The script verifies the SHA-256 of the upstream file before compiling it unchanged against this project’s dependencies. To supply the same bytes locally, use `--openai /path/to/Brauer.lean`. The ordinary build needs no OpenAI source.
 
-With Python 3.9 or newer and the pinned Lean toolchain, run
+## Check the standalone statement
+
+Use a **separate clean checkout** on Linux with `bubblewrap` installed. From its `lean` directory, as an unprivileged user, before creating `.lake`, run
 
 ```sh
-python3 -B check.py
+ulimit -s 64000
+lake comparator
 ```
 
-[check.py](check.py) builds the library, runs the reader audit, then uses `leanexport` to export the thirty-one named results with their dependencies. It checks the list of theorem bodies and axioms and calls the Nanoda checker distributed with Lean. The first run must reject the same export with permission for `propext` removed. The second must accept it with the three axioms above. The ten declarations in Counting.lean, BlockCounts.lean and CharacterSums.lean are checked separately in Lean.
-
-Allow several gigabytes of free space. To keep the export, pass `--keep /path/to/new-directory` with a new directory outside the checkout. The checker reads the exported terms. Checking that their statements express the intended mathematics still requires reading the definitions.
-
-The retained export also supports replay in Lean’s kernel starting from an empty environment.
-
-```sh
-python3 -B check.py --keep ../../proof-export
-lake env leanchecker --from-export ../../proof-export/proof.jsonl
-```
-
-Choose a fresh output path for each run. This replay checks the dependency closure of the exported statements. The `--fresh` command above also checks unrelated declarations in imported modules.
-
-## Blockwise proof
-
-1. [Statement](Block/Statement.lean) specifies the block, the count and the two tests for membership. [Theorem](Block/Theorem.lean) proves the equality and existence of a bijection.
-2. [Weights](Block/Weights.lean) relates the quotient of pairs to a sum over subgroup representatives. [Induction](Block/Induction.lean) reduces the theorem to weighted divisibility.
-3. [Uniform](Block/Uniform.lean) compares a weighted tuple count to a rank by lifting coefficients to Witt vectors. [Criterion](Block/Criterion.lean) uses subgroup cancellation to extract the integer identity.
-4. [Orientation](Block/Orientation.lean) synchronizes local generators. [Formula](Block/Formula.lean) evaluates the weighted sum over maps of covers.
-5. [Divisor](Block/Divisor.lean) and [Divisibility](Block/Divisibility.lean) establish the required divisibility separately for each image with trivial normal $p$-core.
-
-## Global proof
-
-1. [Definitions](AWC/Definitions.lean) defines simple classes, projectivity and the normalizer quotient.
-2. [Weight pairs](AWC/WeightPairs.lean) defines simultaneous conjugation. [Weight orbits](AWC/WeightOrbits.lean) compares the quotient with a sum over representatives.
-3. [Divisibility](AWC/Divisibility.lean) reduces the problem to a count of generating tuples.
-4. [Rigid families](AWC/RigidFamily.lean) and [arithmetic counting](AWC/RigidCount.lean) give divisibility for covers of marked elliptic curves.
-5. [Sphere comparison](AWC/SphereComparison.lean), [inertia generators](AWC/SphereGenerators.lean) and [filling punctures](AWC/FillingTheorem.lean) identify the count with the required tuple count.
-6. [Theorem](AWC/Theorem.lean) and [Pair theorem](AWC/PairTheorem.lean) close the argument.
-
-## Ordinary characters
-
-[ReductionPlace](Block/ReductionPlace.lean) supplies a reduction of the algebraic integers. [Separation](Block/Separation.lean) proves that every modular central character comes from an ordinary one. [Residue](Block/Residue.lean) evaluates this character on class sums. [Defect](Block/Defect.lean) and [Correspondence](Block/Correspondence.lean) give a bijection from projective simples to ordinary defect-zero characters preserving the central character. The argument uses the global defect-zero count below.
-
-[Assignment](Block/Assignment.lean) compares the two tests after inflation. [BrauerInduction](Block/BrauerInduction.lean) identifies the test with equality of central characters. [Partition](Block/Partition.lean) proves existence and uniqueness of the block. Read [OrdinaryTheorem](Block/OrdinaryTheorem.lean) for the complex formulation and [InductionTheorem](Block/InductionTheorem.lean) for the full central-character test. Fix one reduction throughout. Changing the reduction may permute the ordinary character labels.
-
-[DefectCount](AWC/DefectCount.lean) proves that the number of projective simple classes in characteristic $p$ equals the number of ordinary irreducible classes whose index $|G|/\chi(1)$ is prime to $p$. The proof factors the characteristic polynomial of the commutator sum on the cocenter over the integers. [OrdinaryCharacters](AWC/OrdinaryCharacters.lean) realizes those classes as character functions. [OrdinaryTheorem](AWC/OrdinaryTheorem.lean) proves the result for complex characters and for arbitrary algebraically closed fields of characteristic zero.
+[comparator.json](comparator.json) selects the theorem. The sole `sorry` is the missing proof in the isolated [challenge](Challenge.lean). No proof imports it. The comparator checks the statement against the solution and checks the allowed axioms and proof. Its trust assumptions include the specification, its imports and the build configuration. Read `lake help comparator` for details.
 
 ## Dependencies
 
-The proof uses [Mathlib](https://github.com/leanprover-community/mathlib4) and [TauCeti](https://github.com/TauCetiProject/TauCeti). Five files with names beginning with `Tau` backport analytic results from [TauCeti revision 162adb1d](https://github.com/TauCetiProject/TauCeti/tree/162adb1dfdebaed6337a61c45134f1dd1ea2e0c2). Each identifies the source and changes. The [Apache 2.0 license](licenses/TauCeti-LICENSE) covers those excerpts.
+[Lean 4.37.1](lean-toolchain), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) and [TauCeti](https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8) are pinned by the toolchain and [manifest](lake-manifest.json). [BoundedCocycles](AWC/BoundedCocycles.lean) adapts TauCeti’s [chart cochains](https://github.com/TauCetiProject/TauCeti/blob/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/Analysis/Complex/RiemannSurface/Cohomology/Bergman/Cochains.lean) using the supremum norm. See the [TauCeti license](licenses/TauCeti-LICENSE).
 
-[TauRestriction](AWC/TauRestriction.lean) and [TauCochains](AWC/TauCochains.lean) adapt the pinned [TauCeti revision d91980bd](https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0) under the same license. For open sets $V \subseteq U$, the restriction of volume to $V$ is dominated by its restriction to $U$. This yields a contraction on square-integrable classes and preserves the holomorphic representative on $V$. The proof uses this construction on each pair of charts.
-
-These operations live in `AWC.Bergman` and `AWC.ChartBergman`. To use the original TauCeti operations alongside them, import `TauCeti.Analysis.Complex.RiemannSurface.Cohomology.BergmanCochains` directly.
+For small independent calculations, install GAP with [CTblLib](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/) and run `gap -q -r -A --quitonbreak ../examples.g`. These examples are outside the proof.

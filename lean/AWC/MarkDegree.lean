@@ -1,7 +1,8 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.Marking
-public import AWC.IndependentBase
+public import AWC.SeedPoint
+public import AWC.MarkedMap
 public import TauCeti.FieldTheory.Separable.SimpleRoot
 
 /-! # A separable label field for the mixed Hurwitz estimate -/
@@ -10,8 +11,7 @@ public import TauCeti.FieldTheory.Separable.SimpleRoot
 noncomputable section
 namespace AWC.Ell
 open WeierstrassCurve AWC.Valued AWC.Curve
-open Affine.Point (xCoord_some yCoord_some nonsingular_coords some_coords eq_of_coords
-  eq_or_eq_neg_of_xCoord_eq some_ne_zero zero_def yCoord_neg)
+open Affine.Point (nonsingular_coords)
 open scoped WeierstrassCurve
 variable {κ T L : Type} [Field κ] [Field T] [Field L] [Algebra κ T] [Algebra κ L]
     [DecidableEq κ] [DecidableEq T] [DecidableEq L] {W : WeierstrassCurve κ}
@@ -79,8 +79,9 @@ theorem separable [IsAlgClosed κ] [W.IsElliptic] (P : W.toAffine.Point) (S : Ty
 
 omit [DecidableEq L] in
 theorem bound [IsAlgClosed κ] [W.IsElliptic] (P : W.toAffine.Point) [FiniteDimensional T S]
-    {h d : ℕ} {x : E} (hx : Transcendental S x)
-    (hd : ∀ j : ℕ, p^j ∣ finrank T S * finrank S⟮x⟯ E * d → j ≤ h) :
+    {h d : ℕ} {x : E} [FiniteDimensional S⟮x⟯ E] [Algebra.IsSeparable S⟮x⟯ E]
+    (hx : Transcendental S x)
+    (hd : ∀ j : ℕ, p^j ∣ finrank T S * d → j ≤ h) :
     LabelBound κ x (H.labels P S) p h d :=
   label_bound T hx (H.separable P S x) hd
 

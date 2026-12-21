@@ -1,0 +1,196 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+project:
+  name: "Alperin’s weight conjecture in Lean"
+  description: >-
+    Numerical global and blockwise equalities for finite groups, including
+    ordinary defect-zero weights and irreducible Brauer characters. The
+    project was initiated and is maintained by Jerome Queck. AI agents
+    developed the arguments and wrote the formal proofs.
+  authors: ["Jerome Queck"]
+  responsible_maintainers: ["Jerome Queck"]
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+  - title: Weights for finite groups
+    authors: ["J. L. Alperin"]
+    id: https://doi.org/10.1090/pspum/047.1/933373
+    relationship: background
+    note: Origin of the conjecture.
+  - title: The Blockwise Alperin Weight Conjecture
+    authors: [OpenAI]
+    id: https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf
+    relationship: adapts
+    location: "Theorems 1.1 and 3.1, Sections 3–7"
+    note: Source of the block and geometric strategy. No external proof of the conjecture is assumed.
+  - title: Local-global conjectures in the representation theory of finite groups
+    authors: ["Gunter Malle"]
+    id: https://agag-malle.math.rptu.de/~malle/download/locglob.pdf
+    location: "Conjecture 4.1"
+    relationship: background
+    note: Radical subgroups and induced normalizer blocks.
+  - title: A Course in Finite Group Representation Theory
+    authors: ["Peter Webb"]
+    id: https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf
+    relationship: background
+    location: "Theorems 9.3.6 and 12.6.4"
+    note: Counting simple modules and identifying the Brauer correspondent.
+  - title: Bounding p-Brauer characters in finite groups with two conjugacy classes of p-elements
+    authors: ["N. N. Hung", "B. Sambale", "P. H. Tiep"]
+    id: https://www.iazd.uni-hannover.de/fileadmin/iazd/sambale/pdfs/HST.pdf
+    relationship: background
+    location: "Section 3"
+    note: Alperin’s consequences for the Brauer correspondent.
+  - title: "The blockwise Alperin weight conjecture in Lean"
+    authors: ["Jerome Queck"]
+    id: alperins-weight-conjecture.pdf
+    relationship: other
+    note: Accompanying account of the formal argument.
+  - title: Generating tuples and marked elliptic curves in Lean
+    authors: ["Jerome Queck"]
+    id: preprints/generating-tuples/generating-tuples.pdf
+    relationship: other
+    note: First companion paper.
+  - title: Weighted counts on marked elliptic covers
+    authors: ["Jerome Queck"]
+    id: preprints/weighted-covers/weighted-covers.pdf
+    relationship: other
+    note: Second companion paper.
+related_formalizations:
+  - id: https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/RepresentationTheory/AlperinWeights/Brauer.lean
+    relationship: builds-on
+    note: Only the optional comparison imports this file. It supplies the definitions of l and W.
+  - id: https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8
+    relationship: builds-on
+    note: Background results on representations, curves, analysis and function fields.
+  - id: https://github.com/BaoyuZhang747/ModularRep-Lean/tree/1623a626227f65670d035dbfa1170f07554ea2a8
+    relationship: other
+    note: Public companion to work on inductive blockwise conditions. Cited for context.
+classification:
+  arxiv: [math.RT, math.GR]
+  msc2020: ["20C20", "20C15"]
+status:
+  scope: >-
+    Numerical counts only. The sole intentional placeholder is in the
+    isolated comparator specification lean/Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: AWC.blockwise_alperin_weight_character_sum
+      file: lean/CharacterSums.lean
+      comparator_config: lean/comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: AWC.blockwise_alperin_weight_brauer
+      file: lean/Block/InductionTheorem.lean
+      literature_dependencies: []
+    - declaration: AWC.openai_blockwise
+      file: lean/CompareOpenAI.lean
+      literature_dependencies: []
+    - declaration: BlockCounts.correspondent
+      file: lean/BlockCounts.lean
+      literature_dependencies: []
+    - declaration: AWC.sylow_normalizer_bound
+      file: lean/Block/Defect.lean
+      literature_dependencies: []
+    - declaration: AWC.central_idempotent_weight_card
+      file: lean/Block/Theorem.lean
+      literature_dependencies: []
+    - declaration: AWC.alperin_weight_pairs
+      file: lean/AWC/Theorem.lean
+      literature_dependencies: []
+    - declaration: AWC.alperin_weight_complex
+      file: lean/AWC/OrdinaryTheorem.lean
+      literature_dependencies: []
+    - declaration: AWC.generating_tuple_divisibility_at
+      file: lean/Counting.lean
+      literature_dependencies: []
+    - declaration: AWC.Ell.rigid_family_at
+      file: lean/AWC/RigidFamily.lean
+      literature_dependencies: []
+    - declaration: AWC.Curve.label_bound
+      file: lean/AWC/MarkedMap.lean
+      literature_dependencies: []
+    - declaration: AWC.weighted_generating_tuple_divisibility
+      file: lean/Block/Divisibility.lean
+      literature_dependencies: []
+    - declaration: AWC.uniform_tuple_divisibility
+      file: lean/Block/Divisibility.lean
+      literature_dependencies: []
+    - declaration: AWC.uniform_tuple_divisibility_at
+      file: lean/Block/Divisibility.lean
+      literature_dependencies: []
+    - declaration: AWC.blockwise_of_uniform_tuples
+      file: lean/Block/TupleReduction.lean
+      literature_dependencies: []
+    - declaration: AWC.induction_of_uniform_tuples
+      file: lean/Block/TupleReduction.lean
+      literature_dependencies: []
+    - declaration: AWC.blockwise_alperin_weight_induction
+      file: lean/Block/InductionTheorem.lean
+      literature_dependencies: []
+automation:
+  methods:
+    - method: autonomous
+      models: [gpt-6.3-astra]
+      framework: Codex
+      prompting_notes: "Initial proof and exposition. See reasoning_traces/model-roles.md."
+    - method: agent
+      models: [gpt-6.2-sol]
+      framework: Codex
+      prompting_notes: "Review assignments in the original development record and checks of the revised verification instructions."
+    - method: agent
+      models: [GPT-6]
+      framework: Codex
+      prompting_notes: "Audit, simplify, formalize the character and tuple statements, revise papers and verify the release."
+  spend_usd: "Unknown"
+  notes: "Recorded model labels and requests. No independent provider, billing or model-weight attestation."
+fidelity:
+  divergences: >-
+    A direct character-sum reduction and a bounded holomorphic cocycle
+    argument are used. The comparison with class sums uses one reduction
+    for all groups at a fixed prime. The proof gives an explicit threshold
+    by separating the inseparable degree from the total degree of the cover.
+    The multiset theorem keeps punctures
+    ordered and factors out only simultaneous conjugation. There is no
+    equivariance or inductive blockwise assertion.
+review:
+  status: agent-reviewed
+  notes: "Formal checks and AI review. No independent human review or source-author endorsement is claimed."
+alignment:
+  - statement: "Main Theorem 1.1"
+    declaration: AWC.central_idempotent_weight_card
+  - statement: "Main Theorem 1.2 and OpenAI Theorem 1.1"
+    declaration: AWC.blockwise_alperin_weight_induction
+  - statement: "Main Section 9, OpenAI Theorem 1.1 in the source definitions"
+    declaration: AWC.openai_blockwise
+  - statement: "Main Corollary 7.1, Alperin’s Consequences 1–2 and the block normalizer bounds in OpenAI Corollary 1.2"
+    declaration: BlockCounts.correspondent
+  - statement: "Main Corollary 7.1, Sylow normalizer bound in OpenAI Corollary 1.2"
+    declaration: AWC.sylow_normalizer_bound
+  - statement: "Main Section 8, class sums and radical weights"
+    declaration: AWC.blockwise_alperin_weight_character_sum
+  - statement: "Malle Conjecture 4.1"
+    declaration: AWC.blockwise_alperin_weight_brauer
+  - statement: "Generating tuples, Theorem 1.1"
+    declaration: AWC.generating_tuple_divisibility_at
+  - statement: "Generating tuples, Proposition 1.3, one marked curve for all admissible pairs"
+    declaration: AWC.Ell.rigid_family_at
+  - statement: "Generating tuples, inseparable degree estimate in the proof of Lemma 8.2"
+    declaration: AWC.Curve.label_bound
+  - statement: "Weighted covers, Theorem 1.1"
+    declaration: AWC.weighted_generating_tuple_divisibility
+  - statement: "Weighted covers, Corollary 6.1 with an explicit threshold"
+    declaration: AWC.uniform_tuple_divisibility_at
+  - statement: "Main Section 6 and OpenAI Proposition 3.14, reduction at a fixed prime"
+    declaration: AWC.blockwise_of_uniform_tuples
+  - statement: "OpenAI Theorem 3.1 implies Theorem 1.1 at a fixed prime"
+    declaration: AWC.induction_of_uniform_tuples
+  - statement: "OpenAI Theorem 3.1"
+    declaration: AWC.uniform_tuple_divisibility
+acknowledgements: >-
+  We thank the contributors to Lean, Mathlib, TauCeti, Lake, lean4export,
+  Nanoda, GAP and the GAP Character Table Library.

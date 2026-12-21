@@ -1,6 +1,8 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import AWC.OrdinaryTheorem
+public import AWC.CharacterStatement
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.RingTheory.Ideal.GoingUp
 
 /-! # Reductions of the algebraic integers -/
@@ -10,11 +12,7 @@ noncomputable section
 namespace AWC.Block.Character
 open Function MonoidAlgebra Subgroup
 open scoped MonoidAlgebra Classical
-open AWC.Ordinary
 universe u
-/-- All ordinary central character values lie in this subring. -/
-abbrev Integers (F : Type*) [Field F] := integralClosure ℤ F
-
 variable {F k : Type u} [Field F] [Field k]
 
 theorem reduction_exists (F k : Type u) [Field F] [CharZero F] [Field k] [IsAlgClosed k] :

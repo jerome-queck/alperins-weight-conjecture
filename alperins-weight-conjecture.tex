@@ -10,7 +10,7 @@
 \usepackage[hidelinks,bookmarksnumbered=true,hypertexnames=false]{hyperref}
 \usepackage{bookmark}
 \urlstyle{same}
-\hypersetup{pdfauthor={OpenAI models (independent project by jerome-queck)},pdfdisplaydoctitle}
+\hypersetup{pdfauthor={Jerome Queck},pdfdisplaydoctitle}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
@@ -43,14 +43,14 @@
   \begingroup\let\uppercasenonmath\@gobble
   \maketitle\markboth{\shorttitle}{\shorttitle}\endgroup}
 \makeatother
-\newcommand{\edition}{December 14, 2026}
-\author{OpenAI models}
+\newcommand{\edition}{December 20, 2026}
+\author{Jerome Queck}
 \date{}
 \newcommand{\repo}{https://github.com/jerome-queck/alperins-weight-conjecture}
 \newcommand{\earlier}{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf}
-\newcommand{\src}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/AWC/#1.lean}{\texttt{#1}}}
-\newcommand{\bsrc}[1]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Block/#1.lean}{\texttt{#1}}}
-\newcommand{\leanref}[2]{\href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/#1.lean}{\texttt{\detokenize{#2}}}}
+\newcommand{\src}[1]{\href{\repo/blob/v2026.12.20/lean/AWC/#1.lean}{\texttt{#1}}}
+\newcommand{\bsrc}[1]{\href{\repo/blob/v2026.12.20/lean/Block/#1.lean}{\texttt{#1}}}
+\newcommand{\leanref}[2]{\href{\repo/blob/v2026.12.20/lean/#1.lean}{\texttt{\detokenize{#2}}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\Op}{O_p}
 \newcommand{\Z}{\mathbb Z}
@@ -87,8 +87,10 @@ We formalize in Lean the numerical blockwise Alperin weight conjecture.
 For each $p$-block of a finite group, we prove that the number of simple
 modules is the number of conjugacy classes of weights belonging to the
 block. We treat both projective simple modules of normalizer quotients
-and ordinary characters of defect zero. The proof uses the divisibility
-of weighted counts of generating tuples on a punctured torus.
+and ordinary characters of defect zero. With any one reduction of the
+algebraic integers we count irreducible Brauer characters on one
+side and test the local characters on class sums on the other.
+We follow OpenAI's proof by counting covers of a punctured torus.
 \end{abstract}
 \printtitle
 
@@ -101,6 +103,25 @@ following the geometric argument of OpenAI~\cite{O}. The assignment
 of an ordinary weight to a block will be made by induction of central
 characters.
 
+\subsection*{Methodology and data access}
+\textbf{AI declaration.} Jerome Queck chose the problem and maintains
+this independent project. OpenAI models in Codex adapted the strategy
+of~\cite{O}, developed the proofs, wrote the Lean code and drafted the
+paper. The original records name \code{gpt-6.3-astra} for development
+and \code{gpt-6.2-sol} for review. In this revision GPT-6 worked on
+the defect-zero argument, the character statement, the comparison
+with OpenAI's definitions and the normalizer bounds. It also
+generated examples, checked references and revised the exposition.
+
+\textbf{Tools and data.} The \href{\repo/tree/v2026.12.20/lean}{proof files}
+pin Lean 4.37.1, Mathlib and TauCeti. Nanoda checks the exported proofs.
+The \href{\repo/blob/v2026.12.20/reasoning_traces/README.md}{project record}
+gives the tasks and checks. No independent human verification of the
+entire argument is claimed.
+The \href{\repo/blob/v2026.12.20/examples.g}{GAP script} uses the
+Character Table Library to test small examples separately.
+
+\subsection{Statements}
 Fix a prime $p$, an algebraically closed field $k$ of characteristic $p$
 and a finite group $G$. All modules are left modules, and simple modules
 are counted up to isomorphism. A \emph{block} of $G$ is a nonzero
@@ -149,8 +170,8 @@ induction to $B$ is
                            \qquad(a\in Z(kG)).
 \end{equation}
 This is the central-character convention of
-\cite[p.~338]{Carlson}, with corrigendum \cite{Corr}, and
-\cite[(1.1)]{O}.
+\cite[p.~338]{Carlson}, with corrigendum \cite{Corr}.
+See also \cite[Definition~1.10]{Sambale} and \cite[(1.1)]{O}.
 
 \begin{theorem}[Ordinary form]\label{thm:ord}
 For each block $B$, the number of simultaneous $G$-conjugacy classes
@@ -160,7 +181,15 @@ The equality holds for every choice of $\sigma$.
 
 Alperin introduced weights in \cite{A}. For the global numerical
 formulations see \cite[p.~1064]{R}. The ordinary count is \cite[Theorem~1.1]{O}.
-No canonicity or equivariance of a bijection is asserted.
+In Section~\ref{sec:ordinary} we also read the theorem as
+\[
+        |\operatorname{IBr}(B)|
+             =\sum_{[Q]\text{ radical}}
+                 \#\{\chi\in\Irr_\C(\Nq/Q)\text{ of defect zero
+                      satisfying \eqref{eq:induction}}\}.
+\]
+Here $Q$ is radical when $Q=\Op(\Nq)$. This is a numerical equality.
+We make no claim of a canonical or equivariant bijection.
 
 \subsection{Outline of the proof}
 The proof of Theorem~\ref{thm:main} uses induction on $|G|$. The case
@@ -266,35 +295,48 @@ the conjugates. Put $c(H)=\dim V$. Central elements act on $V$.
 
 For a simple module $X$, let $\rho_X$ be its representation and
 $\tau_X=\tr\circ\rho_X$. The joint trace $\tau\colon V\to k^{\ell(H)}$
-is onto. Indeed, modulo its Jacobson radical $J$, the algebra $A$ is
-the product of the full matrix algebras $\End_k(X)$, one per simple
-class. Commutators in a full matrix algebra span the traceless matrices,
-as is seen on matrix units. In particular $\ker\tau$ is the image of $J$.
+is onto. Indeed $A$ maps onto the product of the full matrix
+algebras $\End_k(X)$, one per simple class, by simultaneous density.
+Each matrix trace is onto, as one sees on a diagonal matrix unit.
 
-The operation $F(\bar a)=\overline{a^p}$ is additive and Frobenius-semilinear.
-In expanding $(a+b)^p$ every nonconstant word belongs to an orbit of
-length $p$ under rotation, with the same image at each rotation.
-Moreover $\overline{(ab)^p}=\overline{(ba)^p}$, so the operation descends
-to $V$. Choose $q=p^r$ divisible by $|H|_p$ and congruent to $1$ modulo
-$|H|/|H|_p$, taking $r$ large enough that $J^q=0$.
-Then $x^q$ is the $p$-regular part of $x$. As $k$ is perfect, $F^r$
-has image the span of the $p$-regular classes. Its kernel equals
-$\ker\tau$, by nilpotence in one direction and
-$\tau_X(a^q)=\tau_X(a)^q$ in the other. This proves
+Choose $q=p^r$ divisible by $|H|_p$ and congruent to $1$ modulo
+$|H|/|H|_p$. Thus $x^q$ is the $p$-regular part of $x$. A matrix
+trace commutes with $q$th powers in characteristic $p$, so
+\[
+       \tau_X(x)^q=\tau_X(x^q)=\tau_X((x^q)^q)=\tau_X(x^q)^q .
+\]
+Frobenius is injective. Thus the traces of $x$ and $x^q$ coincide,
+and the columns indexed by the regular classes span $k^{\ell(H)}$.
+Brauer's counting theorem \cite[Theorem~9.3.6]{Webb} gives
 \begin{equation}\label{eq:brauer}
                 \ell(H)=\#\{p\text{-regular classes of }H\}.
 \end{equation}
+The regular columns therefore form a basis. The proof in \src{Brauer}
+uses TauCeti's formalization of Brauer's theorem \cite{Tau}.
 
-Consider the transfer $T(a)=\sum_{g\in H}gag^{-1}$. Its image is an
+We also use powers in the cocenter, as in K\"ulshammer's theory
+of generalized Reynolds ideals \cite{K,HHKM}.
+The map $F(\bar a)=\overline{a^p}$ is additive and Frobenius-semilinear.
+In expanding $(a+b)^p$ every nonconstant word belongs to an orbit of
+length $p$ under rotation, with equal images at each rotation.
+Moreover $\overline{(ab)^p}=\overline{(ba)^p}$, so the map descends
+to $V$. Its $r$th iterate has image the span of the regular classes,
+since $k$ is perfect.
+
+Consider the Higman trace $T(a)=\sum_{g\in H}gag^{-1}$
+\cite{Higman,LT}, also called the transfer. Its image is an
 ideal of $Z(A)$ spanned by class sums for which $p\nmid |C_H(x)|$.
 Indeed the coefficient at $x$ in $T(a)$ is $|C_H(x)|$ times the
 class coordinate of $\bar a$ at $x$. Consequently
 \begin{equation}\label{eq:transfer}
                          \tau(a)=0\quad\Longrightarrow\quad T(a)=0.
 \end{equation}
-For if $p\nmid|C_H(x)|$, then $x$ is $p$-regular, and $y^q=x$
-implies $y=x$ since $y$ centralizes $x$. Thus the coordinate at $x$
-in $F^r(\bar a)$ is the $q$th power of the original coordinate.
+Indeed, group the columns of the trace table by the class of $y^q$.
+If $p\nmid|C_H(x)|$, then $y^q=x$ implies $y=x$, since $y$ centralizes
+$x$ and hence is regular. The same argument after conjugating applies
+to the whole class of $x$. Thus the coordinate of $\tau(a)$ along
+the regular column at $x$ is the class coordinate of $\bar a$ at $x$.
+All remaining coefficients of $T(a)$ vanish by the factor $|C_H(x)|$.
 
 \subsection{Detecting projectivity}
 
@@ -317,7 +359,9 @@ seen by reading its coefficient at $1$. Thus $\im T$ kills all
 nonprojective simples, and for each projective simple it contains an
 element acting as the identity.
 
-Let $C=\sum_u u\in Z(A)$, summing over \emph{all} $p$-elements of $H$.
+Tsushima used the sum of the $p$-elements to detect defect zero
+\cite[Theorem~1]{Tsushima}. Following \cite[\S3]{O}, put
+$C=\sum_u u\in Z(A)$, summing over \emph{all} $p$-elements of $H$.
 We claim that
 \begin{equation}\label{eq:detector}
             C^2\in\im T,\qquad (C-1)d^q=0\quad(d\in\im T).
@@ -328,14 +372,17 @@ The fixed factorizations admit a free action of $\langle t\rangle$
 by $(u,v)\mapsto(tu,vt^{-1})$. Thus the coefficient of $x$ in $C^2$
 is zero in $k$, proving the first assertion by the description of $\im T$.
 
-The second product in \eqref{eq:detector} lies in $\im T$.
-At any remaining $x$ we have $x^q=x$, so the coefficient in question
-is the coefficient at $1$ in $(C-1)(dx^{-1})^q$.
-The functional taking $b$ to the coefficient at $1$ in $(C-1)b$
-factors through $V$ by centrality and vanishes on $p$-regular classes.
+For the second assertion let $Z\in Z(A)$ agree with $1$ on all
+$p$-regular coefficients. We show $(Z-1)d^q=0$ for $d\in\im T$.
+The product lies in $\im T$, so consider only $x$ with $p\nmid|C_H(x)|$.
+As $x^q=x$, its coefficient is that of $1$ in $(Z-1)(dx^{-1})^q$.
+The functional taking $b$ to the coefficient of $1$ in $(Z-1)b$
+factors through $V$ by centrality and vanishes on the regular classes.
 The assertion follows from the description of $\im F^r$.
-In particular $C$ acts by $1$ on each projective simple and by $0$
-on each other simple, since it acts by a scalar.
+
+Taking $d$ acting as the identity on a projective simple shows that
+$Z$ acts as the identity there too. This applies to $C$. On every
+nonprojective simple $C^2$ acts as zero, so the scalar for $C$ is zero.
 
 \begin{proposition}\label{prop:idempotent}
 Multiplication by $(1-C)^{p^2}$ on $V$ is a projection onto the
@@ -403,11 +450,9 @@ By Lemma~\ref{lem:mark} applied inside $H$, $e'=s_{Z_u}e$ is a central
 idempotent of $kZ_u$. Multiplication by $e'$ preserves the regular
 subspace. For a regular $v\in Z_u$, choose $q$ as in
 Section~\ref{sec:projection} for $Z_u$. Then $(e'v)^q=e'v$, so
-$\overline{e'v}$ belongs to that subspace. The joint simple trace
-restricts to an isomorphism on the regular subspace. In fact a vector
-in its kernel is killed by $F^r$ and $F^r$ acts on the regular basis
-by raising coefficients to the $q$th power. The dimensions are equal
-by \eqref{eq:brauer}. In these trace coordinates $e'$ acts diagonally,
+$\overline{e'v}$ belongs to that subspace. The regular trace table of
+Section~\ref{sec:projection} identifies this subspace with the
+simple trace coordinates. There $e'$ acts diagonally,
 by $1$ on the selected simples and $0$ elsewhere. This gives its rank
 on the section. The sections form a direct sum, proving the formula.
 \end{proof}
@@ -473,8 +518,10 @@ subgroups $H$, so we may use one bound for all of them.
 
 \section{Cancellation on subgroup chains}\label{sec:chain}
 
-We give the cancellation argument over any abelian group of
-coefficients. If $P\le Q\le H$ with $Q$ a $p$-group, the pair
+For alternating sums over chains of $p$-subgroups see Kn\"orr and
+Robinson \cite{KR} and Th\'evenaz and Webb \cite{TW}.
+Here we express the cancellation of \cite[\S3]{O} by triangular
+inversion over any abelian group of coefficients. If $P\le Q\le H$ with $Q$ a $p$-group, the pair
 $(Q,H\cap N(Q))$ is again a state since $C(Q)\le C(P)\le H$.
 Define a linear operation on functions on the states by
 \begin{equation}\label{eq:chain}
@@ -580,7 +627,7 @@ only at $(1,G)$.
 
 \section{Weighted tuples and the trace congruence}\label{sec:criterion}
 
-Let $R$ be an integral domain of characteristic zero. Take a central
+Let $R$ be a commutative ring with identity. Take a central
 element $\alpha=\sum_{g\in G}\alpha_g g\in RG$ with
 $\alpha_g=0$ whenever $p\nmid\ord(g)$. In particular the support
 may include elements of mixed order. For $H\le G$ let
@@ -597,36 +644,34 @@ subgroup, so
 \end{equation}
 There is no conjugation quotient in these sums.
 
+Write $v_p(d)$ for the exponent of $p$ in $d\ge1$. For $b\ge0$ put $b_*=\max\{b-1,0\}$ and define
+\begin{equation}\label{eq:threshold}
+ h_p(b,d)=b_*+v_p(d),\qquad
+ T_p(b,d)=b_*+1+\lfloor\log_p((4+h_p(b,d))d)\rfloor .
+\end{equation}
+
 \begin{theorem}[Weighted divisibility]\label{thm:geo}
-For every $b\ge1$ and $s_0\ge0$ there exists $s\ge s_0$ such that
+For every $b\ge0$ and every $s\ge T_p(b,|G|)$,
 \begin{equation}\label{eq:geo}
-           a_J(p^s)\in p^b R\qquad(J\le G,\ \Op(J)=1).
+           a_J(p^s)\in p^b |J|_p R\qquad(J\le G,\ \Op(J)=1).
 \end{equation}
 \end{theorem}
-\begin{proof}
-One deduction uses \cite[Theorem~3.1]{O}. Fix $J$ with $\Op(J)=1$.
-Group its generating tuples by the multiset of $J$-conjugacy classes
-of the ordered $u_i$. Terms containing a $p$-regular entry vanish.
-On each remaining part the coefficient product is constant. Within
-that part each orbit for simultaneous conjugation has size $|J:Z(J)|$,
-since the tuple generates $J$. The cited theorem makes the number
-of orbits divisible by $p^b$ for all sufficiently large $s$, with a
-bound independent of the multiset. Multiplication by the orbit size
-and the common product gives the assertion on this part. Sum the
-parts and take a common threshold for the finitely many $J$.
-\end{proof}
 
-\subsection{The geometric proof in Lean}
-We describe the separate internal proof of the input actually used
-below. It constructs coefficients satisfying \eqref{eq:image} and
-\eqref{eq:geo}. Their equality with the tuple sums then follows by
-lower inversion. The first companion \cite{G} develops the geometric
+\subsection{The geometric argument}
+First use the integral polynomial ring with one variable $X_C$
+per conjugacy class. Set $\alpha_g=X_{[g]}$ for $p$-singular $g$
+and zero otherwise. The two companion papers construct coefficients
+satisfying \eqref{eq:image} and \eqref{eq:geo}.
+Their equality with the tuple sums follows by induction on $|H|$
+in \eqref{eq:image}, subtracting the terms for proper subgroups.
+
+The first companion \cite{G} develops the geometric
 argument for an unweighted count. The second \cite{W} proves the
 weighted refinement and explains how all subgroups are handled on
 one curve. Here are the steps that make the passage to weights possible.
 
 Choose an elliptic curve with a symmetry cycling $p^s$ marked points,
-with the rigidity property of \cite{G} for every degree at most $|G|$.
+with the rigidity property of \cite{G} for every degree dividing $|G|$.
 Write $K$ for the constant field and $B$ for the function
 field. Choose one finite Galois extension $U/B$ for all $H\le G$.
 Its geometric subgroup $\Gamma\le\Gal(U/B)$ fixes the algebraic
@@ -635,7 +680,7 @@ $A_H(p^s)$ as a sum over homomorphisms $\Gamma\to H$ with trivial
 inertia away from the marks and inertia images of order divisible
 by $p$ at every mark. Each term is weighted by the product of the
 $\alpha$-coefficients of the chosen local images. The comparison uses the double cover of the sphere with four
-branch values. The new point is to orient the local generators
+branch values. It is essential to orient the local generators
 compatibly. An arbitrary generator of a cyclic inertia group can
 change a conjugacy class, hence can change a coefficient. The
 construction in \cite{W} gives choices for which the weight product
@@ -643,23 +688,62 @@ is invariant under the compatible semilinear lifts of the symmetry
 and the arithmetic action. The constant automorphism fixes a primitive
 $|G|$th root of unity used to normalize these choices.
 
-Partition the homomorphisms by exact image $J$. For $\Op(J)=1$
-the size of each fiber of the weight product on the surjections is
-divisible by $p^b$. Otherwise the orbit and descent argument produces
-subgroup $M\le\Gal(U/B)$ and a positive power $i$ of the symmetry
-with $p^b\nmid i[\Gal(U/B):M]$. The descended $J$-cover has
-constant field exactly $K'$ with $m=[K':K]$ dividing $[\Gal(U/B):M]$.
-It admits a semilinear lift of this power over an automorphism of $K'$
-extending the corresponding action on $K$. Rigidity forces $p^b\mid im$, a contradiction.
-The argument requires trivial inertia away from the marks and allows
-mixed orders divisible by $p$ at the marks. Summing the products
-times their fiber sizes gives \eqref{eq:geo}. See
-\bsrc{Formula}, \bsrc{ImageMass}, \bsrc{Divisor} and
-\leanref{Block/Divisibility}{criterion}.
+Partition the homomorphisms by exact image $J$. Let $\Op(J)=1$.
+On each orbit of surjections the product is constant. Its orbit
+size has the same $p$-part as $i[\Gal(U/B):M]$, where $M$ is the
+intersection of a Sylow $p$-subgroup of the stabilizer with
+$\Gal(U/B)$, and $i$ is the index of the Sylow subgroup's image in the cyclic symmetry group.
+The descended $J$-cover has constant field $K'$ with $m=[K':K]$.
+Its degree $m|J|$ over $B$ divides $[\Gal(U/B):M]$, since $M$ fixes
+the descended field. It admits a lift of the $i$th power of the
+symmetry. Rigidity gives $p^b\mid im$, hence $p^b|J|_p$ divides
+the orbit size. Summing the weighted orbit sizes gives \eqref{eq:geo}.
+See \bsrc{Formula}, \bsrc{Images}, \bsrc{Divisor} and
+\leanref{Block/Divisibility}{decompose_at}.
+
+Finally evaluate $X_C$ at the common coefficient on $C$. Evaluation
+preserves the tuple sum and the factor $p^b|J|_p$. The cancellation
+of $|H|$ in the double cover calculation takes place over the
+polynomial ring, before passage to $R$.
+
+\subsection{A prescribed multiset}
+For comparison with \cite[Theorem~3.1]{O}, take $G=J$ with $\Op(J)=1$
+and assign a distinct indeterminate $X_C$ to each $p$-singular
+conjugacy class. In the integral polynomial ring the coefficient of
+$\prod_{C\in M} X_C$ in $a_J(p^s)$ counts the ordered tuples whose
+puncture classes have multiset $M$. Their stabilizer under simultaneous
+conjugation is $Z(J)$, since they generate $J$. Each orbit contributes
+$|J:Z(J)|$ to that coefficient. Its $p$-part divides $|J|_p$.
+Thus the orbit count is divisible by $p^b$ for every $M$ as soon
+as $s\ge T_p(b,|J|)$. See \cite[Section~6]{W} and \bsrc{Divisibility}.
+
+\subsection{The reduction at one prime}
+
+Conversely, suppose we know just the conclusion of
+\cite[Theorem~3.1]{O} at our fixed prime $p$. For each group $J$
+with $\Op(J)=1$ and each positive precision, this gives a threshold
+valid for all multisets of $p^s$ classes of $p$-singular elements in $J$.
+We deduce the block equality as in \cite[Proposition~3.14]{O}.
+
+Fix $G$, $\alpha$ and $b$. For each $J\le G$ with $\Op(J)=1$,
+first restrict $\alpha$ to $J$. Use variables indexed by classes
+of $J$, even when several of these classes fuse in $G$. A nonzero
+coefficient comes from an ordered tuple, so its labels have precisely
+the required size and orders. It equals the orbit count times $|J:Z(J)|$.
+At precision $b+1$
+the hypothesis therefore makes every coefficient divisible by $p^b$
+for all sufficiently large $s$. Evaluation gives $a_J(p^s)\in p^bR$.
+There are only finitely many $J$, so we can take one $s$ above all
+their thresholds and any prescribed lower bound. This is exactly the
+uniformity used below. The proof in \bsrc{TupleReduction} imports no
+geometry. It gives both the central-idempotent count and, by the
+comparison in Section~\ref{sec:ordinary}, the count with ordinary characters. For the
+former one can also use the weighted count directly.
 
 \subsection{Lifting the projection}
 
-Write $L_H$ for the matrix of multiplication by $s_H\alpha$ on the
+The next identity is a genus-one version of the Frobenius counting
+formula \cite{Frob,Klug}. Write $L_H$ for the matrix of multiplication by $s_H\alpha$ on the
 free $R$-module of class coordinates of $H$, as in
 Section~\ref{sec:projection}. By centrality this action is well defined.
 
@@ -725,8 +809,9 @@ Induction, applied to the central idempotent $E_{P,H}$, gives
                          \lin(P,H)=M(H,E_{P,H}).
 \end{equation}
 
-Fix $b\ge1$ and work in $R/p^bR$. Choose $s\ge j+b-1$ by
-Theorem~\ref{thm:geo}. By \eqref{eq:image} and
+Fix $b\ge1$ and work in $R/p^bR$. Take
+$s\ge\max\{j+b-1,T_p(b,|G|)\}$. By Theorem~\ref{thm:geo},
+\eqref{eq:image} and
 Corollary~\ref{cor:two}(i), the function $(P,H)\mapsto A_H(p^s)$
 cancels in this ring. Taking $t=s-j$ in \eqref{eq:trace} shows
 that $\kin-\zin$ cancels. Subtract the cancelling function
@@ -748,113 +833,162 @@ equality of integers. Dividing in the integers by $|G|$ proves
 \end{proof}
 
 The Lean proof separates the weighted divisibility statement
-\leanref{Block/Criterion}{Criterion} from the induction
+\leanref{Block/MassChain}{Criterion} from the induction
 \leanref{Block/Induction}{holds_of_criterion}. The application
 \leanref{Block/Theorem}{central_idempotent_weight_card} has no
 divisibility hypothesis. Setting $E=1$ recovers the global modular
 count. Equation~\eqref{eq:brauer} identifies its left side with
 the number of $p$-regular conjugacy classes.
 
+\subsection{A block and its normalizer}
+
+Call $D$ a defect group of a central idempotent $E$ if it is maximal
+among $p$-subgroups for which $b_{D,N(D)}(E)\ne0$. For a block $B$,
+Brauer's first main theorem identifies $b_{D,N(D)}(B)$ with the block
+of $N(D)$ of defect $D$ inducing $B$ \cite[Theorem~12.6.4]{Webb}.
+We use the block induction and correspondence theorems of \cite{Tau}.
+
+\begin{corollary}\label{cor:defect}
+Let $B$ be a block with defect group $D$, and $b$ its Brauer
+correspondent in $N(D)$. Then
+\[
+             \ell(N(D),b)\le\ell(G,B),
+       \qquad D\text{ abelian}\ \Longrightarrow\
+             \ell(N(D),b)=\ell(G,B).
+\]
+For every Sylow $p$-subgroup $P$, $\ell(N(P))\le\ell(G)$.
+\end{corollary}
+
+These are the local consequences of Alperin
+\cite[Consequences~1--2]{A}, recalled in \cite[\S3]{HST}, and the
+Sylow bound in \cite[Corollary~1.2]{O}. We give the argument of
+\bsrc{Defect}. The formal statement \leanref{BlockCounts}{correspondent}
+also checks existence and uniqueness of the local block.
+
+\begin{proof}
+Apply Theorem~\ref{thm:main} inside $N(D)$ to $E_{D,N(D)}$.
+By Lemma~\ref{lem:weight} only subgroups $Q\ge D$ contribute,
+and the local term uses the Brauer image of $E$ at $Q$.
+If $Q>D$, that image is zero by maximality. Hence
+\[
+                   \ell(N(D),E_{D,N(D)})=z(N(D)/D,E_D).
+\]
+This is one summand of \eqref{eq:main}. Taking $E=B$ proves the
+inequality for blocks. Taking $E=1$ and $D=P$ proves the Sylow bound.
+
+Suppose $D$ is abelian. We show that every selected weight $(Q,Y)$
+has $Q$ conjugate to $D$. Put $N=N_G(Q)$, $U=N/Q$ and let $\pi\colon N\to U$ be the projection. The inflation of $Y$ belongs to a block $c$ of $N$ inducing
+$B$. Indeed $b_{Q,N}(B)$ acts as the identity by selection and
+Lemma~\ref{lem:mark}, and its product with every block not inducing
+$B$ is zero. A defect group $R$ of $c$ contains the normal
+$p$-subgroup $Q$ and lies in a conjugate of $D$ by block induction.
+Thus $R$ centralizes $Q$.
+
+Put $T=\pi(C_N(Q))\unlhd U$. The sum $C_T$ of the $p$-elements of
+$T$ is central in $kU$ and agrees with $1$ in all regular coefficients.
+Hence $a=C_T^2$ acts as the identity on the projective simple $Y$.
+By \eqref{eq:detector} applied in $T$, each $y$ in the support of $a$
+lies in $T$ with $p\nmid |C_T(y)|$. In particular $y$ is regular.
+
+Such a $y$ has exactly one regular lift in $N$. Take the regular
+part of any lift in $C_N(Q)$ to get one. Every other lift differs
+by an element of $Q$ commuting with this regular lift, so none of the
+others is regular. Define $z\in kN$ by giving $x$ coefficient
+$a_{\pi(x)}$ if $x$ is regular and zero otherwise. Then $z$ is
+central and maps to $a$, so it acts as the identity on the inflation.
+
+If $u\in R\setminus Q$, then $\pi(u)$ is a nonidentity $p$-element
+of $T$ centralizing $\pi(C_N(R))$. Thus $z$ vanishes on $C_N(R)$.
+Its Brauer image at $R$ is zero, forcing its central character on
+$c$ to vanish, a contradiction. Hence $R=Q$. Brauer's first main
+theorem now makes $Q$ a defect group of $B$, as required. Only the
+term at $D$ remains in \eqref{eq:main}.
+\end{proof}
+
 \section{Ordinary weights and central characters}\label{sec:ordinary}
 
-We need a local correspondence that respects reduction on central
-elements. We first establish equality of the two local cardinalities
-independently of reduction, then use separation to identify the pairs.
+We prove the local correspondence directly. The key is to keep the
+coefficients of an ordinary character sum integral. Its action on
+simple modules will give both existence and uniqueness. For the
+classical defect-zero theorem in a splitting modular system see
+\cite[\S9.6]{Webb}.
 
-\subsection{The local cardinality}
+\subsection{Reducing central scalars}
 
-For a finite group $H$ form the central element
+Let $H$ be finite and $X$ a simple $\C H$-module with character
+$\chi_X$. For $a\in Z(\Z H)$ the scalar $\omega_X(a)$ by which $a$
+acts is an algebraic integer. Indeed left multiplication on $\Z H$
+satisfies a monic integral equation. Applying the equation to $1$
+and then acting on $X$ gives the same equation for $\omega_X(a)$.
+
+Write $K_C=\sum_{g\in C}g$ for the sum of a conjugacy class of $H$.
+Since these sums form a basis of the centre with integral structure
+constants, the rule
 \[
-                 W=\sum_{g,t\in H}tgt^{-1}g^{-1}
-                    =\sum_{g\in H} T(g)g^{-1}\in\Z H.
+      \lambda_X\Bigl(\sum_C b_C K_C\Bigr)
+              =\sum_C b_C\,\sigma(\omega_X(K_C)),\qquad b_C\in k,
 \]
-Its matrix on the integral class basis specializes to the matrix of
-multiplication by $W$ on the cocenter over any field.
+defines a unital $k$-algebra homomorphism $Z(kH)\to k$. In particular,
+for $a\in Z(\oZ H)$, reducing coefficients gives
+\begin{equation}\label{eq:reduce}
+                 \lambda_X(\bar a)=\sigma(\omega_X(a)).
+\end{equation}
+This is also the central character obtained with a splitting modular
+system inducing the same reduction on the scalars in question.
 
-\begin{lemma}\label{lem:scalar}
-Over an algebraically closed field of any characteristic, $W$ acts on
-each simple $X$ by $a_X^2$, where $a_X$ is defined by \eqref{eq:average}.
-\end{lemma}
-\begin{proof}
-Write $\rho=\rho_X$. For a basis $e_i$ with dual $e_i^*$ and a functional
-$f$, substitute $L(v)=f(v)e_i$ into \eqref{eq:average}. Apply both sides
-to $v$, evaluate at $e_i^*$ and sum over $i$. This gives
-\[
-                 \sum_g\tr(\rho(g))f(\rho(g)^{-1}v)=a_X f(v).
-\]
-Since $\rho(T(g))=a_X\tr(\rho(g))I_X$, the assertion follows.
-\end{proof}
-
-\begin{proposition}\label{prop:ordinary}
-The number $z(H)$ equals the number of ordinary irreducible characters
-$\chi$ with $\chi(1)_p=|H|_p$.
-\end{proposition}
-\begin{proof}
-Over $\C$ the joint trace is an isomorphism by semisimplicity.
-Taking $L=I_X$ in \eqref{eq:average} yields
-$a_X=|H|/\dim X$. Distinct simples have distinct characters by
-surjectivity of the joint trace. Thus the characteristic polynomial of
-the integral matrix is
-\[
-          \prod_{\chi\in\Irr_{\C}(H)}
-                      \bigl(t-(|H|/\chi(1))^2\bigr).
-\]
-These rational roots are integers since the polynomial is monic and
-integral. Hence $|H|/\chi(1)$ itself is an integer.
-
-Over $k$, the joint projective simple trace maps $V$ onto $k^{z(H)}$.
-On this quotient $W$ is invertible by Lemma~\ref{lem:scalar} and
-the projectivity criterion. On its kernel $W$ acts nilpotently.
-Indeed, $(1-C)^{p^2}$ acts there as the identity by
-Proposition~\ref{prop:idempotent}, while $W(1-C)^{p^2}$ kills every
-simple module and belongs to the nilpotent radical.
-Thus the multiplicity of zero after reduction is $c(H)-z(H)$.
-In the displayed product precisely those factors with $p\nmid|H|/\chi(1)$
-give a nonzero root. Comparing multiplicities proves the claim.
-\end{proof}
-
-\subsection{Matching central characters}
-
-Let $X$ be a simple $\C H$-module. For $a\in Z(\Z H)$ write
-$\omega_X(a)$ for the scalar by which $a$ acts on $X$. This is an
-algebraic integer. Multiplication by $a$ on the finite free module
-$\Z H$ satisfies a monic integral equation, and applying the equation
-to $1$ and then acting on $X$ gives it for $\omega_X(a)$.
-
-Reduction by $\sigma$ and extension on the class-sum basis therefore
-give a unital $k$-algebra homomorphism $\lambda_X\colon Z(kH)\to k$.
-Indeed, products of class sums have integral structure constants.
-This agrees with reduction in a splitting $p$-modular system inducing
-$\sigma$ on the relevant scalars. To see this, expand an integral
-central lift in class sums. Apply the ordinary central character,
-then reduce each coefficient and each class-sum scalar. The resulting
-scalar is precisely the value of $\lambda_X$ on the reduction of the
-lift.
-For a simple $kH$-module $Y$ let $\lambda_Y$ denote its map of
-central scalars. We say that $X$ \emph{matches} $Y$ if
-$\lambda_X=\lambda_Y$. It suffices to test this on integral class sums.
+Write $\lambda_Y$ for the central character of a simple $kH$-module
+$Y$. We say $Y$ \emph{matches} $X$ if $\lambda_Y=\lambda_X$.
+It suffices to test this on the $K_C$.
 
 \begin{lemma}\label{lem:matches}
-Every simple $kH$-module $Y$ matches an ordinary simple $X$. For
-any match, $Y$ is projective if and only if $X$ has defect zero.
+Every simple $kH$-module matches an ordinary simple module.
 \end{lemma}
 \begin{proof}
-If no $X$ matches, then for each ordinary simple class choose
-$a_X'\in Z(\Z H)$ whose two scalars disagree after reduction.
-Form the product
+If $Y$ matches none, choose for each ordinary simple class $X$ a
+class sum $a_X$ on which the two reduced scalars differ. Then
 \[
-                 \prod_X (a_X'-\omega_X(a_X')1)
-                              \quad\text{in }\oZ H .
+                      \prod_X(a_X-\omega_X(a_X)1)
 \]
-It annihilates all ordinary simples, so it vanishes in $\C H$
-by semisimplicity, hence also in $\oZ H$. On reduction, each factor
-acts on $Y$ by a nonzero scalar, a contradiction.
+kills every ordinary simple, so vanishes in $\C H$ by semisimplicity
+and hence in $\oZ H$. On reduction each factor acts on $Y$ by a
+nonzero scalar, a contradiction.
+\end{proof}
 
-For a match evaluate the integral element $W$ of
-Lemma~\ref{lem:scalar}. The ordinary scalar is $(|H|/\dim X)^2$,
-and its residue is $a_Y^2$. Nonvanishing of the ordinary scalar after
-applying $\sigma$ means defect zero. Nonvanishing of the second
-means projectivity.
+\subsection{A character sum that detects one class}
+
+The character values are sums of roots of unity. Hence
+\[
+           D_X=\sum_{g\in H}\chi_X(g^{-1})g\in Z(\oZ H).
+\]
+By row orthogonality \cite[Theorem~3.2.3]{Webb}, the trace of $D_X$
+on an ordinary simple $Z$ is $|H|$ if $Z\simeq X$ and zero otherwise.
+Dividing by $\dim Z$ gives
+\[
+           \omega_Z(D_X)=\ind{Z\simeq X}n_X,\qquad
+           n_X=|H|/\chi_X(1).
+\]
+In particular $n_X$ is a rational algebraic integer, hence an integer.
+Thus $X$ has defect zero exactly when $p\nmid n_X$.
+
+\begin{lemma}\label{lem:scalar}
+If $X$ has defect zero, $\bar D_X$ is not nilpotent.
+If $Y$ matches $X$, then $Y$ is projective exactly when $X$ has defect zero.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:reduce} applied to $D_X^m$ gives
+$\lambda_X(\bar D_X^m)=\sigma(n_X)^m$ for every $m\ge1$.
+This proves the first assertion, even when $p\mid\chi_X(1)$.
+
+For a match, evaluate $T(g)$ on both sides. Over $\C$, substituting
+the identity in \eqref{eq:average} gives $a_X=n_X$. Therefore
+\[
+       a_Y\tr(\rho_Y(g))=\sigma(n_X)\,\sigma(\chi_X(g))
+                    \qquad(g\in H).
+\]
+Some $\rho_Y(g)$ has nonzero trace since these matrices span $\End_k(Y)$.
+If $p\mid n_X$ it follows that $a_Y=0$. If $p\nmid n_X$ then some
+coefficient of $\bar D_X$ is nonzero by the first assertion, so
+$a_Y\ne0$. Apply the projectivity criterion of Section~\ref{sec:projection}.
 \end{proof}
 
 \begin{proposition}\label{prop:matching}
@@ -862,14 +996,18 @@ Matching gives a bijection from projective simple classes of $kH$
 to ordinary defect-zero characters of $H$.
 \end{proposition}
 \begin{proof}
-Distinct projective simples have distinct central characters. For
-such $Y$ and $Y'$, choose $a\in kH$ having trace $1$ on $Y$ and
-trace $0$ on $Y'$, using the joint trace surjection. By
-\eqref{eq:average}, $T(a)$ acts by $a_Y\ne0$ on $Y$ and by $0$
-on $Y'$. Choose one match for each projective simple. The choices
-are injective and hence bijective by Proposition~\ref{prop:ordinary}.
-Every possible match is one of these choices since it belongs to
-the image and cannot match a second projective simple.
+By Lemmas~\ref{lem:matches} and~\ref{lem:scalar}, every projective
+simple matches a defect-zero $X$. Conversely, $\bar D_X$ acts
+nontrivially on some simple $Y$, since the Jacobson radical is
+nilpotent. Any ordinary match $Z$ for this $Y$ must satisfy
+$\sigma(\omega_Z(D_X))\ne0$, forcing $Z\simeq X$. In fact every
+simple matching $X$ has this same nonzero scalar on $\bar D_X$,
+so its ordinary match is unique.
+
+Finally, two distinct projective simple classes cannot match the same
+$X$. By joint trace surjectivity choose $a\in kH$ of trace $1$ on one
+and $0$ on the other. Then $T(a)$ acts by a nonzero scalar on the
+first and by zero on the second.
 \end{proof}
 
 \subsection{The block induction condition}
@@ -924,6 +1062,51 @@ under conjugation, so the condition holds for every representative
 of a counted orbit.
 \end{proof}
 
+\subsection{Reading the count in characters}
+We spell out the translation to the usual Brauer-character statement
+\cite[Conjecture~2.7]{KM} and the radical convention
+\cite[Conjecture~4.1]{Malle}. Let $m=|G|/|G|_p$. Reduction by $\sigma$
+identifies the $m$th roots of unity in $\C$ and $k$. Indeed a root
+$z\ne1$ reducing to $1$ would make $1+z+\cdots+z^{m-1}=0$ reduce to
+$m\ne0$. This proves injectivity and there are $m$ roots on both sides.
+For $g$ of order prime to $p$, the action on a simple module is
+diagonalizable since its minimal polynomial divides $T^m-1$. Sum
+the unique lifts of its eigenvalues with multiplicity. The resulting
+functions, for simples selected by $B$, form $\operatorname{IBr}(B)$.
+
+Two such functions agreeing everywhere give equal traces on regular
+elements after reduction. They then give equal traces on all elements.
+Indeed, the commuting $p$-part acts unipotently on each eigenspace of
+the regular part. Joint trace surjectivity in Section~\ref{sec:projection}
+therefore identifies the simple classes. Thus
+$|\operatorname{IBr}(B)|=\ell(G,B)$. In Lean the same injectivity
+follows from TauCeti's linear independence of Brauer characters.
+
+The normalizer block $b$ containing the inflation of $\chi$ is the
+unique block on which $\lambda_{\widehat\chi}$ takes value $1$
+by Lemma~\ref{lem:block}. Hence $\lambda_b=\lambda_{\widehat\chi}$.
+Equation~\eqref{eq:induction} says exactly $b^G=B$. Its explicit test
+on a class $C$ of $G$ is
+\begin{equation}\label{eq:ratio}
+ \lambda_B(K_C)=
+ \sigma\left(\frac{\sum_{g\in C\cap\Nq}\chi(gQ)}{\chi(1)}\right).
+\end{equation}
+Indeed $s_{\Nq}K_C$ is an integral central element of the normalizer
+algebra. Its trace divided by the dimension is the central scalar.
+The division is in $\C$ and the quotient is integral. Reducing the
+denominator first would fail when $p\mid\chi(1)$.
+
+Finally, a projective simple for $\Nq/Q$ rules out any nontrivial
+normal $p$-subgroup there by Section~\ref{sec:local}. The image of
+$\Op(\Nq)$ is therefore trivial, and $Q=\Op(\Nq)$ since $Q$ itself is
+normal in $\Nq$. Conversely, if this equality holds, the inverse
+image of any normal $p$-subgroup of the quotient is a normal
+$p$-subgroup of $\Nq$ and hence is $Q$.
+Thus requiring $Q$ to be radical leaves the count unchanged.
+For a fixed $Q$, conjugation by $\Nq$ acts on the quotient by inner
+automorphisms and fixes every character. Choosing a single $Q$ per
+orbit counts each simultaneous conjugacy class exactly once.
+
 \section{Example and formal statements}\label{sec:verification}
 
 \subsection{The two blocks of the symmetric group of degree three}
@@ -967,99 +1150,91 @@ distributed as follows.
 The global formula counts two weights. The blockwise formula also
 determines which row contains each weight in this example.
 
+On the regular classes represented by $(1,r)$, the two Brauer
+characters have values $(1,1)$ and $(2,-1)$. To see the class-sum
+test directly, use the order $(1,t,r)$. For the subgroup $\langle
+t\rangle$ the intersections with the normalizer have sizes $1,1,0$,
+so the three scalars are $(1,1,0)$. For $Q=1$ the ordinary character
+of degree two takes values $(2,0,-1)$. Its class sums have traces
+$(2,0,-2)$. Divide by two \emph{before} reduction to get $(1,0,-1)$
+and then $(1,0,1)$ in $k$. These are exactly the two rows of central
+scalars, even though the degree is zero in $k$.
+
 \subsection{Reading and checking the formalization}
 
-The formalization counts classes using \code{Nat.card}. In Lean this
-takes value zero for an infinite type, so finiteness matters. For the
-simple classes it follows from the finite-dimensional semisimple
-quotient. There are finitely many $p$-subgroups, each of whose
-normalizer quotients has finitely many simple classes and irreducible
-characters. Finite sums, subtypes and quotients therefore give finite
-types on both sides. The formal definitions and proofs can be found in
-\src{Definitions}, \src{Finiteness}, \src{WeightPairs},
-\src{WeightOrbits}, \src{OrdinaryCharacters} and \src{OrdinaryPairs}.
+Start with \leanref{Challenge}{Challenge.lean}.
+Its only project import, \src{CharacterStatement}, uses Mathlib.
+The predicate \code{IsBlock} spells out centrality, idempotence,
+nonvanishing and primitivity.
+The two sides are functions on regular elements and ordinary
+characters on normalizer quotients. More precisely,
+\code{BrauerValues} uses an eigenbasis and sums lifted eigenvalues.
+\code{LocalWeights} uses one representative per orbit of $p$-subgroups,
+the defect condition on the degree, the radical condition and
+\eqref{eq:ratio} on every class.
 
-The declaration \leanref{Block/Theorem}{central_idempotent_weight_card}
-allows any central idempotent. Its specialization
-\leanref{Block/Theorem}{blockwise_alperin_weight}, under the hypotheses of Section~\ref{sec:main}
-with a block $B$ and proof $h$ that it is a block, concludes
-\begin{center}
-\begin{minipage}{.97\linewidth}\small
-\begin{verbatim}
-Nat.card {X : SimpleClass k G // Block.Selected B X} =
-  Nat.card {c : Weight.Classes p k G //
-    Block.weightSelected h.central c}
-\end{verbatim}
-\end{minipage}
-\end{center}
-The theorem \leanref{Block/InductionTheorem}{blockwise_alperin_weight_induction} uses the same left
-side and counts classes $c$ for which every representative satisfies
-\leanref{Block/BrauerInduction}{Induces}. Its characteristic-zero
-field can be any algebraically closed field in the same universe.
-For $k$ in Lean's base universe, the specialization to $\C$ in
-\bsrc{OrdinaryTheorem} gives one reduction at the chosen prime for all
-finite groups in that universe.
+The proof in \leanref{CharacterSums}{CharacterSums.lean} gives both
+existence of a reduction and the equality for \emph{every} reduction,
+group and block at $p$. It uses \code{Nat.card}, which is zero on
+infinite types. The strict lower bound proves at once that both sides
+are finite and nonempty. The distinct statement for arbitrary central
+idempotents in \bsrc{Theorem} allows $E=0$, where both counts vanish.
 
-From the \code{lean/} directory of the \href{\repo}{source distribution}
-with the pinned Lean toolchain and Bash, run
+There are two useful intermediate checks.
+\leanref{Block/InductionTheorem}{blockwise_alperin_weight_induction}
+tests the whole centre on every representative of a pair class.
+\leanref{Block/InductionTheorem}{blockwise_alperin_weight_brauer}
+uses TauCeti's Brauer characters and its induction of block idempotents.
+Both results allow an algebraically closed characteristic-zero field in
+the same universe as $k$ and $G$.
+
+A separate check, \leanref{CompareOpenAI}{openai_blockwise}, uses
+\code{l} and \code{W} from OpenAI's \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/RepresentationTheory/AlperinWeights/Brauer.lean}{definition file}.
+It identifies the simple modules in coordinates, matches conjugacy of
+the weights and proves the equivalence of the two block tests. It
+then specializes our count to the reduction chosen in that file.
+Use \verb|python3 -B check.py --openai| to include this comparison.
+
+From the \href{\repo/tree/v2026.12.20/lean}{Lean directory}, run
 \begin{center}
-\begin{minipage}{.76\linewidth}\small
+\begin{minipage}{.82\linewidth}\small
 \begin{verbatim}
 ulimit -s 64000
 lake exe cache get
 lake build AWC
 lake env lean --trust=0 Audit.lean
-lake env lean --trust=0 Counting.lean
 python3 -B check.py
 \end{verbatim}
 \end{minipage}
 \end{center}
-The \href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/Audit.lean}{\texttt{reader audit}} tests statement types and reports
-axioms. The checker exports 31 named theorems and their dependencies.
-The two additional results in \code{Counting.lean} are checked
-separately by Lean. The reported axioms are
-\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-The checker first requires Nanoda to reject the export with
-\code{propext} disallowed, then checks the same terms with these
-three axioms allowed. The \href{\repo/blob/4d7b8aa13f034973253d42368c015ec117dd351a/lean/README.md}{verification guide}
-gives additional kernel replay commands. The formal checks apply to the declarations, and the identification
-of those declarations with the mathematical statements requires separate review.
+The checker exports the named results and their dependencies to
+Nanoda. It first requires rejection with \code{propext} disallowed.
+The permitted axioms are \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}. The \href{\repo/blob/v2026.12.20/lean/README.md}{verification guide}
+explains kernel replay and statement comparison. The comparator's
+challenge has one placeholder, isolated from all proof imports.
 
 \subsection*{Guide to the proof files}
 {\small\raggedright
-\noindent\textbf{Section 2.} See \bsrc{Statement}, \bsrc{Projection}, \bsrc{Invariant},
-\bsrc{Mass} and \bsrc{Weights}. The group-theoretic vanishing is in
-\src{Projective} and \src{Reduction}.\par\smallskip
-\noindent\textbf{Section 3.} For traces and transfer see \src{Brauer},
-\src{HigmanIdeal}, \src{TransferScalar}, \src{Detector} and
-\src{Cocenter}. The central idempotent enters in \bsrc{Detector} and
-\bsrc{Root}.\par\smallskip
-\noindent\textbf{Section 4.} The change of basis is in \bsrc{Sections}, \bsrc{Shift}, \bsrc{Regular},
-\bsrc{Diagonal} and \bsrc{Rank}. The two consequences are
-\leanref{Block/Singular}{section_at} and
-\leanref{Block/Uniform}{uniform_rank}.\par\smallskip
-\noindent\textbf{Section 5.} For the two inversions see \bsrc{Inversion}, \bsrc{Clamp} and
-\bsrc{Chain}. The application to sections is in \bsrc{Cancellation},
-\bsrc{Singular} and \bsrc{Vanishing}. The weight identity uses
-\bsrc{Step} and \bsrc{MassChain}.\par\smallskip
-\noindent\textbf{Section 6.} See \bsrc{Moment}, \bsrc{Matrix}, \bsrc{TraceLift}, \bsrc{Witt} and
-\leanref{Block/Uniform}{uniform_trace}.\par\smallskip
-\noindent\textbf{Section 8.} For the matrix argument see \src{DefectCount}.
-For matching see \bsrc{ReductionPlace}, \bsrc{IntegralCharacters},
-\bsrc{Separation}, \bsrc{Residue}, \bsrc{Defect} and \bsrc{Correspondence}.
-Inflation and the central character test are in \bsrc{ScalarInflation},
-\bsrc{Assignment}, \bsrc{BlockScalar} and \bsrc{BrauerInduction}.
-Uniqueness for each of the three kinds of objects appears in
-\bsrc{Partition}.\par
+\noindent\textbf{Section 2.} \bsrc{Projection} compares
+coefficient restriction with the Brauer map. \bsrc{Weights} treats normal
+$p$-subgroups.\par\smallskip
+\noindent\textbf{Sections 3--4.} \src{HigmanIdeal} and \src{Detector} detect projectivity.
+\src{Cocenter}, \bsrc{Root} and \bsrc{Rank} give the ranks on the
+cocenter and its sections.\par\smallskip
+\noindent\textbf{Section 5.} \bsrc{Cancellation} and \bsrc{Vanishing} give
+the cancellations. \bsrc{MassChain} identifies the weight sum.\par\smallskip
+\noindent\textbf{Sections 6--7.} \bsrc{WeightedTuples} and \bsrc{TupleOrbits}
+give the two counts. \bsrc{TupleReduction} isolates the implication
+from uniform orbit counts. \bsrc{Matrix}, \bsrc{Uniform} and \bsrc{Induction}
+pass to the block formula. \bsrc{Defect} gives Corollary~\ref{cor:defect}.\par\smallskip
+\noindent\textbf{Section 8.} \bsrc{IntegralCharacters}, \bsrc{Residue} and
+\bsrc{Correspondence} give the direct proof by character sums.
+\bsrc{NormalizerBlock} identifies block induction. \bsrc{RootReduction}
+and \bsrc{BrauerFunctions} give the Brauer characters.\par
 }
 
-\subsection*{Attribution}
-This manuscript and its formalization were produced with OpenAI models
-in an independent project maintained by \href{\repo}{\texttt{jerome-queck}}.
-The byline identifies the models used and implies no institutional endorsement.
-The Lean formalization of the global and blockwise counts is complete.
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{A}
 J.~L. Alperin, \href{https://math.uchicago.edu/~alperin/pub.html}{Weights for finite groups},
 in P.~Fong (ed.), \emph{The Arcata Conference on Representations of Finite Groups},
@@ -1074,6 +1249,77 @@ J.~F. Carlson, \href{https://doi.org/10.1017/S0004972700047298}{Block idempotent
 J.~F. Carlson, \href{https://doi.org/10.1017/S0004972700042581}{Corrigendum to “Block idempotents and the Brauer correspondence”},
 \emph{Bull. Austral. Math. Soc.} \textbf{8} (1973), no.~2, 319.
 
+\bibitem{KM}
+R.~Kessar and G.~Malle,
+\href{https://agag-malle.math.rptu.de/~malle/download/standrews.pdf}{Local-global conjectures and blocks of finite simple groups},
+Conjecture~2.7.
+
+\bibitem{Malle}
+G.~Malle, \href{https://agag-malle.math.rptu.de/~malle/download/locglob.pdf}{Local-global conjectures in the representation theory of finite groups},
+Conjecture~4.1.
+
+\bibitem{Sambale}
+B.~Sambale, \href{https://doi.org/10.1007/978-3-319-12006-5}{Blocks of Finite Groups and Their Invariants},
+Lecture Notes in Math. \textbf{2127}, Springer, 2014.
+
+\bibitem{Webb}
+P.~Webb, \href{https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf}{A Course in Finite Group Representation Theory},
+author's text, Theorems~3.2.3, 9.3.6, 9.6.1 and 12.6.4.
+
+\bibitem{HST}
+N.~N. Hung, B.~Sambale and P.~H. Tiep,
+\href{https://www.iazd.uni-hannover.de/fileadmin/iazd/sambale/pdfs/HST.pdf}{Bounding $p$-Brauer characters in finite groups with two conjugacy classes of $p$-elements},
+\emph{Israel J. Math.} \textbf{262} (2024), 327--358.
+
+\bibitem{Tau}
+TauCeti contributors, \href{https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8/TauCeti/RepresentationTheory/GroupAlgebra}{Group algebras in Lean},
+revision \code{8da081f3}. See \code{PRegularClasses/Irreducible},
+\code{Block/Induction} and \code{Brauer/FirstMain}.
+
+\bibitem{KR}
+R.~Kn\"orr and G.~R. Robinson,
+\href{https://doi.org/10.1112/jlms/s2-39.1.48}{Some remarks on a conjecture of Alperin},
+\emph{J. London Math. Soc.} (2) \textbf{39} (1989), 48--60.
+
+\bibitem{TW}
+J.~Th\'evenaz and P.~J. Webb,
+\href{https://www.numdam.org/book-part/AST_1990__181-182__263_0/}{A Mackey functor version of a conjecture of Alperin},
+\emph{Ast\'erisque} \textbf{181--182} (1990), 263--272.
+
+\bibitem{K}
+B.~K\"ulshammer,
+\emph{Bemerkungen \"uber die Gruppenalgebra als symmetrische Algebra},
+I--IV, \emph{J. Algebra} \textbf{72} (1981), 1--7, \textbf{75} (1982), 59--69,
+\textbf{88} (1984), 273--291, \textbf{93} (1985), 310--323.
+
+\bibitem{HHKM}
+L.~H\'ethelyi, E.~Horv\'ath, B.~K\"ulshammer and J.~Murray,
+\href{https://doi.org/10.1016/j.jalgebra.2005.01.052}{Central ideals and Cartan invariants of symmetric algebras},
+\emph{J. Algebra} \textbf{293} (2005), 243--260.
+
+\bibitem{Higman}
+D.~G. Higman, \href{https://doi.org/10.4153/CJM-1955-053-1}{On orders in separable algebras},
+\emph{Canad. J. Math.} \textbf{7} (1955), 509--515.
+
+\bibitem{LT}
+M.~Lorenz and L.~FitzGerald Tokoly,
+\href{https://arxiv.org/abs/1008.4056}{Projective modules over Frobenius algebras and Hopf comodule algebras},
+\emph{Comm. Algebra} \textbf{39} (2011), 4733--4750.
+
+\bibitem{Tsushima}
+Y.~Tsushima, \href{https://doi.org/10.1017/S0027763000014549}{On the block of defect zero},
+\emph{Nagoya Math. J.} \textbf{44} (1971), 57--59.
+
+\bibitem{Frob}
+G.~Frobenius, \emph{\"Uber Gruppencharaktere},
+Sitzungsberichte der K\"oniglich Preussischen Akademie der Wissenschaften zu Berlin
+(1896), 985--1021.
+
+\bibitem{Klug}
+M.~R. Klug,
+\href{https://arxiv.org/abs/2106.11089}{Counting homomorphisms from surface groups to finite groups},
+\emph{Canad. Math. Bull.} \textbf{68} (2025), 141--153.
+
 \bibitem{R}
 G.~R. Robinson, \href{https://msp.org/ant/2011/5-8/ant-v5-n8-p04-s.pdf}{Involutions, weights and $p$-local structure},
 \emph{Algebra Number Theory} \textbf{5} (2011), no.~8, 1063--1068.
@@ -1081,14 +1327,14 @@ DOI \nolinkurl{10.2140/ant.2011.5.1063}.
 
 \bibitem{O}
 OpenAI, \href{\earlier}{The Blockwise Alperin Weight Conjecture},
-preprint, 23 September 2026, Theorems 1.1 and 3.1, Sections 3--7.
+preprint, 23 September 2026, Theorems 1.1 and 3.1, Corollary 1.2, Sections 3--8.
 
 \bibitem{G}
-OpenAI models, \href{\repo/blob/main/preprints/generating-tuples/generating-tuples.pdf}{Generating tuples and marked elliptic curves in Lean},
+J.~Queck, \href{\repo/blob/v2026.12.20/preprints/generating-tuples/generating-tuples.pdf}{Generating tuples and marked elliptic curves in Lean},
 companion to this paper, 2026.
 
 \bibitem{W}
-OpenAI models, \href{\repo/blob/main/preprints/weighted-covers/weighted-covers.pdf}{Weighted counts on marked elliptic covers},
+J.~Queck, \href{\repo/blob/v2026.12.20/preprints/weighted-covers/weighted-covers.pdf}{Weighted counts on marked elliptic covers},
 companion to this paper, 2026.
 \end{thebibliography}
 \end{document}

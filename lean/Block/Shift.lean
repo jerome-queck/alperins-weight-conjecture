@@ -1,11 +1,9 @@
+-- Copyright (c) 2026 AWC contributors. Released under Apache 2.0.
 module
 
-public import Block.Invariant
-public import Block.Sections
-public import AWC.Brauer
-public import AWC.Cocenter
+public import Block.Projection
 
-/-! # From a p-section to regular classes in a centralizer -/
+/-! # The regular part of a p-section -/
 
 @[expose] public section
 noncomputable section
@@ -13,36 +11,103 @@ namespace AWC.Block
 open Function MonoidAlgebra Subgroup
 open scoped MonoidAlgebra Classical
 universe u
-variable {p : ℕ} {k G : Type u} [Field k] [Group G] [Finite G]
+
+/-! ## Conjugacy classes by p-section -/
+
+section
+variable {p : ℕ} {G : Type u} [Group G]
+
+abbrev Z (u : G) := centralizer ({u} : Set G)
+
+theorem C_zpowers (u : G) : C (zpowers u) = Z u := by
+  rw [C,zpowers_eq_closure,centralizer_closure]
+
+theorem commutes (u : G) (x : Z u) : Commute u x.val :=
+  (mem_centralizer_singleton_iff.mp x.property).symm
+
+abbrev PClass (p : ℕ) (G : Type u) [Group G] := {c : ConjClasses G // PElem p (rep c)}
+abbrev PClass.u (c : PClass p G) := rep c.val
+
+def pClassMk (x : G) (h : PElem p x) : PClass p G :=
+  ⟨ConjClasses.mk x,(pelem_congr (mk_rep (ConjClasses.mk x))).mpr h⟩
+
+abbrev SectionIndex (p : ℕ) (G : Type u) [Group G] :=
+  Σ c : PClass p G, Regular p (Z c.u)
+
+def label (i : SectionIndex p G) : ConjClasses G :=
+  ConjClasses.mk (i.1.u * (rep i.2.val).val)
+
+variable [hp : Fact p.Prime]
+
+theorem group_zpowers {u : G} (hu : PElem p u) : IsPGroup p (zpowers u) := by
+  obtain ⟨n,hn⟩ := hu
+  obtain ⟨m,_,hm⟩ := (Nat.dvd_prime_pow hp.out).mp (orderOf_dvd_of_pow_eq_one hn)
+  exact IsPGroup.of_card ((Nat.card_zpowers _).trans hm)
+
+open TauCeti
+
+omit hp in
+private theorem section_label (c : PClass p G) (i : Regular p (Z c.u)) :
+    label ⟨c,i⟩ = centralizerConjClassesMul c.u i.val := by
+  rw [label, (commutes c.u (rep i.val)).eq, ← centralizerConjClassesMul_mk, mk_rep]
+
+variable [Finite G]
+
+private theorem section_bij (c : PClass p G) :
+    Set.BijOn (centralizerConjClassesMul c.u) (pRegularConjClasses p (Z c.u))
+      {D | ∃ g, ConjClasses.mk g = D ∧ g ∈ pSection p c.u} := by
+  obtain ⟨k, hk⟩ := (group_zpowers c.property).exists_card_eq
+  rw [Nat.card_zpowers] at hk
+  exact bijOn_centralizerConjClassesMul hp.out hk isMulTorsion_of_finite
+
+private theorem section_part (c : PClass p G) (i : Regular p (Z c.u)) :
+    ConjClasses.mk (pPart p (rep (label ⟨c,i⟩))) = c.val := by
+  rw [section_label]
+  obtain ⟨g,hg,hs⟩ := (section_bij c).mapsTo ((regular_iff i.val).mpr i.property)
+  have h := mem_pSection_of_isConj hs
+    (ConjClasses.mk_eq_mk_iff_isConj.mp (hg.trans (mk_rep _).symm))
+  exact (ConjClasses.mk_eq_mk_iff_isConj.mpr (mem_pSection.mp h)).trans (mk_rep _)
+
+theorem label_injective : Injective (label (p := p) (G := G)) := by
+  rintro ⟨c,i⟩ ⟨d,j⟩ h
+  have hc : c = d := Subtype.ext (by rw [← section_part c i, h, section_part])
+  subst d
+  rw [section_label,section_label] at h
+  have hi : i = j := Subtype.ext ((section_bij c).injOn
+    ((regular_iff _).mpr i.property) ((regular_iff _).mpr j.property) h)
+  rw [hi]
+
+theorem label_surjective : Surjective (label (p := p) (G := G)) := by
+  intro C
+  let c := pClassMk (pPart p (rep C)) ⟨_,orderOf_dvd_iff_pow_eq_one.mp (orderOf_pPart p _).dvd⟩
+  have h : rep C ∈ pSection p c.u :=
+    mem_pSection.mpr (ConjClasses.mk_eq_mk_iff_isConj.mp (mk_rep c.val).symm)
+  obtain ⟨j,hj,e⟩ := (section_bij c).surjOn (show ∃ g, ConjClasses.mk g = C ∧ g ∈ pSection p c.u from
+    ⟨_,mk_rep _,h⟩)
+  exact ⟨⟨c,⟨j,(regular_iff j).mp hj⟩⟩,(section_label c _).trans e⟩
+
+def sectionEquiv (p : ℕ) [Fact p.Prime] (G : Type u) [Group G] [Finite G] :
+    SectionIndex p G ≃ ConjClasses G :=
+  Equiv.ofBijective label ⟨label_injective,label_surjective⟩
+
+end
+
+/-! ## From a p-section to regular classes in a centralizer -/
+
+variable {p : ℕ} {k G : Type u} [Field k] [Group G]
     {P H : Subgroup G} {u x : G} {E : k[G]}
 
 theorem push_cut (H : Subgroup G) (a : k[G]) (x : G) :
     (push H.subtype (cut H a)).coeff x = if x ∈ H then a.coeff x else 0 := by
-  induction a using on_basis with
-  | z => simp
-  | add a b ha hb =>
-    rw [map_add,map_add,coeff_add,Finsupp.add_apply,ha,hb,coeff_add,Finsupp.add_apply]
-    split <;> simp
-  | smul r a ha =>
-    rw [map_smul,map_smul,coeff_smul,Finsupp.smul_apply,ha,coeff_smul,Finsupp.smul_apply]
-    split <;> simp
-  | basis y =>
-    by_cases hy : y ∈ H
-    · rw [cut_of_mem _ hy,push_of]
-      change (of k G y).coeff x = _
-      split
-      · rfl
-      next hx =>
-        rw [of_apply,coeff_single,Finsupp.single_apply,ite_eq_right]
-        rintro rfl
-        contradiction
-    · rw [cut_of_out _ hy,map_zero]
-      change (0 : k) = _
-      split
-      · rw [of_apply,coeff_single,Finsupp.single_apply,ite_eq_right]
-        rintro rfl
-        contradiction
-      rfl
+  change Finsupp.mapDomain H.subtype (cut H a).coeff x = _
+  split
+  next hx =>
+    exact (Finsupp.mapDomain_apply_of_injective H.subtype_injective _ ⟨x,hx⟩).trans
+      (cut_coeff H a ⟨x,hx⟩)
+  next hx =>
+    exact Finsupp.mapDomain_of_notMem_range _ x (by
+      rintro ⟨y, rfl⟩
+      exact hx y.property)
 
 theorem push_cut_Z (u : G) (a : k[G]) :
     push (Z u).subtype (cut (Z u) a) = project (zpowers u) a := by
@@ -54,15 +119,15 @@ theorem cut_mark_Z (u : G) (a : k[G]) :
   ext x
   rw [cut_coeff,mark_coeff,C_zpowers,ite_eq_left x.property]
 
-omit [Finite G] in
 theorem push_commutes {g : G} (hg : g ∈ C H) (a : k[H]) :
     Commute (of k G g) (push H.subtype a) := by
   change _ * _ = _ * _
-  induction a using on_basis with
-  | z => simp
+  induction a using MonoidAlgebra.induction_on with
   | add a b ha hb => rw [map_add,mul_add,add_mul,ha,hb]
   | smul r a ha => rw [map_smul,mul_smul_comm,smul_mul_assoc,ha]
-  | basis x => rw [push_of,← map_mul,← map_mul]; exact congrArg _ (hg x.val x.property).symm
+  | of x => rw [push_of,← map_mul,← map_mul]; exact congrArg _ (hg x.val x.property).symm
+
+variable [Finite G]
 
 def shift (u : G) : k[Z u] →ₗ[k] (ConjClasses G → k) :=
   classes.comp ((LinearMap.mulLeft k (of k G u)).comp (push (Z u).subtype).toLinearMap)

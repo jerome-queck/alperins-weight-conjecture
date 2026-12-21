@@ -34,7 +34,13 @@ lake env leanchecker --from-export "$work/reader/proof.jsonl"
 
 The 80 reports may use only `propext`, `Classical.choice` and `Quot.sound`. [check.py](check.py) exports the proofs and their dependencies. Nanoda must reject the export with `propext` disallowed, then accept it with all three axioms allowed. The last command replays the same file in an empty Lean kernel.
 
-The optional `lake env leanchecker --fresh -v AWC` also checks unused imports. On Lean 4.37.1 a run reached 25 GiB while checking an imported winding number theorem outside the exported proofs.
+To check unused imports too, run this optional command after `lake build AWC`. Use the [script](../reasoning_traces/Replay.lean) from `main` with the 20 December proof.
+
+```sh
+LEAN_NUM_THREADS=1 lake env lean --run ../reasoning_traces/Replay.lean
+```
+
+On Lean 4.37.1 the stock `leanchecker --fresh` run reached 25 GiB. The [replay record](../reasoning_traces/README.md#checking-unused-imports) explains the four unfolding priorities changed in memory. Keep the export and axiom checks above.
 
 ## Compare with OpenAI’s definitions
 

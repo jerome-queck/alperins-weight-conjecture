@@ -4,43 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Generating tuples and marked elliptic curves in Lean</title>
-  <meta name="description" content="The Lean proof of a divisibility result for generating tuples on a punctured torus using marked elliptic curves.">
   <link rel="canonical" href="https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/">
+  <link rel="stylesheet" href="../style.css">
+  <meta name="description" content="A divisibility bound for ordered generating tuples on a punctured torus with local monodromy of prime-power order.">
   <meta name="citation_title" content="Generating tuples and marked elliptic curves in Lean">
-  <meta name="citation_author" content="OpenAI models">
+  <meta name="citation_author" content="Jerome Queck">
   <meta name="citation_publication_date" content="2026/12/14">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/">
   <meta name="citation_pdf_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/generating-tuples.pdf">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Alperin’s weight conjecture in Lean">
   <meta property="og:title" content="Generating tuples and marked elliptic curves in Lean">
-  <meta property="og:description" content="The Lean proof of a divisibility result for generating tuples on a punctured torus using marked elliptic curves.">
+  <meta property="og:description" content="A divisibility bound for ordered generating tuples on a punctured torus with local monodromy of prime-power order.">
   <meta property="og:url" content="https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/">
-  <meta property="og:locale" content="en_US">
-  <link rel="stylesheet" href="../style.css">
-  <meta name="citation_language" content="en">
-  <meta name="citation_abstract_html_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ScholarlyArticle",
-      "@id": "https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/#paper",
-      "url": "https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/",
-      "name": "Generating tuples and marked elliptic curves in Lean",
-      "headline": "Generating tuples and marked elliptic curves in Lean",
-      "description": "The Lean proof of a divisibility result for generating tuples on a punctured torus using marked elliptic curves.",
-      "datePublished": "2026-12-14",
-      "inLanguage": "en",
-      "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/main/LICENSE",
-      "encoding": {
-        "@type": "MediaObject",
-        "contentUrl": "https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/generating-tuples.pdf",
-        "encodingFormat": "application/pdf"
-      }
-    }
-  ]
+  "@type": "ScholarlyArticle",
+  "url": "https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/",
+  "name": "Generating tuples and marked elliptic curves in Lean",
+  "headline": "Generating tuples and marked elliptic curves in Lean",
+  "description": "A divisibility bound for ordered generating tuples on a punctured torus with local monodromy of prime-power order.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-20",
+  "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/LICENSE",
+  "author": {
+    "@type": "Person",
+    "name": "Jerome Queck",
+    "url": "https://github.com/jerome-queck"
+  },
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://jerome-queck.github.io/alperins-weight-conjecture/generating-tuples/generating-tuples.pdf",
+    "encodingFormat": "application/pdf"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Alperin’s weight conjecture in Lean",
+    "codeRepository": "https://github.com/jerome-queck/alperins-weight-conjecture",
+    "programmingLanguage": "Lean 4",
+    "runtimePlatform": "Lean 4.37.1"
+  }
 }
   </script>
 </head>
@@ -56,40 +63,37 @@
       <header class="paper-header">
         <p class="paper-type">Companion paper</p>
         <h1>Generating tuples and marked elliptic curves in Lean</h1>
-        <p class="byline">OpenAI models <span aria-hidden="true">·</span> Independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time></p>
+        <p class="byline"><a rel="author" href="https://github.com/jerome-queck">Jerome Queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time> <span aria-hidden="true">·</span> Revised <time datetime="2026-12-20">December 20, 2026</time></p>
         <div class="actions">
           <a class="primary" href="generating-tuples.pdf" type="application/pdf" aria-label="Read PDF of Generating tuples and marked elliptic curves in Lean">Read PDF</a>
-          <a href="../">Main proof of Alperin’s weight conjecture</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Counting.lean">Lean statement</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/README.md">Build and verify</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/Counting.lean#L20">Lean theorem</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/README.md">Check the proof</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/preprints/generating-tuples/generating-tuples.tex">TeX source</a>
         </div>
       </header>
       <section class="section" aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
-        <p>A numerical form of Alperin’s weight conjecture reduces to divisibility of a count of generating tuples for a punctured torus. We describe the formal proof of this divisibility. We compute the count using the two-sheeted map to a sphere, construct a finite arithmetic Galois group that realizes it and use a translation on an elliptic curve to constrain the stabilizers. A comparison of section spaces in two characteristics gives the obstruction to small orbits. We give the calculation of the inseparable error term, including the effect of enlarging the field of constants. Each stage is linked to its Lean proof.</p>
+        <p>We count generating tuples for a torus with <i>p</i><sup><i>s</i></sup> punctures and local monodromy of nontrivial <i>p</i>-power order. If the group has trivial <i>p</i>-core, we give a bound on <i>s</i> beyond which every count is divisible by a prescribed power of <i>p</i>. We compute the count using the two-sheeted map to a sphere, construct a finite arithmetic Galois group that realizes it and use a translation on an elliptic curve to constrain the stabilizers. A comparison of section spaces in two characteristics gives the obstruction to small orbits. We give the calculation of the inseparable error term, including the effect of enlarging the field of constants. Each stage is linked to its Lean proof.</p>
       </section>
-      <section class="section" aria-labelledby="count">
-        <h2 id="count">The divisibility statement</h2>
-        <p>Fix a prime <i>p</i> and a finite group with trivial <i>p</i>-core. We count generating tuples for a punctured torus with nonidentity local monodromies of <i>p</i>-power order. For any positive integer <i>b</i>, there are arbitrarily large integers <i>e</i> for which the count with <i>p</i><sup><i>e</i></sup> punctures is divisible by <i>p</i><sup><i>b</i></sup>.</p>
+      <section class="section" aria-labelledby="argument">
+        <h2 id="argument">What counts as a tuple?</h2>
+        <p>Count the two handle elements and the ordered puncture elements together. They must generate the group and satisfy the torus relation. The <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/AWC/Generate.lean">tuple definitions</a> count conjugate tuples separately.</p>
       </section>
       <section class="section" aria-labelledby="related">
-        <h2 id="related">Related papers</h2>
+        <h2 id="related">Other papers</h2>
         <ul class="papers">
-          <li>
-            <a href="../">The blockwise Alperin weight conjecture in Lean</a>
+          <li><a href="../">The blockwise Alperin weight conjecture in Lean</a>
             <a class="paper-pdf" href="../alperins-weight-conjecture.pdf" type="application/pdf" aria-label="PDF of The blockwise Alperin weight conjecture in Lean">PDF</a>
-            <p>Blockwise and global counts in both character formulations.</p>
-          </li>
-          <li>
-            <a href="../weighted-covers/">Weighted counts on marked elliptic covers</a>
+            <p>A Lean proof of Alperin’s weight conjecture for every finite group and prime, counting irreducible Brauer characters and weights in each block.</p></li>
+          <li><a href="../weighted-covers/">Weighted counts on marked elliptic covers</a>
             <a class="paper-pdf" href="../weighted-covers/weighted-covers.pdf" type="application/pdf" aria-label="PDF of Weighted counts on marked elliptic covers">PDF</a>
-            <p>Compatible inertia generators and simultaneous subgroup divisibility.</p>
-          </li>
+            <p>Weighted generating tuples, uniform divisibility and orbit counts with prescribed conjugacy classes.</p></li>
         </ul>
       </section>
     </article>
     <footer class="credit">
-      <p>An independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> using OpenAI models in Codex. The mathematical strategy draws on <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf">OpenAI’s September 2026 preprint</a>. <a href="../sitemap.xml">Sitemap</a></p>
+      <p>Jerome Queck initiated and maintains this project. OpenAI models in Codex developed the arguments, wrote the Lean proofs and drafted the papers, following the strategy of <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf">OpenAI’s September preprint</a>. Independent human review remains open.</p>
+      <p><a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/reasoning_traces/README.md">Sources and AI roles</a> · <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/CITATION.cff">Cite this edition</a> · <a href="../sitemap.xml">Sitemap</a></p>
     </footer>
   </main>
 </body>

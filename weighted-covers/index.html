@@ -4,43 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Weighted counts on marked elliptic covers</title>
-  <meta name="description" content="Simultaneous divisibility for weighted generating tuples using compatible inertia generators on marked elliptic covers.">
   <link rel="canonical" href="https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/">
+  <link rel="stylesheet" href="../style.css">
+  <meta name="description" content="Weighted generating tuples, uniform divisibility and orbit counts with prescribed conjugacy classes.">
   <meta name="citation_title" content="Weighted counts on marked elliptic covers">
-  <meta name="citation_author" content="OpenAI models">
+  <meta name="citation_author" content="Jerome Queck">
   <meta name="citation_publication_date" content="2026/12/14">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/">
   <meta name="citation_pdf_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/weighted-covers.pdf">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Alperin’s weight conjecture in Lean">
   <meta property="og:title" content="Weighted counts on marked elliptic covers">
-  <meta property="og:description" content="Simultaneous divisibility for weighted generating tuples using compatible inertia generators on marked elliptic covers.">
+  <meta property="og:description" content="Weighted generating tuples, uniform divisibility and orbit counts with prescribed conjugacy classes.">
   <meta property="og:url" content="https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/">
-  <meta property="og:locale" content="en_US">
-  <link rel="stylesheet" href="../style.css">
-  <meta name="citation_language" content="en">
-  <meta name="citation_abstract_html_url" content="https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ScholarlyArticle",
-      "@id": "https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/#paper",
-      "url": "https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/",
-      "name": "Weighted counts on marked elliptic covers",
-      "headline": "Weighted counts on marked elliptic covers",
-      "description": "Simultaneous divisibility for weighted generating tuples using compatible inertia generators on marked elliptic covers.",
-      "datePublished": "2026-12-14",
-      "inLanguage": "en",
-      "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/main/LICENSE",
-      "encoding": {
-        "@type": "MediaObject",
-        "contentUrl": "https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/weighted-covers.pdf",
-        "encodingFormat": "application/pdf"
-      }
-    }
-  ]
+  "@type": "ScholarlyArticle",
+  "url": "https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/",
+  "name": "Weighted counts on marked elliptic covers",
+  "headline": "Weighted counts on marked elliptic covers",
+  "description": "Weighted generating tuples, uniform divisibility and orbit counts with prescribed conjugacy classes.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-20",
+  "license": "https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/LICENSE",
+  "author": {
+    "@type": "Person",
+    "name": "Jerome Queck",
+    "url": "https://github.com/jerome-queck"
+  },
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://jerome-queck.github.io/alperins-weight-conjecture/weighted-covers/weighted-covers.pdf",
+    "encodingFormat": "application/pdf"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Alperin’s weight conjecture in Lean",
+    "codeRepository": "https://github.com/jerome-queck/alperins-weight-conjecture",
+    "programmingLanguage": "Lean 4",
+    "runtimePlatform": "Lean 4.37.1"
+  }
 }
   </script>
 </head>
@@ -56,36 +63,37 @@
       <header class="paper-header">
         <p class="paper-type">Companion paper</p>
         <h1>Weighted counts on marked elliptic covers</h1>
-        <p class="byline">OpenAI models <span aria-hidden="true">·</span> Independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time></p>
+        <p class="byline"><a rel="author" href="https://github.com/jerome-queck">Jerome Queck</a> <span aria-hidden="true">·</span> <time datetime="2026-12-14">December 14, 2026</time> <span aria-hidden="true">·</span> Revised <time datetime="2026-12-20">December 20, 2026</time></p>
         <div class="actions">
           <a class="primary" href="weighted-covers.pdf" type="application/pdf" aria-label="Read PDF of Weighted counts on marked elliptic covers">Read PDF</a>
-          <a href="../">Main proof of Alperin’s weight conjecture</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/Block/Divisibility.lean">Lean statement</a>
-          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/87c63cf8bcf376755f344580df9ee26c23e398ec/lean/README.md">Build and verify</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/Block/Divisibility.lean#L78">Lean theorem</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/README.md">Check the proof</a>
+          <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/preprints/weighted-covers/weighted-covers.tex">TeX source</a>
         </div>
       </header>
       <section class="section" aria-labelledby="abstract">
         <h2 id="abstract">Abstract</h2>
-        <p>Let <i>G</i> be a finite group and let <i>α</i> be a class function supported on the <i>p</i>-singular elements of <i>G</i>. We count generating tuples for a punctured torus, weighting each puncture by <i>α</i> of its local monodromy. Given <i>b</i> ≥ 1, for arbitrarily large <i>s</i> the sums with <i>p</i><sup><i>s</i></sup> punctures are divisible by <i>p</i><sup><i>b</i></sup> simultaneously for every subgroup with trivial <i>p</i>-core. The main point is to choose inertia elements whose images detect conjugacy classes and are compatible with a semilinear symmetry of the curve. We obtain such a choice from two-point characters on the sphere.</p>
+        <p>Let <i>G</i> be a finite group and let <i>α</i> be a class function with values in a commutative ring, supported on the <i>p</i>-singular elements of <i>G</i>. We count generating tuples for a punctured torus, weighting each puncture by <i>α</i> of its local monodromy. For each <i>b</i> we give a bound such that for all larger exponents <i>s</i> the sum with <i>p</i><sup><i>s</i></sup> punctures for each subgroup with trivial <i>p</i>-core is divisible by <i>p</i><sup><i>b</i></sup> times the <i>p</i>-part of its order. We recover the count up to simultaneous conjugation with a prescribed multiset of classes. Two-point characters on the sphere fix the choice of inertia elements.</p>
+      </section>
+      <section class="section" aria-labelledby="argument">
+        <h2 id="argument">Why keep the punctures ordered?</h2>
+        <p>Prescribing the multiset of conjugacy classes still allows different orders. The <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/Block/TupleOrbits.lean">orbit count</a> identifies only simultaneous conjugates. The <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/lean/Block/TupleReduction.lean">algebraic reduction</a> shows how uniform divisibility of these counts implies the blockwise equality.</p>
       </section>
       <section class="section" aria-labelledby="related">
-        <h2 id="related">Related papers</h2>
+        <h2 id="related">Other papers</h2>
         <ul class="papers">
-          <li>
-            <a href="../">The blockwise Alperin weight conjecture in Lean</a>
+          <li><a href="../">The blockwise Alperin weight conjecture in Lean</a>
             <a class="paper-pdf" href="../alperins-weight-conjecture.pdf" type="application/pdf" aria-label="PDF of The blockwise Alperin weight conjecture in Lean">PDF</a>
-            <p>Blockwise and global counts in both character formulations.</p>
-          </li>
-          <li>
-            <a href="../generating-tuples/">Generating tuples and marked elliptic curves in Lean</a>
+            <p>A Lean proof of Alperin’s weight conjecture for every finite group and prime, counting irreducible Brauer characters and weights in each block.</p></li>
+          <li><a href="../generating-tuples/">Generating tuples and marked elliptic curves in Lean</a>
             <a class="paper-pdf" href="../generating-tuples/generating-tuples.pdf" type="application/pdf" aria-label="PDF of Generating tuples and marked elliptic curves in Lean">PDF</a>
-            <p>The counting argument and its Lean formalization.</p>
-          </li>
+            <p>A divisibility bound for ordered generating tuples on a punctured torus with local monodromy of prime-power order.</p></li>
         </ul>
       </section>
     </article>
     <footer class="credit">
-      <p>An independent project by <a href="https://github.com/jerome-queck">jerome-queck</a> using OpenAI models in Codex. The mathematical strategy draws on <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf">OpenAI’s September 2026 preprint</a>. <a href="../sitemap.xml">Sitemap</a></p>
+      <p>Jerome Queck initiated and maintains this project. OpenAI models in Codex developed the arguments, wrote the Lean proofs and drafted the papers, following the strategy of <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf">OpenAI’s September preprint</a>. Independent human review remains open.</p>
+      <p><a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/reasoning_traces/README.md">Sources and AI roles</a> · <a href="https://github.com/jerome-queck/alperins-weight-conjecture/blob/v2026.12.20/CITATION.cff">Cite this edition</a> · <a href="../sitemap.xml">Sitemap</a></p>
     </footer>
   </main>
 </body>

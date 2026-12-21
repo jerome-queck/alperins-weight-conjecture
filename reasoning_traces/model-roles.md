@@ -16,7 +16,7 @@ The brief was to simplify the proof, verify its meaning, check current literatur
 
 GPT-6 in Codex revised the mathematical arguments and formal statements, wrote the new code and examples, and revised the papers and documentation. Separate AI reviews examined the definitions, opportunities to shorten the proof and the scope of related work. Reviewers requested as `gpt-6.2-sol` also compared the verification instructions with the build, audit and publication code. [Proof decisions](research-record.md) identifies what changed.
 
-On 21 December, GPT-6 in Codex investigated the memory use of the full import check, adapted LeanChecker and recorded the [additional checks](README.md#checks-on-the-20-december-proof).
+On 21 December, GPT-6 in Codex investigated the memory use of the full import check, adapted LeanChecker, prepared a second question using OpenAI’s definitions and recorded the [additional checks](README.md#checks-on-the-20-december-proof).
 
 ## Limits of the record
 

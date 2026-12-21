@@ -14,8 +14,10 @@ Jerome Queck chose the problem and maintains this independent project. AI agents
 | Scope | Observed result |
 | --- | --- |
 | [Reader exports](../lean/README.md#run-the-checks) | Lean and Nanoda accepted 80 results, then 81 with the OpenAI comparison. Lean4Lean checked the latter export independently. |
-| [Character statement](../lean/Challenge.lean) | On Linux, `lake comparator` built the solution from source and accepted it. |
-| [OpenAI definitions](../lean/CompareOpenAI.lean) | A separate comparator run on prepared exports accepted the count. With the same solution it rejected adding one to the weight count and omitting division by the character degree in the block test. |
+| [Both statements](../lean/README.md#compare-both-statements-on-linux) | On 21 December a sandboxed Linux build from source accepted the [character statement](../lean/Challenge.lean) and [the count in OpenAI’s definitions](../lean/CompareOpenAI.lean). All six checks passed. |
+| Deliberate errors | On prepared exports, the comparator rejected adding one to the number of weights and omitting division by the character degree in the block test. |
+
+The [preparation script](compare.py) pairs the project’s challenge with a second statement we wrote using only [OpenAI’s definitions](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/RepresentationTheory/AlperinWeights/Brauer.lean#L530-L551). The comparator checked the statements and axioms, then reported success for Lean default, Lean paranoid, Lean4Lean, Nanoda, con-ron and con-leche. The 192 input files have manifest SHA-256 `6d12e2a473f00bda3486c6ba01f77229241860096bc7b275e86d971120e0e881`.
 
 ## Checking unused imports
 

@@ -1,5 +1,7 @@
 # Research record
 
+The [cyclic extension](../mrr73/README.md) has a [separate verification record](../mrr73/REPLAY.md). Codex developed the extension and verification scripts at Jerome Queck’s direction. Independent human review and priority remain open.
+
 [Proof decisions and sources](research-record.md) · [Human and AI roles](model-roles.md) · [Repeat the checks](../lean/README.md) · [Public revisions](../history.md)
 
 Jerome Queck chose the problem and maintains this independent project. AI agents adapted an existing proof strategy, wrote the Lean proofs and prepared the manuscripts. The [earlier record](https://github.com/jerome-queck/alperins-weight-conjecture/tree/9888ffc4ac12a76c979466854d73fa9798ea3373/reasoning_traces) preserves the original timeline, assignments and verification results.

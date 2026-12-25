@@ -1,0 +1,101 @@
+AWC.Cyclic.Over.normal_mrr73.{v} {H k F : Type v} [Group H] [Field k] [Field F] [CharZero F] [IsAlgClosed k]
+  [IsAlgClosed F] [Finite H] {p : ℕ} [hp : Fact (Nat.Prime p)] [CharP k p] (σ : ↥(AWC.Block.Character.Integers F) →+* k)
+  (L : Subgroup H) [L.Normal] [IsCyclic (H ⧸ L)] (h : ¬p ∣ Nat.card (H ⧸ L)) {B : MonoidAlgebra k ↥L}
+  (hb : AWC.Block.IsBlock B) :
+  have e := normalInclusion L;
+  have t := AWC.Block.Character.liftRoots σ (AWC.Block.Character.regularPart p H);
+  Nat.card ↑(e.characterExtensions t p (value p t '' {x | AWC.Block.Selected B x})) =
+    AWC.Cyclic.total fun o =>
+      Nat.card ↑((e.normalOver ↑(Quotient.out ↑o)).characterExtensions t p (dzCircle t ⋯ (Quotient.out ↑o)))
+AWC.Cyclic.Over.mrr73.{v} {G H A k F : Type v} [Group G] [Group H] [Group A] [Field k] [Field F] [CharZero F]
+  [IsAlgClosed k] [IsAlgClosed F] [Finite G] [Finite H] {p : ℕ} [hp : Fact (Nat.Prime p)] [CharP k p]
+  (σ : ↥(AWC.Block.Character.Integers F) →+* k) {b : MonoidAlgebra k G} [Finite A] [IsCyclic A]
+  (e : AWC.Cyclic.Over G H A) (sur : Function.Surjective ⇑e.proj) (h : ¬p ∣ Nat.card A) (hb : AWC.Block.IsBlock b) :
+  have t := AWC.Block.Character.liftRoots σ (AWC.Block.Character.regularPart p H);
+  Nat.card ↑(e.characterExtensions t p (value p t '' {x | AWC.Block.Selected b x})) =
+    AWC.Cyclic.total fun o =>
+      Nat.card ↑((e.normalOver ↑(Quotient.out ↑o)).characterExtensions t p (dzCircle t ⋯ (Quotient.out ↑o)))
+AWC.Block.Character.reduction_exists.{u} (F k : Type u) [Field F] [CharZero F] [Field k] [IsAlgClosed k] :
+  Nonempty (↥(AWC.Block.Character.Integers F) →+* k)
+def AWC.Cyclic.Over.characterExtensions.{u} : {G H A k F : Type u} →
+  [inst : Group G] →
+    [inst_1 : Group H] →
+      [inst_2 : Group A] →
+        [inst_3 : Field k] →
+          [inst_4 : Field F] →
+            [Finite H] →
+              {m : ℕ} →
+                [NeZero m] →
+                  AWC.Cyclic.Over G H A →
+                    ↥(rootsOfUnity m k) ≃* ↥(rootsOfUnity m F) →
+                      (p : ℕ) → [Fact (Nat.Prime p)] → [CharP k p] → Set (Values p F G) → Set (Values p F H) :=
+fun {G H A k F} [Group G] [Group H] [Group A] [Field k] [Field F] [Finite H] {m} [NeZero m] e τ p [Fact (Nat.Prime p)]
+    [CharP k p] S =>
+  {χ | (∃ Y, value p τ Y = χ) ∧ restrictValue p e.inc χ ∈ S}
+def AWC.Cyclic.Over.dzCircle.{v} : {G k F : Type v} →
+  [inst : Group G] →
+    [inst_1 : Field k] →
+      [inst_2 : Field F] →
+        [Finite G] →
+          {p m : ℕ} →
+            [NeZero m] →
+              ↥(rootsOfUnity m k) ≃* ↥(rootsOfUnity m F) →
+                {b : MonoidAlgebra k G} → AWC.Central b → (Q : AWC.PSub p G) → Set (Values p F ↥(AWC.Block.N ↑Q)) :=
+fun {G k F} [Group G] [Field k] [Field F] [Finite G] {p m} [NeZero m] τ {b} hc Q =>
+  value p τ '' {X | BQ hc Q X} ∩ restrictValue p (AWC.Block.π ↑Q) '' zeroBlocks τ p (AWC.Local ↑Q)
+def AWC.Cyclic.Over.zeroBlocks.{v} : {k F : Type v} →
+  [inst : Field k] →
+    [inst_1 : Field F] →
+      {m : ℕ} →
+        [NeZero m] →
+          ↥(rootsOfUnity m k) ≃* ↥(rootsOfUnity m F) →
+            (p : ℕ) → (G : Type v) → [inst : Group G] → [Finite G] → Set (Values p F G) :=
+fun {k F} [Field k] [Field F] {m} [NeZero m] τ p G [Group G] [Finite G] =>
+  {φ | ∃ c, AWC.Block.IsBlock c ∧ TauCeti.IsDefectGroup k p c ⊥ ∧ ∃ X, AWC.Block.Selected c X ∧ value p τ X = φ}
+def AWC.Cyclic.Over.BQ.{u} : {G k : Type u} →
+  [inst : Group G] →
+    [inst_1 : Field k] →
+      {p : ℕ} →
+        {b : MonoidAlgebra k G} → AWC.Central b → (Q : AWC.PSub p G) → AWC.SimpleClass k ↥(AWC.Block.N ↑Q) → Prop :=
+fun {G k} [Group G] [Field k] {p} {b} hc Q X =>
+  ∃ c,
+    TauCeti.IsBlockIdempotent c ∧
+      AWC.Block.Selected (↑c) X ∧ TauCeti.IsInducedBlock k (AWC.Block.N ↑Q).subtype ⋯ c (AWC.Block.inCenter hc)
+@[reducible] def AWC.Cyclic.Over.Index.{u} : {G H A : Type u} →
+  [inst : Group G] → [inst_1 : Group H] → [inst_2 : Group A] → AWC.Cyclic.Over G H A → ℕ → Type (max 0 u) :=
+fun {G H A} [Group G] [Group H] [Group A] e p => { o // e.Eligible (Quotient.out o) }
+def AWC.Cyclic.Over.Eligible.{u} : {G H A : Type u} →
+  [inst : Group G] → [inst_1 : Group H] → [inst_2 : Group A] → {p : ℕ} → AWC.Cyclic.Over G H A → AWC.PSub p G → Prop :=
+fun {G H A} [Group G] [Group H] [Group A] {p} e Q =>
+  AWC.pCore p ↥(AWC.Block.N ↑Q) = (↑Q).subgroupOf (AWC.Block.N ↑Q) ∧ e.Covers ↑Q
+def AWC.Cyclic.Over.Covers.{u} : {G H A : Type u} →
+  [inst : Group G] → [inst_1 : Group H] → [inst_2 : Group A] → AWC.Cyclic.Over G H A → Subgroup G → Prop :=
+fun {G H A} [Group G] [Group H] [Group A] e Q => ∀ (h : H), ∃ g n, e.inc g * ↑n = h
+def AWC.Cyclic.Over.restrictValue.{u} : {G H F : Type u} →
+  [inst : Group G] → [inst_1 : Group H] → (p : ℕ) → (G →* H) → Values p F H → Values p F G :=
+fun {G H F} [Group G] [Group H] p f χ g => χ ⟨f ↑g, ⋯⟩
+def AWC.Cyclic.Over.value.{u} : {G k F : Type u} →
+  [inst : Group G] →
+    [inst_1 : Field k] →
+      [inst_2 : Field F] →
+        [Finite G] →
+          {m : ℕ} →
+            [NeZero m] → (p : ℕ) → ↥(rootsOfUnity m k) ≃* ↥(rootsOfUnity m F) → AWC.SimpleClass k G → Values p F G :=
+fun {G k F} [Group G] [Field k] [Field F] [Finite G] {m} [NeZero m] p τ X g =>
+  Representation.brauerCharacter p τ (Quotient.out X).ρ ↑g
+def AWC.Cyclic.Over.normalInclusion.{v} : {H : Type v} →
+  [inst : Group H] → (L : Subgroup H) → [inst_1 : L.Normal] → AWC.Cyclic.Over (↥L) H (H ⧸ L) :=
+fun {H} [Group H] L [L.Normal] => { inc := L.subtype, inj := ⋯, proj := QuotientGroup.mk' L, exact := ⋯ }
+def AWC.Cyclic.Over.normalOver.{u} : {G H A : Type u} →
+  [inst : Group G] →
+    [inst_1 : Group H] →
+      [inst_2 : Group A] →
+        (e : AWC.Cyclic.Over G H A) →
+          (Q : Subgroup G) → AWC.Cyclic.Over (↥(AWC.Block.N Q)) (↥(AWC.Block.N (Subgroup.map e.inc Q))) A :=
+fun {G H A} [Group G] [Group H] [Group A] e Q =>
+  { inc := e.norm Q, inj := ⋯, proj := e.proj.comp (AWC.Block.N (Subgroup.map e.inc Q)).subtype, exact := ⋯ }
+def AWC.Cyclic.total.{u_1} : {X : Type u_1} → [Finite X] → (X → ℕ) → ℕ :=
+fun {X} [Finite X] f =>
+  have x := Fintype.ofFinite X;
+  ∑ x, f x
+'AWC.Cyclic.Over.normal_mrr73' depends on axioms: [propext, Classical.choice, Quot.sound]

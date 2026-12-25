@@ -1,5 +1,7 @@
 # Checking the proof
 
+The [cyclic extension](../mrr73/README.md#reproduction) has a separate build and [replay](../mrr73/REPLAY.md). The commands below check the numerical release.
+
 [Claim](Challenge.lean) · [Definitions](AWC/CharacterStatement.lean) · [Proof](CharacterSums.lean) · [Paper map](../CONTENTS.md)
 
 ## Read the claim

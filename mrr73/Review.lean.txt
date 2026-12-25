@@ -1,0 +1,18 @@
+import MRRDefect
+open AWC.Cyclic.Over
+#check normal_mrr73
+#check mrr73
+#check AWC.Block.Character.reduction_exists
+#print characterExtensions
+#print dzCircle
+#print zeroBlocks
+#print BQ
+#print Index
+#print Eligible
+#print Covers
+#print restrictValue
+#print value
+#print normalInclusion
+#print normalOver
+#print AWC.Cyclic.total
+#print axioms normal_mrr73

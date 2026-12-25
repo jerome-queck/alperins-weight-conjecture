@@ -1,5 +1,7 @@
 # Guide to the proofs
 
+For the cyclic extension, start with the [statement and proof map](mrr73/README.md), [normal subgroup theorem](mrr73/MRRDefect.lean#L138) and [inductive BAW roadmap](ROADMAP.md).
+
 [Main paper](alperins-weight-conjecture.pdf) · [Main TeX source](alperins-weight-conjecture.tex) · [Run Lean](lean/README.md) · [Sources and credits](reasoning_traces/)
 
 ## The blockwise Alperin weight conjecture in Lean

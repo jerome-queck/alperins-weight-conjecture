@@ -1,0 +1,64 @@
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Checking CyclicLocal
+Checking CyclicAction
+'AWC.Cyclic.selectedSimpleAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AWC.Cyclic.selectedWeightAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicConj
+'AWC.Cyclic.Over.conj_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicSelection
+Checking CyclicBridge
+Checking CyclicInduction
+'FDRep.cliffordCorrespondenceModular' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicExtension
+'CyclicAWC.exists_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicAWC.natCard_simpleClassesOver_inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicCard
+'AWC.Cyclic.Over.card_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicOrbit
+'AWC.Cyclic.Over.above_iff_mem_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicDouble
+Checking CyclicMass
+Checking CyclicInertia
+'AWC.Cyclic.Over.local_stabilizer_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicCounting
+Checking CyclicCentral
+'AWC.Cyclic.Over.central_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicRestrict
+'AWC.Cyclic.Over.restrict_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AWC.Cyclic.Over.restrict_stabilizer_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicMarks
+'CyclicMarks.cyclicMarks_equivariantEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicDescent
+'AWC.Cyclic.Over.equivariant_of_total_stabilizer_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicEquivariance
+'AWC.Cyclic.Over.equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicTheorem
+'AWC.Cyclic.normal_equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AWC.Cyclic.action_equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CyclicOuter
+'AWC.Cyclic.outer_equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking MRRExt
+Checking MRRLocal
+Checking MRRFixed
+Checking MRRCount
+Checking MRRTheorem
+'AWC.Cyclic.Over.conjecture73' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking MRRCharacters
+'AWC.Cyclic.Over.conjecture73_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking MRRDefect
+'AWC.Cyclic.Over.normal_mrr73' depends on axioms: [propext, Classical.choice, Quot.sound]
+12:23:01 leanexport MRRDefect -- AWC.Cyclic.normal_equivariant AWC.Cyclic.action_equivariant AWC.Cyclic.outer_equivariant AWC.Cyclic.Over.orbit_iff AWC.Cyclic.Over.conjecture73 AWC.Cyclic.Over.conjecture73_characters AWC.Cyclic.Over.extension_iff AWC.Cyclic.Over.local_values_eq AWC.Cyclic.Over.ebr_card AWC.Cyclic.Over.bq_iff AWC.Cyclic.Over.mrr73 AWC.Cyclic.Over.normal_mrr73 AWC.Cyclic.Over.projective_defect AWC.Cyclic.Over.zero_eq
+14 theorems. Axioms: ['Classical.choice', 'Quot.sound', 'propext']
+Export SHA-256: 66fe1ab8c26c5330ab49b524bae9c5c3d11c99c6aebf208045b69ab1022d6891
+12:23:39 nanoda_bin <replay>/deny-propext.json
+Error: export file declares unpermitted axiom "propext"
+
+run with `-h` or `--help` for help
+
+PASS deny-propext
+12:23:39 nanoda_bin <replay>/allow.json
+
+PASS Nanoda
+12:24:23 leanchecker --from-export <replay>/proof.jsonl
+Lean default kernel accepts the solution
+12:26:15 PASS empty Lean kernel

@@ -1,5 +1,7 @@
 # Public editions
 
+**25 December 2026.** Added [cyclic equivariance and the cyclic prime-to-$p$ case of Conjecture 7.3](mrr73/README.md) on main. The numerical release tag and its checks are unchanged.
+
 | Date in 2026 | What changed |
 | --- | --- |
 | 21 December | [Both statements checked together](lean/README.md#compare-both-statements-on-linux) and [unused imports replayed](reasoning_traces/README.md#checking-unused-imports). The [tagged proof and papers](https://github.com/jerome-queck/alperins-weight-conjecture/tree/v2026.12.20) are unchanged. |

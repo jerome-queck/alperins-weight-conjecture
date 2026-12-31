@@ -4,11 +4,17 @@
 
 **For every finite group, prime $p$ and $p$-block $B$, the number of irreducible Brauer characters in $B$ equals the number of conjugacy classes of weights assigned to $B$.**
 
-This repository gives a Lean proof of the numerical equality. It follows the geometric strategy of OpenAI’s [September preprint](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf). The proof includes the tuple count and its application to blocks. An [optional check](lean/CompareOpenAI.lean) proves the equality with OpenAI’s own definitions of both sides.
+The numerical proof follows the geometric strategy of OpenAI’s [September preprint](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-Blockwise-Alperin-Weight-Conjecture-September-23-2026/paper.pdf). An [optional comparison](lean/CompareOpenAI.lean) checks the equality using OpenAI’s definitions of both counts.
 
-## Cyclic equivariance and extension counts
+## What Lean proves
 
-The [Lean extension](mrr73/README.md) proves equivariance for stable blocks when the outer image is cyclic of order prime to $p$. It also proves [Martínez–Rizo–Rossi Conjecture 7.3 for cyclic prime-to-$p$ quotients](mrr73/MRRDefect.lean#L138), including nonsplit extensions and moving blocks. [Replay record](mrr73/REPLAY.md) · [Next goal — full inductive BAW](ROADMAP.md)
+| Result | Hypotheses | Conclusion |
+| --- | --- | --- |
+| [Blockwise count](lean/CharacterSums.lean) | Any finite group and any block | The two counts above agree. |
+| [Cyclic equivariance](mrr73/CyclicOuter.lean#L37) | An action preserving the block, with cyclic image of order prime to $p$ in the outer automorphism group | There is an equivariant bijection between simple module classes and weight classes in the block. |
+| [Extension count](mrr73/MRRDefect.lean#L138) | $G\trianglelefteq \Gamma$ with $\Gamma/G$ cyclic of order prime to $p$ | The number of Brauer character extensions equals the sum of the corresponding local extension counts. The block may move and the extension need not split. |
+
+The last row is the cyclic prime-to-$p$ case of Martínez–Rizo–Rossi Conjecture 7.3. See [the cyclic proofs](mrr73/README.md) and their [replay record](mrr73/REPLAY.md). The [full inductive condition](ROADMAP.md) remains open in this project.
 
 ## What gets counted?
 
@@ -20,9 +26,11 @@ $$
 \frac{\sum_{g\in C\cap N_G(Q)}\chi(gQ)}{\chi(1)}.
 $$
 
-Divide in characteristic zero, then reduce the resulting algebraic integer. The reduced value must be the scalar by which the class sum acts on the simple modules in $B$. In $S_3$ at $p=2$, one weight has degree two. Reducing first would give a zero denominator. [Section 9](alperins-weight-conjecture.pdf) works out both blocks.
+First divide in characteristic zero. Then reduce the resulting algebraic integer modulo the chosen prime above $p$. The reduced value must be the scalar by which the class sum acts on the simple modules in $B$. In $S_3$ at $p=2$, one weight has degree two. Reducing first would give a zero denominator.
 
 ## Where to start
+
+For a worked example, read §9 of the [paper](alperins-weight-conjecture.pdf). To check the proof locally, follow the [Lean instructions](lean/README.md#run-the-checks).
 
 | Question | Starting point |
 | --- | --- |
@@ -32,8 +40,6 @@ Divide in characteristic zero, then reduce the resulting algebraic integer. The 
 | What about modular weights or the global count? | [Central idempotents](lean/Block/Theorem.lean) and [the case $E=1$](lean/AWC/Theorem.lean) |
 | Why does counting tuples suffice? | [The reduction at a fixed prime](lean/Block/TupleReduction.lean) |
 | Where does divisibility come from? | [Generating tuples](preprints/generating-tuples/) and [weighted covers](preprints/weighted-covers/) |
-
-The numerical theorem gives equal counts. The cyclic result gives an equivariant bijection under the hypotheses above. A canonical matching and the full inductive condition remain outside these results.
 
 ## Credit and verification
 

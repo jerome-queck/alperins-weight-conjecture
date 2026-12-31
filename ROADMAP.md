@@ -1,11 +1,18 @@
-# Next goal — the inductive blockwise Alperin weight condition
+# The inductive blockwise Alperin weight condition
 
-The [numerical theorem](lean/CharacterSums.lean) counts characters and weights. The [cyclic extension](mrr73/README.md) matches them equivariantly for stable blocks with cyclic outer image of order prime to $p$. Its [extension count](mrr73/MRRDefect.lean#L138) covers the cyclic prime-to-$p$ case of Conjecture 7.3.
+[Proved results](README.md#what-lean-proves) · [Cyclic proof](mrr73/README.md) · [Proof guide](CONTENTS.md)
 
-Our research target is [Martínez–Rizo–Rossi, Conjecture 4.1](https://arxiv.org/pdf/2311.05536#page=16). For every normal inclusion $G \trianglelefteq A$, seek an $A$-equivariant bijection from irreducible Brauer characters to weight classes satisfying the block isomorphism condition on the associated modular character triples. This remains unproved here.
+## What remains open here
 
-1. Formalise the triple relation and its block induction tests for all intermediate groups.
-2. Test whether the cyclic matching can satisfy these conditions simultaneously. The current proof compares counts at each intermediate group and leaves this compatibility open.
-3. Address general stabilizers, including noncyclic actions and quotients of order divisible by $p$. Cyclic fixed-point data alone cannot determine arbitrary group actions.
+[Martínez–Rizo–Rossi, Conjecture 4.1](https://arxiv.org/pdf/2311.05536#page=16) asks for a single matching with two properties. For every normal inclusion $G\trianglelefteq A$ of finite groups and every prime $p$, it must
 
-A complete result must verify the triple condition for every matched pair. The published numerical and cyclic statements remain separate verification targets.
+1. give an $A$-equivariant bijection from irreducible Brauer characters of $G$ to $G$-conjugacy classes of weights, and
+2. satisfy the block isomorphism condition on modular character triples for every matched pair.
+
+For example, if $\vartheta$ is matched to the class of $(Q,\psi)$, the comparison concerns $(A_\vartheta,G,\vartheta)$ and $(N_A(Q)_\psi,N_G(Q),\psi)$. It must respect block induction throughout the required intermediate groups. The same choice of matching has to work throughout.
+
+## What the current proofs supply
+
+The [numerical theorem](lean/CharacterSums.lean) gives equality of the two cardinalities in each block. The [cyclic theorem](mrr73/CyclicOuter.lean#L37) gives an equivariant matching on stable blocks when the outer image is cyclic of order prime to $p$. The [normal subgroup theorem](mrr73/MRRDefect.lean#L138) compares extension counts for a cyclic quotient of order prime to $p$.
+
+The next step is to formalize the triple relation and check compatibility of a matching across intermediate groups. For general stabilizers there is a further obstacle. Fixed counts for individual elements need not determine an action of a noncyclic group.

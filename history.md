@@ -1,11 +1,12 @@
 # Public editions
 
-**25 December 2026.** Added [cyclic equivariance and the cyclic prime-to-$p$ case of Conjecture 7.3](mrr73/README.md) on main. The numerical release tag and its checks are unchanged.
+The [tagged numerical edition](https://github.com/jerome-queck/alperins-weight-conjecture/tree/v2026.12.20) contains the three papers and their Lean proof. The cyclic results were added later.
 
 | Date in 2026 | What changed |
 | --- | --- |
+| 25 December | [Cyclic equivariance and the cyclic prime-to-$p$ case of Conjecture 7.3](https://github.com/jerome-queck/alperins-weight-conjecture/tree/69ceca8b5a539d3c0ed364700bd776c204048c2f/mrr73). See the [proof guide](mrr73/README.md). |
 | 21 December | [Both statements checked together](lean/README.md#compare-both-statements-on-linux) and [unused imports replayed](reasoning_traces/README.md#checking-unused-imports). The [tagged proof and papers](https://github.com/jerome-queck/alperins-weight-conjecture/tree/v2026.12.20) are unchanged. |
-| 20 December | [Current papers and proof](CONTENTS.md). A shorter proof with explicit Brauer characters, a [comparison with OpenAI’s definitions](lean/CompareOpenAI.lean), [normalizer bounds](lean/Block/Defect.lean) and a uniform tuple bound. The [reduction at one prime](lean/Block/TupleReduction.lean) can be checked separately. |
+| 20 December | [Papers and numerical proof](CONTENTS.md). A shorter proof with explicit Brauer characters, a [comparison with OpenAI’s definitions](lean/CompareOpenAI.lean), [normalizer bounds](lean/Block/Defect.lean) and a uniform tuple bound. The [reduction at one prime](lean/Block/TupleReduction.lean) can be checked separately. |
 | 18 December | [Earlier reader edition](https://github.com/jerome-queck/alperins-weight-conjecture/tree/9888ffc4ac12a76c979466854d73fa9798ea3373). Citation metadata and links to the project site. |
 | 14 December | [Three manuscripts](https://github.com/jerome-queck/alperins-weight-conjecture/tree/49aa39b71f59cedd3e44210c8f767d6ed14a4840), [analytic revision](https://github.com/jerome-queck/alperins-weight-conjecture/tree/4d7b8aa13f034973253d42368c015ec117dd351a) and [radical and class-sum checks](https://github.com/jerome-queck/alperins-weight-conjecture/tree/bf31c196ad2f95fbc72e11436ffb99b8a9233dd0). |
 | 13 December | [Global proof](https://github.com/jerome-queck/alperins-weight-conjecture/tree/f97b1c33bced66e9bd62c3dc742b6563cf400842), then [modular](https://github.com/jerome-queck/alperins-weight-conjecture/tree/5777c6e4b5c19ca7263097fc85b57dd129e18f56) and [ordinary](https://github.com/jerome-queck/alperins-weight-conjecture/tree/d667c4207f3ef11d9c655c9a9425aa5f4cd53e34) blockwise counts. |

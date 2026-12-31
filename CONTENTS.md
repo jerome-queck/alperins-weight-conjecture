@@ -1,8 +1,8 @@
 # Guide to the proofs
 
-For the cyclic extension, start with the [statement and proof map](mrr73/README.md), [normal subgroup theorem](mrr73/MRRDefect.lean#L138) and [inductive BAW roadmap](ROADMAP.md).
-
 [Main paper](alperins-weight-conjecture.pdf) · [Main TeX source](alperins-weight-conjecture.tex) · [Run Lean](lean/README.md) · [Sources and credits](reasoning_traces/)
+
+[Numerical theorem](#the-blockwise-alperin-weight-conjecture-in-lean) · [Cyclic actions](#cyclic-equivariance-and-extension-counts) · [Geometry](#geometric-companions) · [Build the papers](#building-the-papers)
 
 ## The blockwise Alperin weight conjecture in Lean
 
@@ -20,7 +20,17 @@ For a short first reading, start with the two blocks of $S_3$ in §9. Then compa
 | 8 | How do ordinary weights and Brauer characters enter? | [Defect zero](lean/Block/Correspondence.lean), [normalizer block](lean/Block/NormalizerBlock.lean), [Brauer values](lean/Block/BrauerFunctions.lean) |
 | 9 | How are the two counts checked? | [Class sums](lean/CharacterSums.lean), [comparison](lean/CompareOpenAI.lean), [GAP examples](examples.g) |
 
-The [optional comparison](lean/README.md#compare-with-openais-definitions) uses the counts in OpenAI’s definition file. This edition covers the numerical equality, the tuple theorem and the normalizer bounds. OpenAI’s principal-block bounds and later applications are outside its scope.
+The [optional comparison](lean/README.md#compare-with-openais-definitions) uses the counts in OpenAI’s definition file. The paper covers the numerical equality, the tuple theorem and the normalizer bounds. OpenAI’s principal-block bounds and later applications are outside its scope.
+
+## Cyclic equivariance and extension counts
+
+The [cyclic extension](mrr73/README.md) uses the numerical theorem on the inverse images of subgroups of a cyclic group of order prime to $p$.
+
+1. [Compare stabilizers](mrr73/CyclicCounting.lean) and [recover orbit multiplicities](mrr73/CyclicMarks.lean). This gives an [equivariant bijection](mrr73/CyclicOuter.lean#L37) on stable blocks.
+2. [Count fixed classes](mrr73/MRRFixed.lean). A fixed class determines its block, so both counts vanish on a moving block. Each invariant irreducible [contributes one extension for each element of the quotient](mrr73/MRRExt.lean).
+3. [Compare normalizers](mrr73/MRRLocal.lean) and [pass to Brauer characters](mrr73/MRRCharacters.lean). The [normal subgroup theorem](mrr73/MRRDefect.lean#L138) gives the cyclic prime-to-$p$ case of Martínez–Rizo–Rossi Conjecture 7.3.
+
+[Replay these results](mrr73/REPLAY.md) · [What remains for inductive BAW](ROADMAP.md)
 
 ## Geometric companions
 

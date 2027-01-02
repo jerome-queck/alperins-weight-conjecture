@@ -42,6 +42,12 @@ sources:
     relationship: background
     location: "Section 3"
     note: Alperin’s consequences for the Brauer correspondent.
+  - title: "Inductive blockwise Alperin weight condition for blocks with cyclic defect groups and related conjectures"
+    authors: ["J. M. Martínez", "N. Rizo", "D. Rossi"]
+    id: https://arxiv.org/abs/2311.05536
+    relationship: background
+    location: "Conjecture 4.1, Conjecture 7.3"
+    note: Source of Conjecture 7.3 proved in the cyclic prime-to-p case in mrr73/. The full inductive blockwise condition (Conjecture 4.1) remains open.
   - title: "The blockwise Alperin weight conjecture in Lean"
     authors: ["Jerome Queck"]
     id: alperins-weight-conjecture.pdf
@@ -72,7 +78,10 @@ classification:
   msc2020: ["20C20", "20C15"]
 status:
   scope: >-
-    Numerical counts only. The sole intentional placeholder is in the
+    Numerical global and blockwise counts in lean/, plus cyclic prime-to-p
+    equivariance and the cyclic prime-to-p case of Martínez–Rizo–Rossi
+    Conjecture 7.3 in mrr73/. The full inductive blockwise condition remains
+    open (see ROADMAP.md). The sole intentional placeholder is in the
     isolated comparator specification lean/Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -132,6 +141,16 @@ status:
     - declaration: AWC.blockwise_alperin_weight_induction
       file: lean/Block/InductionTheorem.lean
       literature_dependencies: []
+    - declaration: AWC.Cyclic.Over.outer_equivariant
+      file: mrr73/CyclicOuter.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: AWC.Cyclic.Over.normal_mrr73
+      file: mrr73/MRRDefect.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
 automation:
   methods:
     - method: autonomous
@@ -145,7 +164,11 @@ automation:
     - method: agent
       models: [GPT-6]
       framework: Codex
-      prompting_notes: "Audit, simplify, formalize the character and tuple statements, revise papers and verify the release."
+      prompting_notes: "Audit, simplify, formalize the character and tuple statements, revise papers, add mrr73/, and verify the releases."
+    - method: agent
+      models: [Gemini]
+      framework: Antigravity
+      prompting_notes: "Synchronize public metadata, history, and model-roles record with published lean/ and mrr73/ proofs."
   spend_usd: "Unknown"
   notes: "Recorded model labels and requests. No independent provider, billing or model-weight attestation."
 fidelity:
@@ -154,9 +177,12 @@ fidelity:
     argument are used. The comparison with class sums uses one reduction
     for all groups at a fixed prime. The proof gives an explicit threshold
     by separating the inseparable degree from the total degree of the cover.
-    The multiset theorem keeps punctures
-    ordered and factors out only simultaneous conjugation. There is no
-    equivariance or inductive blockwise assertion.
+    The multiset theorem keeps punctures ordered and factors out only
+    simultaneous conjugation. The numerical proof in lean/ makes no
+    equivariance or inductive blockwise assertion. The separate mrr73/
+    directory proves cyclic prime-to-p equivariance on stable blocks and the
+    cyclic prime-to-p case of Martínez–Rizo–Rossi Conjecture 7.3. The full
+    inductive blockwise condition remains open.
 review:
   status: agent-reviewed
   notes: "Formal checks and AI review. No independent human review or source-author endorsement is claimed."
@@ -191,6 +217,10 @@ alignment:
     declaration: AWC.induction_of_uniform_tuples
   - statement: "OpenAI Theorem 3.1"
     declaration: AWC.uniform_tuple_divisibility
+  - statement: "Cyclic prime-to-p equivariance on stable blocks"
+    declaration: AWC.Cyclic.Over.outer_equivariant
+  - statement: "Martínez–Rizo–Rossi Conjecture 7.3 for cyclic prime-to-p quotients"
+    declaration: AWC.Cyclic.Over.normal_mrr73
 acknowledgements: >-
   We thank the contributors to Lean, Mathlib, TauCeti, Lake, lean4export,
   Nanoda, GAP and the GAP Character Table Library.

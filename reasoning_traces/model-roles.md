@@ -18,6 +18,14 @@ GPT-6 in Codex revised the mathematical arguments and formal statements, wrote t
 
 On 21 December, GPT-6 in Codex investigated the memory use of the full import check, adapted LeanChecker, prepared a second question using OpenAI’s definitions and recorded the [additional checks](README.md#checks-on-the-20-december-proof).
 
+## Cyclic extension and later updates
+
+On 25 December 2026, Codex developed the [cyclic equivariance and Conjecture 7.3 proofs](../mrr73/README.md), verification script, and [replay record](../mrr73/REPLAY.md) at Jerome Queck’s direction.
+
+On 31 December 2026, a documentation update clarified the scope of the numerical theorem, the cyclic extension, and the remaining [inductive blockwise condition](../ROADMAP.md) in `README.md`, `CONTENTS.md`, `ROADMAP.md`, and `history.md`.
+
+On 2 January 2027, an AI agent in Antigravity synchronized [formalization.yaml](../formalization.yaml), [history.md](../history.md), and this record with the published `lean/` and `mrr73/` proofs. No verified Lean source, paper, or website file changed.
+
 ## Limits of the record
 
 This project concerns one selected conjecture, with repeated revisions to the same development. The number of independent attempts, token usage, hardware time and charges cannot be reconstructed. Model names record configuration or task requests. There is no independent record of provider execution or model weights. The [verification procedure](../lean/README.md) requires no model access.
